@@ -68,5 +68,8 @@ export async function onRequest({ request, env, next }) {
     out.headers.set('x-robots-tag', 'noindex, nofollow');
     return out;
   }
+  if (url.pathname.startsWith('/api/')) {
+    return new Response(JSON.stringify({ error: 'login' }), { status: 401, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   return new Response(loginPage(''), { status: 401, headers: H });
 }

@@ -308,6 +308,22 @@
   #lockBanner input{padding:6px 8px;border-radius:5px;border:0}
   #lockBanner .lk-bad{color:#FFB4AB}
   body.berkas-locked .layout input:not(#komiteSection *),body.berkas-locked .layout textarea:not(#komiteSection *),body.berkas-locked .layout select:not(#komiteSection *){background:#EEEDE6 !important;cursor:not-allowed}
+  .dash-btn{background:var(--ink,#1F2A22);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;font-family:var(--font-sans)}
+  .dash-btn[disabled]{opacity:.45;cursor:not-allowed}
+  #dashOverlay{position:fixed;inset:0;z-index:60;background:rgba(20,24,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+  .dash-panel{background:var(--paper,#fff);border-radius:14px;width:min(1180px,100%);padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:var(--font-sans)}
+  .dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dash-head h2{margin:2px 0 0;font-size:20px}
+  .dash-tools button,.dash-del{background:var(--brass-soft,#F3E7C3);border:0;border-radius:7px;padding:7px 11px;font-weight:700;cursor:pointer;margin-left:6px}
+  .dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+  .dash-stat{border:1px solid var(--line,#ddd);border-radius:9px;padding:8px 10px}.dash-stat span{display:block;font-size:11px;color:#666}.dash-stat strong{font-size:16px}
+  .dash-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.dash-filter input,.dash-filter select{padding:7px 9px;border:1px solid var(--line,#ccc);border-radius:7px;font-size:13px}
+  .dash-filter input{flex:1;min-width:200px;width:auto}
+  #dashOverlay .dash-filter select{width:180px;flex:0 0 180px}
+  #dashOverlay .dash-filter input{width:auto}
+  .dash-tablewrap{overflow:auto;border:1px solid var(--line,#ddd);border-radius:9px}
+  .dash-table{width:100%;border-collapse:collapse;font-size:12.5px}.dash-table th{background:#1F2A22;color:#fff;text-align:left;padding:8px;white-space:nowrap;position:sticky;top:0}
+  .dash-table td{border-top:1px solid var(--line,#eee);padding:7px 8px;vertical-align:top}.dash-table td.n{text-align:right;white-space:nowrap}
+  .dash-table select{font-size:12px;padding:4px}
   .mak-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;}
   .mak-photo{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;}
   .mak-photo img{width:100%;height:96px;object-fit:cover;border-radius:5px;display:block;}
@@ -4864,7 +4880,7 @@ function berkasCek(data){
   return (h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
 let berkasTampered=false;
-const LOCK_ALLOW='#komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
+const LOCK_ALLOW='#dashOverlay, #dashBtn, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
 function isLocked(){ const k=state.mak&&state.mak.kunci; return !!(k && !k.terbuka); }
 function lockBlock(e){
   if(!isLocked()) return;
@@ -4919,6 +4935,115 @@ function makRevisiTxt(){
   return ' Revisi ke-'+rev.length+': dibuka oleh '+esc(rev[rev.length-1].nama)+' pada '+esc(fmtWaktu(rev[rev.length-1].waktu))+' ('+esc(rev[rev.length-1].alasan)+').';
 }
 
+/* =====================================================================
+   DASHBOARD PENGAJUAN (versi online saja)
+   Hanya data ringkas yang dikirim ke server: nama, usaha, produk, plafon,
+   rekomendasi CA, nama CA, status, no. registrasi. NIK/telp/alamat/foto
+   dan dokumen TIDAK pernah dikirim — tetap di file .json lokal.
+   ===================================================================== */
+const DASH_ONLINE = /^https?:$/.test(location.protocol);
+const DASH_SM = ['', 'Dicairkan', 'Ditolak', 'Batal / Mundur'];
+function dashNewId(){ return (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12))).toLowerCase(); }
+function dashStatusAuto(){
+  const kes = ($id('komiteKesimpulan')||{}).value || '';
+  const m = kes.match(/KESIMPULAN:\s*([^.]+)\./);
+  if(m && !/PERLU RAPAT|BELUM/i.test(m[1])) return 'Komite: '+m[1].trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
+  if(state.mak && state.mak.kunci) return (state.mak.kunci.revisi||[]).length ? 'MAK dibuat (revisi '+state.mak.kunci.revisi.length+')' : 'MAK dibuat';
+  const fv = makV('finalVerdict');
+  return fv ? 'Draft · '+fv : 'Draft';
+}
+function dashEnsureId(){
+  // id terikat ke nama debitur: kalau CA ganti ke debitur lain tanpa reload, buat entri baru (bukan menimpa)
+  const norm = v => (v||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const key = norm(makV('namaDebitur')) ? 'd:'+norm(makV('namaDebitur')) : (norm(makV('namaUsaha')) ? 'u:'+norm(makV('namaUsaha')) : '');
+  const old = state.mak.pengajuanNama || '';
+  if(state.mak.pengajuanId && old && key && old[0]===key[0] && old!==key) state.mak.pengajuanId = '';
+  if(!state.mak.pengajuanId) state.mak.pengajuanId = dashNewId();
+  if(key) state.mak.pengajuanNama = key;
+}
+function dashSummary(){
+  dashEnsureId();
+  const names = {modal_kerja:'Modal Kerja', multiguna:'Multiguna', bedah_hutang:'Bedah Hutang', tanpa_jaminan:'Tanpa Jaminan', korporat:'Korporat'};
+  return { id: state.mak.pengajuanId, n: makV('namaDebitur'), u: makV('namaUsaha'), p: names[state.product]||state.product,
+    pl: moneyVal('plafonDiajukan'), rk: moneyVal('mak_plafonCA') || makRpOf('rRekomendasi'), ca: makV('namaAnalis'),
+    st: dashStatusAuto(), no: makV('mak_noMak') || makV('noUrutRegistrasi') };
+}
+let dashLastMsg = '';
+async function dashSync(){
+  if(!DASH_ONLINE) return;
+  if(!makV('namaDebitur') && !makV('namaUsaha')) return;
+  try{
+    const r = await fetch('/api/pengajuan', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(dashSummary()), credentials:'same-origin'});
+    dashLastMsg = r.ok ? 'Tercatat di dashboard.' : (r.status===401 ? 'Dashboard: sesi login habis, login ulang.' : 'Dashboard gagal diperbarui.');
+  }catch(e){ dashLastMsg = 'Dashboard gagal diperbarui (koneksi).'; }
+  const s=$id('berkasStatus'); if(s && dashLastMsg) s.textContent = (s.textContent||'').replace(/\s*(Tercatat di dashboard\.|Dashboard[^.]*\.)$/,'') + ' ' + dashLastMsg;
+}
+const dashFmt = n => n ? 'Rp'+Math.round(n).toLocaleString('id-ID') : '-';
+const dashTgl = iso => { try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+let dashItems = [];
+function dashRender(){
+  const tb = $id('dashBody'); if(!tb) return;
+  const q = ($id('dashQ').value||'').toLowerCase(), fca = $id('dashCa').value, fst = $id('dashSt').value;
+  const stOf = x => x.sm ? x.sm : (/^Komite/.test(x.st) ? 'Komite' : (/^MAK/.test(x.st) ? 'MAK dibuat' : 'Draft'));
+  const list = dashItems.filter(x => (!fca || x.ca===fca) && (!fst || stOf(x)===fst) && (!q || (x.n+' '+x.u+' '+x.no+' '+x.ca).toLowerCase().includes(q)));
+  const cas = [...new Set(dashItems.map(x=>x.ca).filter(Boolean))].sort();
+  const keepCa = fca; $id('dashCa').innerHTML = '<option value="">Semua CA</option>'+cas.map(c=>'<option'+(c===keepCa?' selected':'')+'>'+esc(c)+'</option>').join('');
+  const cnt = k => dashItems.filter(x=>stOf(x)===k).length;
+  const aktif = dashItems.filter(x=>!x.sm);
+  $id('dashStats').innerHTML = [['Total', dashItems.length],['Draft',cnt('Draft')],['MAK dibuat',cnt('MAK dibuat')],['Sudah komite',cnt('Komite')],['Dicairkan',cnt('Dicairkan')],['Plafon dalam proses', dashFmt(aktif.reduce((s,x)=>s+(x.pl||0),0))]]
+    .map(a=>'<div class="dash-stat"><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>').join('');
+  tb.innerHTML = list.length ? list.map(x=>`<tr>
+      <td>${esc(dashTgl(x.up))}</td>
+      <td><strong>${esc(x.n||x.u)}</strong>${x.n&&x.u?'<br><span class="hint">'+esc(x.u)+'</span>':''}${x.no?'<br><span class="hint">No. '+esc(x.no)+'</span>':''}</td>
+      <td>${esc(x.p)}</td><td class="n">${dashFmt(x.pl)}</td><td class="n">${dashFmt(x.rk)}</td>
+      <td>${esc(x.ca||'-')}</td><td>${esc(x.st)}</td>
+      <td><select data-sm="${esc(x.id)}">${DASH_SM.map(s=>'<option value="'+s+'"'+(x.sm===s?' selected':'')+'>'+(s||'— masih proses —')+'</option>').join('')}</select></td>
+      <td><button type="button" class="dash-del" data-del="${esc(x.id)}" title="Hapus dari dashboard">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="9" class="hint" style="text-align:center;padding:24px;">'+(dashItems.length?'Tidak ada yang cocok dengan filter.':'Belum ada pengajuan. Pengajuan otomatis masuk saat CA klik Simpan berkas atau Generate MAK.')+'</td></tr>';
+  tb.querySelectorAll('[data-sm]').forEach(el=>el.addEventListener('change',async()=>{
+    el.disabled=true;
+    const r=await fetch('/api/pengajuan/'+encodeURIComponent(el.dataset.sm),{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({sm:el.value}),credentials:'same-origin'}).catch(()=>null);
+    if(r&&r.ok){ const it=(await r.json()).item; dashItems=dashItems.map(x=>x.id===it.id?it:x); dashRender(); } else { el.disabled=false; $id('dashMsg').textContent='Gagal mengubah status.'; }
+  }));
+  tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
+    const it=dashItems.find(x=>x.id===b.dataset.del); if(!it) return;
+    const pw=prompt('Hapus "'+(it.n||it.u)+'" dari dashboard?\nMasukkan password edit MAK untuk konfirmasi:'); if(pw===null) return;
+    if(__shaImpl(pw)!==MAK_EDIT_PW_HASH){ alert('Password salah.'); return; }
+    const r=await fetch('/api/pengajuan/'+encodeURIComponent(it.id),{method:'DELETE',credentials:'same-origin'}).catch(()=>null);
+    if(r&&r.ok){ dashItems=dashItems.filter(x=>x.id!==it.id); dashRender(); } else $id('dashMsg').textContent='Gagal menghapus.';
+  }));
+}
+async function dashLoad(){
+  $id('dashMsg').textContent='Memuat…';
+  try{
+    const r=await fetch('/api/pengajuan',{credentials:'same-origin'});
+    if(r.status===401){ $id('dashMsg').textContent='Sesi login habis — muat ulang halaman lalu login lagi.'; return; }
+    const d=await r.json(); if(!r.ok){ $id('dashMsg').textContent=d.error||'Gagal memuat.'; return; }
+    dashItems=d.items||[]; $id('dashMsg').textContent='Diperbarui '+dashTgl(new Date().toISOString())+'.'; dashRender();
+  }catch(e){ $id('dashMsg').textContent='Gagal memuat (koneksi).'; }
+}
+function dashOpen(){ $id('dashOverlay').style.display='flex'; document.body.style.overflow='hidden'; dashLoad(); }
+function dashClose(){ $id('dashOverlay').style.display='none'; document.body.style.overflow=''; }
+(function dashInit(){
+  const tb=document.querySelector('.topbar'); if(!tb) return;
+  const btn=document.createElement('button'); btn.type='button'; btn.id='dashBtn'; btn.className='dash-btn'; btn.textContent='📋 Dashboard Pengajuan';
+  if(!DASH_ONLINE){ btn.disabled=true; btn.title='Dashboard hanya tersedia di versi online (kalkulator-karinamas.pages.dev)'; }
+  btn.addEventListener('click',dashOpen); tb.appendChild(btn);
+  const ov=document.createElement('div'); ov.id='dashOverlay'; ov.setAttribute('data-html2canvas-ignore','true'); ov.style.display='none';
+  ov.innerHTML=`<div class="dash-panel"><div class="dash-head"><div><p class="brand-eyebrow">Bank Karinamas</p><h2>Dashboard Pengajuan</h2></div>
+    <div class="dash-tools"><button type="button" id="dashRefresh">↻ Muat ulang</button><button type="button" id="dashX">✕ Tutup</button></div></div>
+    <div class="dash-stats" id="dashStats"></div>
+    <div class="dash-filter"><input type="search" id="dashQ" placeholder="Cari nama / no. registrasi / CA"><select id="dashCa"><option value="">Semua CA</option></select>
+      <select id="dashSt"><option value="">Semua status</option><option>Draft</option><option>MAK dibuat</option><option>Komite</option><option>Dicairkan</option><option>Ditolak</option><option>Batal / Mundur</option></select><span class="hint" id="dashMsg"></span></div>
+    <div class="dash-tablewrap"><table class="dash-table"><thead><tr><th>Update</th><th>Pemohon</th><th>Produk</th><th>Plafon diajukan</th><th>Rekomendasi CA</th><th>CA</th><th>Status analisa</th><th>Status akhir</th><th></th></tr></thead><tbody id="dashBody"></tbody></table></div>
+    <p class="hint" style="margin:10px 0 0;">Status analisa terisi otomatis dari kalkulator (Simpan berkas / Generate MAK / hasil komite). Status akhir diisi manual. Untuk melanjutkan analisa, buka file <strong>.json</strong> pengajuannya lewat 📂 Buka berkas. Data yang tersimpan di server hanya ringkasan — NIK, telepon, alamat, foto dan dokumen tidak dikirim.</p></div>`;
+  document.body.appendChild(ov);
+  $id('dashX').onclick=dashClose; $id('dashRefresh').onclick=dashLoad;
+  ov.addEventListener('click',e=>{ if(e.target===ov) dashClose(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && ov.style.display!=='none') dashClose(); });
+  ['dashQ','dashCa','dashSt'].forEach(id=>$id(id).addEventListener('input',dashRender));
+})();
+
 /* ---------- simpan / buka berkas ---------- */
 const BERKAS_STATE_KEYS=['korpPola','agunanExtra','product','collateral','incomeMode','installmentMethod','applicantTypeMg','applicantTypeBh','applicantTypeTj','carSelected','carRef','debtRows','mutasiRows','kMutasiRows','expenseRows','livingExpenseRows','mak'];
 function berkasCollect(){
@@ -4963,6 +5088,7 @@ function berkasApply(data){
   berkasDirty=false;
 }
 function berkasSimpan(auto){
+  if(typeof dashEnsureId==='function') dashEnsureId();
   const data=berkasCollect(); data.cek=berkasCek(data);
   const nama=(makV('namaUsaha')||makV('namaDebitur')||'tanpa-nama').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'tanpa-nama';
   const d=new Date(), tgl=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -4970,6 +5096,7 @@ function berkasSimpan(auto){
   const a=document.createElement('a'); a.href=url; a.download='Berkas_'+nama+'_'+tgl+'.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   berkasDirty=false;
+  setTimeout(dashSync,0);
   $id('berkasStatus').textContent=(auto===true?'Tersimpan otomatis ':'Tersimpan ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'.';
 }
 
