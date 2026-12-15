@@ -310,20 +310,66 @@
   body.berkas-locked .layout input:not(#komiteSection *),body.berkas-locked .layout textarea:not(#komiteSection *),body.berkas-locked .layout select:not(#komiteSection *){background:#EEEDE6 !important;cursor:not-allowed}
   .dash-btn{background:var(--ink,#1F2A22);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;font-family:var(--font-sans)}
   .dash-btn[disabled]{opacity:.45;cursor:not-allowed}
-  #dashOverlay{position:fixed;inset:0;z-index:60;background:rgba(20,24,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
-  .dash-panel{background:var(--paper,#fff);border-radius:14px;width:min(1180px,100%);padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:var(--font-sans)}
-  .dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dash-head h2{margin:2px 0 0;font-size:20px}
-  .dash-tools button,.dash-del{background:var(--brass-soft,#F3E7C3);border:0;border-radius:7px;padding:7px 11px;font-weight:700;cursor:pointer;margin-left:6px}
-  .dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
-  .dash-stat{border:1px solid var(--line,#ddd);border-radius:9px;padding:8px 10px}.dash-stat span{display:block;font-size:11px;color:#666}.dash-stat strong{font-size:16px}
-  .dash-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.dash-filter input,.dash-filter select{padding:7px 9px;border:1px solid var(--line,#ccc);border-radius:7px;font-size:13px}
-  .dash-filter input{flex:1;min-width:200px;width:auto}
-  #dashOverlay .dash-filter select{width:180px;flex:0 0 180px}
-  #dashOverlay .dash-filter input{width:auto}
-  .dash-tablewrap{overflow:auto;border:1px solid var(--line,#ddd);border-radius:9px}
-  .dash-table{width:100%;border-collapse:collapse;font-size:12.5px}.dash-table th{background:#1F2A22;color:#fff;text-align:left;padding:8px;white-space:nowrap;position:sticky;top:0}
-  .dash-table td{border-top:1px solid var(--line,#eee);padding:7px 8px;vertical-align:top}.dash-table td.n{text-align:right;white-space:nowrap}
-  .dash-table select{font-size:12px;padding:4px}
+  #dashOverlay{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;font-family:var(--font-sans);color:var(--ink)}
+  .dash-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  .dash-brand .brand-eyebrow{margin:0}.dash-brand h2{margin:2px 0 0;font-family:var(--font-display);font-size:22px;font-weight:600}
+  .dash-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dash-tools button,.dash-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;font-weight:600;font-size:12.5px;cursor:pointer;font-family:var(--font-sans)}
+  .dash-tools button:hover,.dash-ghost:hover{border-color:var(--brass);color:var(--brass)}
+  .dash-chip{font-size:11.5px;padding:5px 10px;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft)}.dash-chip:empty{display:none}.dash-chip.ok{background:var(--approve-bg);color:var(--approve)}
+  .dash-wrap{max-width:1240px;margin:0 auto;padding:18px 24px 40px}
+  .dash-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:14px}
+  .dash-tabs button{border:0;background:transparent;padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:var(--font-sans)}
+  .dash-tabs button.on{background:var(--ink);color:#fff}.dash-n{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11px;margin-left:4px}.dash-tabs button.on .dash-n{background:rgba(255,255,255,.2)}
+  .dash-fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+  .dash-fbar label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  #dashOverlay .dash-fbar select{width:auto;min-width:150px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);text-transform:none;letter-spacing:0}
+  .dash-reset{border:0;background:transparent;color:var(--brass);font-weight:600;cursor:pointer;padding:8px 4px;font-size:12.5px}
+  .dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+  .dash-kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:12px 14px}
+  .dash-kpi span{display:block;font-size:11.5px;color:var(--ink-soft)}.dash-kpi strong{display:block;font-size:22px;font-family:var(--font-display);font-weight:600;margin:4px 0 2px;color:var(--ink)}.dash-kpi small{font-size:11.5px;color:var(--ink-faint)}
+  .dash-kpi.k-brass{border-left-color:var(--brass)}.dash-kpi.k-soft{border-left-color:#257de0}.dash-kpi.k-ok{border-left-color:var(--approve)}.dash-kpi.k-bad{border-left-color:var(--reject)}.dash-kpi.k-warn{border-left-color:var(--review);background:var(--review-bg)}
+  .dash-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;min-width:0}
+  .dash-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.dash-card-h h3{margin:0;font-size:15px;font-weight:700}
+  .dash-sub{margin:16px 0 6px;font-size:13px}
+  .dash-note{margin:10px 0 0;font-size:11.5px}
+  .dash-grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.dash-grid2>.dash-card{margin-bottom:14px}
+  @media (max-width:900px){.dash-grid2{grid-template-columns:1fr}.dash-top{padding:10px 14px}.dash-wrap{padding:14px 12px 30px}}
+  .dash-ca{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--paper-deep)}.dash-ca:first-of-type{border-top:0;padding-top:0}
+  .dash-ca-name{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .dash-ca .dot{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block}.dash-ca .dot.on{background:var(--approve);box-shadow:0 0 0 3px var(--approve-bg)}
+  .dash-sq{display:flex;align-items:center;gap:3px;margin-top:6px;padding-left:16px}.dash-sq i{width:13px;height:13px;border-radius:3px;display:inline-block;cursor:default}
+  .dash-sq i.lv0{background:var(--paper-deep)}.dash-sq i.lv1{background:#B5D6BF}.dash-sq i.lv2{background:#6FAE84}.dash-sq i.lv3{background:#2F7D4F}.dash-sq i.today{outline:1.5px solid var(--ink-soft);outline-offset:1px}
+  .dash-sq span{font-size:11.5px;color:var(--ink-faint);margin-left:8px}
+  .dash-ca-r{text-align:right;font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .dash-svg{width:100%;height:auto;display:block;overflow:visible}
+  .dash-svg .gl{stroke:var(--paper-deep);stroke-width:1}.dash-svg .base{stroke:var(--line);stroke-width:1}
+  .dash-svg .ax{font-size:11px;fill:var(--ink-faint);font-family:var(--font-sans)}.dash-svg .vl{font-size:11px;fill:var(--ink-soft);font-weight:600;font-family:var(--font-sans)}
+  .dash-svg .bar{fill:#6FAE84}.dash-svg .bar.cur{fill:var(--approve)}.dash-svg .dn{font-size:26px;font-weight:700;fill:var(--ink);font-family:var(--font-display)}
+  .dash-donut{display:flex;gap:16px;align-items:center}.dash-donut svg{width:190px;flex:0 0 190px}
+  .dash-leg{list-style:none;margin:0;padding:0;flex:1;font-size:12.5px}.dash-leg li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--paper-deep)}
+  .dash-leg i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}.dash-leg span{flex:1}.dash-leg b{min-width:24px;text-align:right}.dash-leg em{font-style:normal;color:var(--ink-faint);min-width:36px;text-align:right}
+  @media (max-width:520px){.dash-donut{flex-direction:column}}
+  .dash-pipe{display:grid;grid-template-columns:130px 1fr 34px;align-items:center;gap:10px;padding:5px 0;font-size:12.5px}.dash-pipe b{text-align:right}
+  .dash-pipe .tr{height:12px;background:var(--paper);border-radius:4px;overflow:hidden}.dash-pipe .fl{display:block;height:100%;border-radius:4px;background:#8FA48F}
+  .dash-pipe .fl.ok{background:var(--approve)}.dash-pipe .fl.bad{background:var(--reject)}.dash-pipe .fl.off{background:var(--ink-faint)}
+  .dash-pipe .fl.a0{background:#B5D6BF}.dash-pipe .fl.a1{background:#6FAE84}.dash-pipe .fl.a2{background:var(--review)}.dash-pipe .fl.a3{background:var(--reject)}
+  .dash-warn{list-style:none;margin:0;padding:0}.dash-warn li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--review-bg);margin-bottom:6px;font-size:12.5px}.dash-warn em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap;color:var(--review)}
+  .dash-mini{height:8px;background:var(--paper);border-radius:4px;overflow:hidden;width:120px;margin-bottom:3px}.dash-mini span{display:block;height:100%;background:var(--brass);border-radius:4px}
+  .dash-ao tr.muted td{color:var(--ink-faint)}
+  .dash-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.dash-seg button{border:0;background:var(--card);padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600;color:var(--ink-soft)}.dash-seg button.on{background:var(--ink);color:#fff}
+  .dash-tip{position:fixed;display:none;z-index:70;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:260px}
+  .dash-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.dash-filter input,.dash-filter select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card)}
+  #dashOverlay .dash-filter input{flex:1;min-width:200px;width:auto}
+  #dashOverlay .dash-filter select{width:160px;flex:0 0 160px}
+  .dash-filter .dash-ghost{margin-left:auto}
+  .dash-tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .dash-table{width:100%;border-collapse:collapse;font-size:12.5px}.dash-table th{background:var(--ink);color:#fff;text-align:left;padding:9px 8px;white-space:nowrap;position:sticky;top:0;font-weight:600}.dash-table th.n{text-align:right}
+  .dash-table td{border-top:1px solid var(--paper-deep);padding:8px;vertical-align:top}.dash-table td.n{text-align:right;white-space:nowrap}.dash-table tbody tr:hover td{background:var(--paper)}
+  .dash-table select{font-size:12px;padding:4px;width:auto}
+  .dash-del{background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;color:var(--ink-faint)}.dash-del:hover{color:var(--reject);border-color:var(--reject)}
+  .dash-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--paper-deep);color:var(--ink-soft);white-space:nowrap}
+  .dash-pill.ok{background:var(--approve-bg);color:var(--approve)}.dash-pill.bad{background:var(--reject-bg);color:var(--reject)}.dash-pill.off{background:var(--paper);color:var(--ink-faint)}
   .mak-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;}
   .mak-photo{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;}
   .mak-photo img{width:100%;height:96px;object-fit:cover;border-radius:5px;display:block;}
@@ -403,7 +449,10 @@
           <div class="field"><label>Tujuan Penggunaan Dana</label><input type="text" id="tujuanDana" placeholder="Mis. Modal usaha, renovasi, konsolidasi hutang, dll"></div>
         </div>
         <div class="field-row">
+          <div class="field"><label>Nama Account Officer (AO) <span class="hint">(pemilik data)</span><span class="info-icon" data-tip="AO yang membawa / memegang nasabah ini. Dipakai di MAK dan di Dashboard Pengajuan untuk rekap kinerja per AO.">?</span></label><input type="text" id="mak_namaAO" placeholder="Nama AO / marketing"></div>
           <div class="field"><label>Nama Analis Kredit</label><input type="text" id="namaAnalis" placeholder="Nama lengkap analis"></div>
+        </div>
+        <div class="field-row">
           <div class="field">
             <label>No. Urut Registrasi <span class="hint">(manual, dari buku/Excel registrasi kantor)</span><span class="info-icon" data-tip="Nomor ini <strong>bukan</strong> dihitung otomatis oleh sistem — sengaja diisi manual dari buku/Excel registrasi fisik yang dipegang admin kredit, biar urutannya beneran bisa dipercaya (gak ada nomor yang keloncat/keulang). Cukup isi angka urutnya aja (mis. 001), bagian /KP/bulan/tahun kebentuk otomatis. Sistem penomoran ini berlaku efektif mulai 1 September 2026 — dokumen sebelum tanggal itu boleh dikosongin.">?</span></label>
             <input type="text" id="noUrutRegistrasi" inputmode="numeric" placeholder="mis. 001">
@@ -1039,7 +1088,7 @@
               <div class="field"><label>Tanggal MAK</label><input type="date" id="mak_tglMak"></div>
             </div>
             <div class="field-row">
-              <div class="field"><label>Nama Account Officer</label><input type="text" id="mak_namaAO" placeholder="Nama AO / marketing"></div>
+              <div class="field"><label>Nama Account Officer</label><p class="hint" style="margin:6px 0 0;">Diisi di Kartu #0 (sebelah Nama Analis Kredit).</p></div>
               <div class="field"><label>Jenis Pengajuan</label><select id="mak_jenisPengajuan"><option>Baru</option><option>Top Up</option><option>Perpanjangan</option><option>Restrukturisasi</option></select></div>
             </div>
             <div class="field-row">
@@ -4965,7 +5014,7 @@ function dashSummary(){
   dashEnsureId();
   const names = {modal_kerja:'Modal Kerja', multiguna:'Multiguna', bedah_hutang:'Bedah Hutang', tanpa_jaminan:'Tanpa Jaminan', korporat:'Korporat'};
   return { id: state.mak.pengajuanId, n: makV('namaDebitur'), u: makV('namaUsaha'), p: names[state.product]||state.product,
-    pl: moneyVal('plafonDiajukan'), rk: moneyVal('mak_plafonCA') || makRpOf('rRekomendasi'), ca: makV('namaAnalis'),
+    pl: moneyVal('plafonDiajukan'), rk: moneyVal('mak_plafonCA') || makRpOf('rRekomendasi'), ca: makV('namaAnalis'), ao: makV('mak_namaAO'),
     st: dashStatusAuto(), no: makV('mak_noMak') || makV('noUrutRegistrasi') };
 }
 let dashLastMsg = '';
@@ -4979,27 +5028,248 @@ async function dashSync(){
   const s=$id('berkasStatus'); if(s && dashLastMsg) s.textContent = (s.textContent||'').replace(/\s*(Tercatat di dashboard\.|Dashboard[^.]*\.)$/,'') + ' ' + dashLastMsg;
 }
 const dashFmt = n => n ? 'Rp'+Math.round(n).toLocaleString('id-ID') : '-';
+const dashJt = n => { n=n||0; if(n>=1e9) return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M'; if(n>=1e6) return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt'; return n?'Rp'+Math.round(n).toLocaleString('id-ID'):'Rp0'; };
 const dashTgl = iso => { try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
-let dashItems = [];
+const DASH_WIB = 7*3600e3;
+const dashDay = t => Math.floor((t + DASH_WIB)/86400e3);
+const dashMonthKey = iso => { const d=new Date(new Date(iso).getTime()+DASH_WIB); return d.getUTCFullYear()*12+d.getUTCMonth(); };
+const DASH_BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DASH_HARI = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+function dashRel(iso){
+  if(!iso) return '-';
+  const m = Math.round((Date.now()-new Date(iso).getTime())/60000);
+  if(m<2) return 'baru saja'; if(m<60) return m+' menit lalu';
+  const h=Math.round(m/60); if(h<24) return h+' jam lalu';
+  const d=Math.round(h/24); return d===1?'kemarin':d+' hari lalu';
+}
+// warna produk mengikuti produknya (bukan urutan besar-kecil)
+const DASH_PROD = [['Modal Kerja','#257de0'],['Multiguna','#f47230'],['Bedah Hutang','#00b894'],['Tanpa Jaminan','#f2a600'],['Korporat','#ee7fac']];
+const dashStOf = x => x.sm ? x.sm : (/^Komite/.test(x.st) ? 'Komite' : (/^MAK/.test(x.st) ? 'MAK dibuat' : 'Draft'));
+let dashItems = [], dashTab = 'ringkasan', dashTrendMode = 'jumlah';
+const dashF = {per:'all', ao:'', ca:'', p:''};
+const DASH_UNK_AO = '(AO belum diisi)', DASH_UNK_CA = '(nama CA kosong)';
+function dashPerStart(){
+  const nowM = dashMonthKey(new Date().toISOString());
+  const m = {bulan:nowM, '3bln':nowM-2, '6bln':nowM-5, tahun:Math.floor(nowM/12)*12}[dashF.per];
+  return m==null ? null : m;
+}
+function dashPool(opt){
+  opt=opt||{}; const ps = opt.noPeriod ? null : dashPerStart();
+  return dashItems.filter(x => (!dashF.ao || (x.ao||DASH_UNK_AO)===dashF.ao) && (!dashF.ca || (x.ca||DASH_UNK_CA)===dashF.ca) && (!dashF.p || x.p===dashF.p)
+    && (ps==null || (x.dibuat && dashMonthKey(x.dibuat)>=ps)));
+}
+const dashUmur = x => x.dibuat ? Math.max(0, Math.floor((Date.now()-new Date(x.dibuat).getTime())/86400e3)) : 0;
+const dashDiam = x => x.up ? Math.max(0, Math.floor((Date.now()-new Date(x.up).getTime())/86400e3)) : 0;
+const dashPerLbl = () => ({all:'semua periode', bulan:'bulan ini', '3bln':'3 bulan terakhir', '6bln':'6 bulan terakhir', tahun:'tahun ini'}[dashF.per]);
+
+
+function dashTipShow(e, html){
+  const t=$id('dashTip'); t.innerHTML=html; t.style.display='block';
+  const r=t.getBoundingClientRect(); let x=e.clientX+14, y=e.clientY+14;
+  if(x+r.width>innerWidth-8) x=e.clientX-r.width-14; if(y+r.height>innerHeight-8) y=e.clientY-r.height-14;
+  t.style.left=x+'px'; t.style.top=y+'px';
+}
+function dashTipHide(){ const t=$id('dashTip'); if(t) t.style.display='none'; }
+function dashBindTips(root){
+  root.querySelectorAll('[data-tipx]').forEach(el=>{
+    el.addEventListener('mousemove',e=>dashTipShow(e, el.getAttribute('data-tipx')));
+    el.addEventListener('mouseleave',dashTipHide);
+  });
+}
+
+/* ----- Ringkasan ----- */
+function dashKpis(){
+  const pool = dashPool(), aktif = pool.filter(x=>!x.sm);
+  const pl = aktif.reduce((t,x)=>t+(x.pl||0),0), rk = aktif.reduce((t,x)=>t+(x.rk||0),0);
+  const cair = pool.filter(x=>x.sm==='Dicairkan'), tolak = pool.filter(x=>x.sm==='Ditolak'||x.sm==='Batal / Mundur');
+  const selesai = cair.length + tolak.length;
+  const umurRata = aktif.length ? Math.round(aktif.reduce((t,x)=>t+dashUmur(x),0)/aktif.length) : 0;
+  const lewat = aktif.filter(x=>dashUmur(x)>14).length;
+  const tiles = [
+    ['k-ink','Pengajuan masuk', pool.length+' berkas', aktif.length+' masih proses · '+dashPerLbl()],
+    ['k-brass','Plafon diajukan (proses)', dashJt(pl), 'rekomendasi CA '+dashJt(rk)+(pl?' ('+Math.round(rk/pl*100)+'%)':'')],
+    ['k-ok','Dicairkan', dashJt(cair.reduce((t,x)=>t+(x.rk||x.pl||0),0)), cair.length+' berkas'],
+    ['k-soft','Approval rate', selesai ? Math.round(cair.length/selesai*100)+'%' : '-', selesai ? cair.length+' cair dari '+selesai+' yang sudah putus' : 'belum ada yang diputus'],
+    ['k-bad','Ditolak / batal', tolak.length+' berkas', dashJt(tolak.reduce((t,x)=>t+(x.pl||0),0))+' plafon diajukan'],
+    [lewat?'k-warn':'k-ink','Umur rata-rata berkas proses', umurRata+' hari', lewat ? '⚠ '+lewat+' berkas lewat 14 hari' : 'tidak ada yang lewat 14 hari'],
+  ];
+  return tiles.map(t=>`<div class="dash-kpi ${t[0]}"><span>${t[1]}</span><strong>${t[2]}</strong><small>${esc(t[3])}</small></div>`).join('');
+}
+function dashAoHtml(){
+  const by = {};
+  dashPool().forEach(x=>{
+    const k = x.ao || DASH_UNK_AO;
+    const o = by[k] || (by[k] = {ao:k, n:0, proses:0, cair:0, tolak:0, pl:0, plCair:0, up:''});
+    o.n++; o.pl += x.pl||0; if(String(x.up)>o.up) o.up=x.up;
+    if(!x.sm) o.proses++; else if(x.sm==='Dicairkan'){ o.cair++; o.plCair += x.rk||x.pl||0; } else o.tolak++;
+  });
+  const rows = Object.values(by).sort((a,b)=>b.pl-a.pl);
+  if(!rows.length) return '<p class="hint">Belum ada data di filter ini.</p>';
+  const maxPl = Math.max(1,...rows.map(o=>o.pl));
+  return `<div class="dash-tablewrap"><table class="dash-table dash-ao"><thead><tr><th>AO (pemilik data)</th><th class="n">Pengajuan</th><th class="n">Proses</th><th class="n">Cair</th><th class="n">Tolak/batal</th><th>Plafon diajukan</th><th class="n">Plafon cair</th><th class="n">Approval</th><th>Terakhir input</th></tr></thead><tbody>`+
+    rows.map(o=>{ const sel=o.cair+o.tolak, ar = sel?Math.round(o.cair/sel*100):null;
+      return `<tr class="${o.ao===DASH_UNK_AO?'muted':''}"><td><strong>${esc(o.ao)}</strong></td><td class="n">${o.n}</td><td class="n">${o.proses}</td><td class="n">${o.cair}</td><td class="n">${o.tolak}</td>
+        <td><div class="dash-mini" data-tipx="${esc('<b>'+o.ao+'</b><br>Plafon diajukan '+dashFmt(o.pl))}"><span style="width:${Math.max(2,o.pl/maxPl*100)}%"></span></div><span class="hint">${dashJt(o.pl)}</span></td>
+        <td class="n">${dashJt(o.plCair)}</td><td class="n">${ar==null?'<span class="hint">-</span>':ar+'%'}</td><td>${esc(dashRel(o.up))}</td></tr>`; }).join('')+
+    `</tbody></table></div>`;
+}
+function dashAgingHtml(){
+  const aktif = dashPool().filter(x=>!x.sm);
+  const bk = [['0–3 hari',0,3,'a0'],['4–7 hari',4,7,'a1'],['8–14 hari',8,14,'a2'],['> 14 hari',15,1e9,'a3']].map(b=>({b, xs:aktif.filter(x=>{const u=dashUmur(x); return u>=b[1]&&u<=b[2];})}));
+  const max = Math.max(1,...bk.map(o=>o.xs.length));
+  const bars = bk.map(o=>`<div class="dash-pipe" data-tipx="${esc('<b>Umur '+o.b[0]+'</b><br>'+o.xs.length+' berkas · plafon '+dashJt(o.xs.reduce((t,x)=>t+(x.pl||0),0)))}"><span class="pl">${o.b[0]}</span><span class="tr"><span class="fl ${o.b[3]}" style="width:${o.xs.length?Math.max(2,o.xs.length/max*100):0}%"></span></span><b>${o.xs.length}</b></div>`).join('');
+  const stale = aktif.filter(x=>dashDiam(x)>=7 || dashUmur(x)>14).sort((a,b)=>dashUmur(b)-dashUmur(a)).slice(0,8);
+  const list = stale.length ? '<ul class="dash-warn">'+stale.map(x=>`<li><span><strong>${esc(x.n||x.u)}</strong> <span class="hint">${esc(x.p)} · ${dashJt(x.pl)}</span><br><span class="hint">AO ${esc(x.ao||'belum diisi')} · CA ${esc(x.ca||'-')} · ${esc(x.st)}</span></span><em>${dashUmur(x)} hr<br><span class="hint">diam ${dashDiam(x)} hr</span></em></li>`).join('')+'</ul>'
+    : '<p class="hint" style="margin:10px 0 0;">✓ Tidak ada berkas yang lewat 14 hari atau diam 7 hari.</p>';
+  return bars + '<h4 class="dash-sub">Perlu perhatian <span class="hint">(umur > 14 hari atau tidak disentuh ≥ 7 hari)</span></h4>' + list;
+}
+function dashCaHtml(){
+  const today = dashDay(Date.now());
+  const by = {};
+  dashPool({noPeriod:true}).forEach(x=>{
+    const k = x.ca || DASH_UNK_CA;
+    const o = by[k] || (by[k] = {ca:k, up:'', aktif:0, pl:0, days:{}});
+    if(String(x.up)>o.up) o.up=x.up;
+    if(!x.sm){ o.aktif++; o.pl+=x.pl||0; }
+    (x.a||[]).forEach(p=>{ o.days[p[0]]=(o.days[p[0]]||0)+p[1]; });
+    if(!(x.a&&x.a.length) && x.up){ const d=dashDay(new Date(x.up).getTime()); o.days[d]=(o.days[d]||0)+1; }
+  });
+  const rows = Object.values(by).sort((a,b)=>String(b.up).localeCompare(String(a.up)));
+  if(!rows.length) return '<p class="hint">Belum ada aktivitas. CA muncul di sini setelah klik Simpan berkas atau Generate MAK dengan nama analis terisi.</p>';
+  return rows.map(o=>{
+    let cells='', hari=0;
+    for(let d=today-13; d<=today; d++){
+      const c=o.days[d]||0; if(c) hari++;
+      const lv = c===0?0:(c===1?1:(c<=3?2:3));
+      const dt = new Date(d*86400e3); const lbl = DASH_HARI[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+DASH_BLN[dt.getUTCMonth()];
+      cells += `<i class="lv${lv}${d===today?' today':''}" data-tipx="${esc(lbl+': '+(c?c+'× simpan berkas':'tidak ada aktivitas'))}"></i>`;
+    }
+    const fresh = o.up && (Date.now()-new Date(o.up).getTime()) < 15*60000;
+    return `<div class="dash-ca"><div class="dash-ca-l"><div class="dash-ca-name"><b class="dot${fresh?' on':''}" title="${fresh?'Aktif kurang dari 15 menit lalu':''}"></b>${esc(o.ca)}</div>
+      <div class="dash-sq">${cells}<span>${hari} dari 14 hari terakhir aktif</span></div></div>
+      <div class="dash-ca-r"><div>terakhir simpan <strong>${esc(dashRel(o.up))}</strong></div><div class="hint">${o.aktif} berkas jalan · ${dashJt(o.pl)}</div></div></div>`;
+  }).join('');
+}
+function dashTrendSvg(){
+  const nowM = dashMonthKey(new Date().toISOString());
+  const months = []; for(let i=5;i>=0;i--) months.push(nowM-i);
+  const data = months.map(m=>{ const xs=dashPool({noPeriod:true}).filter(x=>x.dibuat && dashMonthKey(x.dibuat)===m); return {m, n:xs.length, pl:xs.reduce((s,x)=>s+(x.pl||0),0), cair:xs.filter(x=>x.sm==='Dicairkan').length}; });
+  const val = d => dashTrendMode==='jumlah' ? d.n : d.pl;
+  const W=560,H=230,L=56,R=12,T=14,B=30, pw=W-L-R, ph=H-T-B;
+  let max = Math.max(1, ...data.map(val));
+  const nice = v => { const p=Math.pow(10,Math.floor(Math.log10(v))); const f=v/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; };
+  max = dashTrendMode==='jumlah' ? Math.max(4, Math.ceil(max/4)*4) : nice(max);
+  const ticks=[0,.25,.5,.75,1].map(f=>f*max);
+  const fmtAx = v => dashTrendMode==='jumlah' ? String(Math.round(v)) : dashJt(v).replace('Rp','');
+  let g = ticks.map(v=>{ const y=T+ph-(v/max)*ph; return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-8}" y="${y+4}" text-anchor="end" class="ax">${fmtAx(v)}</text>`; }).join('');
+  const slot=pw/data.length, bw=Math.min(46, slot*0.56);
+  data.forEach((d,i)=>{
+    const v=val(d), h=Math.max(v?3:0,(v/max)*ph), x=L+slot*i+(slot-bw)/2, y=T+ph-h;
+    const lbl = DASH_BLN[((d.m%12)+12)%12]+' '+Math.floor(d.m/12);
+    const tip = `<b>${lbl}</b><br>${d.n} pengajuan masuk<br>Plafon diajukan ${dashJt(d.pl)}<br>${d.cair} sudah dicairkan`;
+    if(h) g += `<path d="M${x},${T+ph} V${y+4} Q${x},${y} ${x+4},${y} H${x+bw-4} Q${x+bw},${y} ${x+bw},${y+4} V${T+ph} Z" class="bar${d.m===nowM?' cur':''}"/>`;
+    if(v) g += `<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" class="vl">${dashTrendMode==='jumlah'?v:dashJt(v).replace('Rp','')}</text>`;
+    g += `<text x="${x+bw/2}" y="${H-10}" text-anchor="middle" class="ax">${DASH_BLN[((d.m%12)+12)%12]}</text>`;
+    g += `<rect x="${L+slot*i}" y="${T}" width="${slot}" height="${ph}" fill="transparent" data-tipx="${esc(tip)}"/>`;
+  });
+  g += `<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" class="base"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="dash-svg" role="img" aria-label="Pengajuan masuk per bulan">${g}</svg>`;
+}
+function dashDonutHtml(){
+  const pool = dashPool();
+  const cnt = DASH_PROD.map(([p,c])=>({p,c,n:pool.filter(x=>x.p===p).length, pl:pool.filter(x=>x.p===p).reduce((s,x)=>s+(x.pl||0),0)}));
+  const lain = pool.filter(x=>!DASH_PROD.some(d=>d[0]===x.p));
+  if(lain.length) cnt.push({p:'Lainnya',c:'#8B9686',n:lain.length,pl:lain.reduce((s,x)=>s+(x.pl||0),0)});
+  const tot = cnt.reduce((s,x)=>s+x.n,0);
+  const R=80, r=50, cx=95, cy=95;
+  let svg='', a0=-Math.PI/2;
+  if(!tot) svg = `<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="#E4E8DA" stroke-width="${R-r}"/>`;
+  cnt.filter(x=>x.n).forEach(x=>{
+    const frac=x.n/tot, a1=a0+frac*2*Math.PI, tip=`<b>${esc(x.p)}</b><br>${x.n} pengajuan (${Math.round(frac*100)}%)<br>Plafon ${dashJt(x.pl)}`;
+    if(frac>=0.9999){ svg+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${x.c}" stroke-width="${R-r}" data-tipx="${esc(tip)}"/>`; }
+    else {
+      const big=frac>0.5?1:0, P=(rad,a)=>[cx+rad*Math.cos(a), cy+rad*Math.sin(a)];
+      const [x1,y1]=P(R,a0),[x2,y2]=P(R,a1),[x3,y3]=P(r,a1),[x4,y4]=P(r,a0);
+      svg+=`<path d="M${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${big} 0 ${x4},${y4} Z" fill="${x.c}" stroke="var(--card)" stroke-width="2" data-tipx="${esc(tip)}"/>`;
+    }
+    a0=a1;
+  });
+  svg += `<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dn">${tot}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" class="ax">pengajuan</text>`;
+  const leg = cnt.map(x=>`<li><i style="background:${x.c}"></i><span>${esc(x.p)}</span><b>${x.n}</b><em>${tot?Math.round(x.n/tot*100):0}%</em></li>`).join('');
+  return `<div class="dash-donut"><svg viewBox="0 0 190 190" class="dash-svg" role="img" aria-label="Komposisi produk">${svg}</svg><ul class="dash-leg">${leg}</ul></div>`;
+}
+function dashPipeHtml(){
+  const st=[['Draft','proc','✎'],['MAK dibuat','proc','▤'],['Komite','proc','⚖'],['Dicairkan','ok','✓'],['Ditolak','bad','✕'],['Batal / Mundur','off','–']];
+  const pool = dashPool();
+  const n = st.map(s=>({s, n:pool.filter(x=>dashStOf(x)===s[0]).length, pl:pool.filter(x=>dashStOf(x)===s[0]).reduce((a,x)=>a+(x.pl||0),0)}));
+  const max=Math.max(1,...n.map(x=>x.n));
+  return n.map(x=>`<div class="dash-pipe" data-tipx="${esc('<b>'+x.s[0]+'</b><br>'+x.n+' berkas · plafon '+dashJt(x.pl))}"><span class="pl">${x.s[2]} ${x.s[0]}</span>
+    <span class="tr"><span class="fl ${x.s[1]}" style="width:${x.n?Math.max(2,x.n/max*100):0}%"></span></span><b>${x.n}</b></div>`).join('');
+}
+function dashFilterBar(){
+  const uniq = f => [...new Set(dashItems.map(f))].sort((a,b)=>a.localeCompare(b));
+  const aos = uniq(x=>x.ao||DASH_UNK_AO), cas = uniq(x=>x.ca||DASH_UNK_CA);
+  const opt = (v,l,cur) => `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  return `<div class="dash-fbar">
+    <label>Periode masuk<select data-f="per">${[['all','Semua'],['bulan','Bulan ini'],['3bln','3 bulan terakhir'],['6bln','6 bulan terakhir'],['tahun','Tahun ini']].map(o=>opt(o[0],o[1],dashF.per)).join('')}</select></label>
+    <label>AO<select data-f="ao">${opt('','Semua AO',dashF.ao)}${aos.map(a=>opt(a,a,dashF.ao)).join('')}</select></label>
+    <label>CA<select data-f="ca">${opt('','Semua CA',dashF.ca)}${cas.map(a=>opt(a,a,dashF.ca)).join('')}</select></label>
+    <label>Produk<select data-f="p">${opt('','Semua produk',dashF.p)}${DASH_PROD.map(d=>opt(d[0],d[0],dashF.p)).join('')}</select></label>
+    ${(dashF.per!=='all'||dashF.ao||dashF.ca||dashF.p)?'<button type="button" class="dash-reset">Reset filter</button>':''}</div>`;
+}
+function dashRenderRingkasan(){
+  const el=$id('dashRingkasan'); if(!el) return;
+  el.innerHTML = dashFilterBar() + `<div class="dash-kpis">${dashKpis()}</div>
+    <section class="dash-card"><div class="dash-card-h"><h3>Kinerja per AO</h3><span class="hint">pemilik data · ${esc(dashPerLbl())} · urut plafon diajukan terbesar</span></div>${dashAoHtml()}</section>
+    <section class="dash-card"><div class="dash-card-h"><h3>Aktivitas CA</h3><span class="hint">siapa sedang menganalisa · kotak = 14 hari terakhir, paling kanan hari ini</span></div>${dashCaHtml()}
+      <p class="hint dash-note">Hijau makin tua = makin sering simpan berkas di hari itu. Titik hijau di depan nama = simpan berkas kurang dari 15 menit lalu.</p></section>
+    <div class="dash-grid2">
+      <section class="dash-card"><div class="dash-card-h"><h3>Pengajuan masuk per bulan</h3>
+        <div class="dash-seg"><button type="button" data-tm="jumlah" class="${dashTrendMode==='jumlah'?'on':''}">Jumlah</button><button type="button" data-tm="plafon" class="${dashTrendMode==='plafon'?'on':''}">Plafon</button></div></div>${dashTrendSvg()}<p class="hint dash-note">Selalu 6 bulan terakhir; filter AO / CA / produk tetap berlaku.</p></section>
+      <section class="dash-card"><div class="dash-card-h"><h3>Komposisi produk</h3><span class="hint">${esc(dashPerLbl())}</span></div>${dashDonutHtml()}</section>
+    </div>
+    <div class="dash-grid2">
+      <section class="dash-card"><div class="dash-card-h"><h3>Posisi pengajuan</h3><span class="hint">per status</span></div>${dashPipeHtml()}</section>
+      <section class="dash-card"><div class="dash-card-h"><h3>Umur berkas yang masih proses</h3><span class="hint">dihitung dari pertama kali disimpan</span></div>${dashAgingHtml()}</section>
+    </div>`;
+  el.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>{ dashTrendMode=b.dataset.tm; dashRenderRingkasan(); }));
+  el.querySelectorAll('[data-f]').forEach(sel=>sel.addEventListener('change',()=>{ dashF[sel.dataset.f]=sel.value; dashRenderRingkasan(); }));
+  const rs=el.querySelector('.dash-reset'); if(rs) rs.onclick=()=>{ Object.assign(dashF,{per:'all',ao:'',ca:'',p:''}); dashRenderRingkasan(); };
+  dashBindTips(el);
+}
+function dashCsv(){
+  const cols=[['Pertama disimpan','dibuat'],['Update terakhir','up'],['Pemohon','n'],['Usaha','u'],['No. registrasi','no'],['Produk','p'],['Plafon diajukan','pl'],['Rekomendasi CA','rk'],['AO','ao'],['CA','ca'],['Status analisa','st'],['Status akhir','sm'],['Tgl status akhir','smAt']];
+  const q=v=>{ v=v==null?'':String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  const tg=v=>{ if(!v) return ''; const d=new Date(new Date(v).getTime()+DASH_WIB); return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' '); };
+  const rows=[cols.map(c=>q(c[0])).join(';')].concat(dashDaftarList().map(x=>cols.map(c=>q(['dibuat','up','smAt'].includes(c[1])?tg(x[c[1]]):x[c[1]])).join(';')));
+  const url=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; const d=new Date(); a.download='Dashboard_Pengajuan_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+/* ----- Daftar ----- */
+function dashDaftarList(){
+  const q = ($id('dashQ').value||'').toLowerCase(), fca = $id('dashCa').value, fao = $id('dashAo').value, fst = $id('dashSt').value;
+  return dashItems.filter(x => (!fca || x.ca===fca) && (!fao || x.ao===fao) && (!fst || dashStOf(x)===fst) && (!q || [x.n,x.u,x.no,x.ca,x.ao].join(' ').toLowerCase().includes(q)));
+}
 function dashRender(){
   const tb = $id('dashBody'); if(!tb) return;
-  const q = ($id('dashQ').value||'').toLowerCase(), fca = $id('dashCa').value, fst = $id('dashSt').value;
-  const stOf = x => x.sm ? x.sm : (/^Komite/.test(x.st) ? 'Komite' : (/^MAK/.test(x.st) ? 'MAK dibuat' : 'Draft'));
-  const list = dashItems.filter(x => (!fca || x.ca===fca) && (!fst || stOf(x)===fst) && (!q || (x.n+' '+x.u+' '+x.no+' '+x.ca).toLowerCase().includes(q)));
-  const cas = [...new Set(dashItems.map(x=>x.ca).filter(Boolean))].sort();
-  const keepCa = fca; $id('dashCa').innerHTML = '<option value="">Semua CA</option>'+cas.map(c=>'<option'+(c===keepCa?' selected':'')+'>'+esc(c)+'</option>').join('');
-  const cnt = k => dashItems.filter(x=>stOf(x)===k).length;
-  const aktif = dashItems.filter(x=>!x.sm);
-  $id('dashStats').innerHTML = [['Total', dashItems.length],['Draft',cnt('Draft')],['MAK dibuat',cnt('MAK dibuat')],['Sudah komite',cnt('Komite')],['Dicairkan',cnt('Dicairkan')],['Plafon dalam proses', dashFmt(aktif.reduce((s,x)=>s+(x.pl||0),0))]]
-    .map(a=>'<div class="dash-stat"><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>').join('');
+  $id('dashTabN').textContent = dashItems.length;
+  dashRenderRingkasan();
+  const fca = $id('dashCa').value, fao = $id('dashAo').value;
+  const list = dashDaftarList();
+  const cas = [...new Set(dashItems.map(x=>x.ca).filter(Boolean))].sort(), aos = [...new Set(dashItems.map(x=>x.ao).filter(Boolean))].sort();
+  $id('dashCa').innerHTML = '<option value="">Semua CA</option>'+cas.map(c=>'<option'+(c===fca?' selected':'')+'>'+esc(c)+'</option>').join('');
+  $id('dashAo').innerHTML = '<option value="">Semua AO</option>'+aos.map(c=>'<option'+(c===fao?' selected':'')+'>'+esc(c)+'</option>').join('');
+  $id('dashCount').textContent = list.length+' dari '+dashItems.length+' pengajuan';
+  const pill = x => { const s=dashStOf(x); const c = s==='Dicairkan'?'ok':(s==='Ditolak'?'bad':(s==='Batal / Mundur'?'off':'proc')); return '<span class="dash-pill '+c+'">'+esc(x.sm||x.st)+'</span>'; };
   tb.innerHTML = list.length ? list.map(x=>`<tr>
-      <td>${esc(dashTgl(x.up))}</td>
+      <td>${esc(dashTgl(x.up))}<br><span class="hint">${esc(dashRel(x.up))}</span></td>
       <td><strong>${esc(x.n||x.u)}</strong>${x.n&&x.u?'<br><span class="hint">'+esc(x.u)+'</span>':''}${x.no?'<br><span class="hint">No. '+esc(x.no)+'</span>':''}</td>
       <td>${esc(x.p)}</td><td class="n">${dashFmt(x.pl)}</td><td class="n">${dashFmt(x.rk)}</td>
-      <td>${esc(x.ca||'-')}</td><td>${esc(x.st)}</td>
+      <td>${esc(x.ao||'-')}</td><td>${esc(x.ca||'-')}</td><td class="n">${x.sm?'<span class="hint">-</span>':dashUmur(x)+' hr'}</td><td>${pill(x)}${x.sm?'<br><span class="hint">'+esc(x.st)+'</span>':''}</td>
       <td><select data-sm="${esc(x.id)}">${DASH_SM.map(s=>'<option value="'+s+'"'+(x.sm===s?' selected':'')+'>'+(s||'— masih proses —')+'</option>').join('')}</select></td>
       <td><button type="button" class="dash-del" data-del="${esc(x.id)}" title="Hapus dari dashboard">✕</button></td></tr>`).join('')
-    : '<tr><td colspan="9" class="hint" style="text-align:center;padding:24px;">'+(dashItems.length?'Tidak ada yang cocok dengan filter.':'Belum ada pengajuan. Pengajuan otomatis masuk saat CA klik Simpan berkas atau Generate MAK.')+'</td></tr>';
+    : '<tr><td colspan="11" class="hint" style="text-align:center;padding:24px;">'+(dashItems.length?'Tidak ada yang cocok dengan filter.':'Belum ada pengajuan. Pengajuan otomatis masuk saat CA klik Simpan berkas atau Generate MAK.')+'</td></tr>';
   tb.querySelectorAll('[data-sm]').forEach(el=>el.addEventListener('change',async()=>{
     el.disabled=true;
     const r=await fetch('/api/pengajuan/'+encodeURIComponent(el.dataset.sm),{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({sm:el.value}),credentials:'same-origin'}).catch(()=>null);
@@ -5013,35 +5283,48 @@ function dashRender(){
     if(r&&r.ok){ dashItems=dashItems.filter(x=>x.id!==it.id); dashRender(); } else $id('dashMsg').textContent='Gagal menghapus.';
   }));
 }
+function dashSetTab(t){
+  dashTab=t;
+  document.querySelectorAll('#dashOverlay [data-tab]').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  $id('dashRingkasan').style.display = t==='ringkasan'?'':'none';
+  $id('dashDaftar').style.display = t==='daftar'?'':'none';
+}
 async function dashLoad(){
   $id('dashMsg').textContent='Memuat…';
   try{
     const r=await fetch('/api/pengajuan',{credentials:'same-origin'});
     if(r.status===401){ $id('dashMsg').textContent='Sesi login habis — muat ulang halaman lalu login lagi.'; return; }
     const d=await r.json(); if(!r.ok){ $id('dashMsg').textContent=d.error||'Gagal memuat.'; return; }
-    dashItems=d.items||[]; $id('dashMsg').textContent='Diperbarui '+dashTgl(new Date().toISOString())+'.'; dashRender();
+    dashItems=d.items||[]; $id('dashMsg').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); dashRender();
   }catch(e){ $id('dashMsg').textContent='Gagal memuat (koneksi).'; }
 }
-function dashOpen(){ $id('dashOverlay').style.display='flex'; document.body.style.overflow='hidden'; dashLoad(); }
-function dashClose(){ $id('dashOverlay').style.display='none'; document.body.style.overflow=''; }
+let dashTimer=null;
+function dashOpen(){ $id('dashOverlay').style.display='block'; document.body.style.overflow='hidden'; dashSetTab(dashTab); dashLoad(); clearInterval(dashTimer); dashTimer=setInterval(()=>{ if(!document.hidden) dashLoad(); }, 60000); }
+function dashClose(){ $id('dashOverlay').style.display='none'; document.body.style.overflow=''; clearInterval(dashTimer); dashTipHide(); }
 (function dashInit(){
   const tb=document.querySelector('.topbar'); if(!tb) return;
-  const btn=document.createElement('button'); btn.type='button'; btn.id='dashBtn'; btn.className='dash-btn'; btn.textContent='📋 Dashboard Pengajuan';
+  const btn=document.createElement('button'); btn.type='button'; btn.id='dashBtn'; btn.className='dash-btn'; btn.textContent='📊 Dashboard Pengajuan';
   if(!DASH_ONLINE){ btn.disabled=true; btn.title='Dashboard hanya tersedia di versi online (kalkulator-karinamas.pages.dev)'; }
   btn.addEventListener('click',dashOpen); tb.appendChild(btn);
   const ov=document.createElement('div'); ov.id='dashOverlay'; ov.setAttribute('data-html2canvas-ignore','true'); ov.style.display='none';
-  ov.innerHTML=`<div class="dash-panel"><div class="dash-head"><div><p class="brand-eyebrow">Bank Karinamas</p><h2>Dashboard Pengajuan</h2></div>
-    <div class="dash-tools"><button type="button" id="dashRefresh">↻ Muat ulang</button><button type="button" id="dashX">✕ Tutup</button></div></div>
-    <div class="dash-stats" id="dashStats"></div>
-    <div class="dash-filter"><input type="search" id="dashQ" placeholder="Cari nama / no. registrasi / CA"><select id="dashCa"><option value="">Semua CA</option></select>
-      <select id="dashSt"><option value="">Semua status</option><option>Draft</option><option>MAK dibuat</option><option>Komite</option><option>Dicairkan</option><option>Ditolak</option><option>Batal / Mundur</option></select><span class="hint" id="dashMsg"></span></div>
-    <div class="dash-tablewrap"><table class="dash-table"><thead><tr><th>Update</th><th>Pemohon</th><th>Produk</th><th>Plafon diajukan</th><th>Rekomendasi CA</th><th>CA</th><th>Status analisa</th><th>Status akhir</th><th></th></tr></thead><tbody id="dashBody"></tbody></table></div>
-    <p class="hint" style="margin:10px 0 0;">Status analisa terisi otomatis dari kalkulator (Simpan berkas / Generate MAK / hasil komite). Status akhir diisi manual. Untuk melanjutkan analisa, buka file <strong>.json</strong> pengajuannya lewat 📂 Buka berkas. Data yang tersimpan di server hanya ringkasan — NIK, telepon, alamat, foto dan dokumen tidak dikirim.</p></div>`;
+  ov.innerHTML=`<header class="dash-top"><div class="dash-brand"><p class="brand-eyebrow">PT BPR Karinamas Permai</p><h2>Dashboard Pengajuan</h2></div>
+      <div class="dash-tools"><span class="dash-chip" id="dashMsg"></span><span class="dash-chip ok">Tersimpan di server · data ringkas</span><button type="button" id="dashRefresh">↻ Muat ulang</button><button type="button" id="dashX">← Kembali ke kalkulator</button></div></header>
+    <div class="dash-wrap">
+      <nav class="dash-tabs"><button type="button" data-tab="ringkasan" class="on">Ringkasan</button><button type="button" data-tab="daftar">Daftar pengajuan <span id="dashTabN" class="dash-n">0</span></button></nav>
+      <div id="dashRingkasan"></div>
+      <div id="dashDaftar" style="display:none"><section class="dash-card">
+        <div class="dash-filter"><input type="search" id="dashQ" placeholder="Cari nama / no. registrasi / AO / CA"><select id="dashAo"><option value="">Semua AO</option></select><select id="dashCa"><option value="">Semua CA</option></select>
+          <select id="dashSt"><option value="">Semua status</option><option>Draft</option><option>MAK dibuat</option><option>Komite</option><option>Dicairkan</option><option>Ditolak</option><option>Batal / Mundur</option></select><span class="hint" id="dashCount"></span><button type="button" id="dashCsvBtn" class="dash-ghost">⬇ Export CSV</button></div>
+        <div class="dash-tablewrap"><table class="dash-table"><thead><tr><th>Update</th><th>Pemohon</th><th>Produk</th><th>Plafon diajukan</th><th>Rekomendasi CA</th><th>AO</th><th>CA</th><th>Umur</th><th>Status</th><th>Status akhir</th><th></th></tr></thead><tbody id="dashBody"></tbody></table></div>
+        <p class="hint dash-note">Status terisi otomatis dari kalkulator (Simpan berkas / Generate MAK / hasil komite). Status akhir diisi manual. Untuk melanjutkan analisa, buka file <strong>.json</strong> pengajuannya lewat 📂 Buka berkas.</p></section></div>
+      <p class="hint dash-note">Data yang tersimpan di server hanya ringkasan. NIK, telepon, alamat, foto dan dokumen tidak dikirim. Diperbarui otomatis tiap 1 menit selama halaman ini terbuka.</p>
+    </div><div id="dashTip" class="dash-tip"></div>`;
   document.body.appendChild(ov);
   $id('dashX').onclick=dashClose; $id('dashRefresh').onclick=dashLoad;
-  ov.addEventListener('click',e=>{ if(e.target===ov) dashClose(); });
+  ov.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>dashSetTab(b.dataset.tab)));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && ov.style.display!=='none') dashClose(); });
-  ['dashQ','dashCa','dashSt'].forEach(id=>$id(id).addEventListener('input',dashRender));
+  ['dashQ','dashAo','dashCa','dashSt'].forEach(id=>$id(id).addEventListener('input',dashRender));
+  $id('dashCsvBtn').onclick=dashCsv;
 })();
 
 /* ---------- simpan / buka berkas ---------- */
