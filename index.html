@@ -15,6 +15,10 @@
   .bar img{height:46px;display:block}
   .bar a{font-size:13px;font-weight:600;color:var(--soft);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
   .bar a:hover{color:var(--ink);border-color:var(--ink)}
+  .me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.me span{font-size:13px;color:var(--soft);margin-right:4px}.me span b{color:var(--ink)}
+  .role{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--gold-bg);color:var(--gold-d);margin-left:6px}
+  .adm{display:none;margin-top:22px;align-items:center;justify-content:space-between;gap:14px;background:var(--night);color:#fff;border-radius:14px;padding:16px 20px;text-decoration:none;border:1px solid #1F2937}
+  .adm:hover{border-color:var(--gold)}.adm b{display:block;font-size:15px}.adm small{color:#9CA3AF;font-size:12.5px}.adm em{font-style:normal;color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap}
   .hero{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:relative;overflow:hidden}
   .hero::after{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,44,.28),rgba(212,167,44,0) 65%)}
   .hero .in{max-width:1120px;margin:0 auto;padding:34px 24px 38px;position:relative;z-index:1}
@@ -51,7 +55,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar"><img src="/logo.png" alt="Bank Karinamas"><a href="/__logout">Keluar</a></div></header>
+<header><div class="bar"><img src="/logo.png" alt="Bank Karinamas"><div class="me"><span id="who"></span><a href="/akun">Ganti password</a><a href="/__logout">Keluar</a></div></div></header>
 <section class="hero"><div class="in">
   <p class="eyebrow">Sistem Analisa Kredit · PT BPR Karinamas Permai</p>
   <h1 id="salam">Selamat datang</h1>
@@ -80,6 +84,8 @@
     </div>
   </div>
 
+  <a class="adm" id="adm" href="/admin"><span><b>⚙ Kelola user &amp; log aktivitas</b><small>Tambah staf, reset password, nonaktifkan akun, lihat siapa melakukan apa.</small></span><em>Buka →</em></a>
+
   <div class="sec-h"><h3>Sekilas hari ini</h3><span id="upd"></span></div>
   <div class="stats" id="stats">
     <div class="stat"><span>Sedang dianalisa</span><strong>…</strong></div>
@@ -92,7 +98,15 @@
 <script>
 (function(){
   const h = new Date(Date.now()+7*3600e3).getUTCHours();
-  document.getElementById('salam').textContent = h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
+  const sapa = h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
+  document.getElementById('salam').textContent = sapa;
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.user) return; const u=d.user;
+    document.getElementById('salam').textContent = sapa+', '+u.nama.split(' ')[0];
+    document.getElementById('who').innerHTML = '<b>'+esc(u.nama)+'</b><span class="role">'+esc(u.role==='admin'?'Admin':u.jab)+'</span>';
+    if(u.role==='admin') document.getElementById('adm').style.display='flex';
+  }).catch(()=>{});
   const jt = n => { n=n||0; if(n>=1e9) return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M'; if(n>=1e6) return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt'; return 'Rp'+Math.round(n).toLocaleString('id-ID'); };
   const mk = iso => { const d=new Date(new Date(iso).getTime()+7*3600e3); return d.getUTCFullYear()*12+d.getUTCMonth(); };
   fetch('/api/pengajuan',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{

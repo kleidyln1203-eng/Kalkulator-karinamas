@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelola User — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;--ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold)}
+  .top .in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}
+  .top a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px}
+  .top a:hover{border-color:var(--gold);color:var(--gold)}
+  main{max-width:1120px;margin:0 auto;padding:22px 24px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .card h2{margin:0 0 4px;font-size:16px}.card .sub{margin:0 0 14px;color:var(--faint);font-size:12.5px}
+  .form{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end}
+  @media (max-width:980px){.form{grid-template-columns:1fr 1fr}}
+  label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--soft)}
+  input,select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff;width:100%}
+  input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  button{font:inherit;font-weight:700;font-size:13px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.pri{background:var(--night);color:#fff;border-color:var(--night)}button.pri:hover{background:#1F2937}
+  button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:wait}
+  .msg{margin:10px 0 0;font-size:13px;min-height:18px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#F9FAFB;color:var(--soft);text-align:left;padding:10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px;border-top:1px solid #F1F2F4;vertical-align:middle}
+  .wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+  td select{width:auto;padding:5px 7px;font-size:12.5px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+  .pill.on{background:var(--ok-bg);color:var(--ok)}.pill.off{background:var(--bad-bg);color:var(--bad)}
+  tr.off td{color:var(--faint)}
+  .act{display:flex;gap:6px;flex-wrap:wrap}.act button{padding:5px 10px;font-size:12px;font-weight:600}
+  .hint{color:var(--faint);font-size:12px}
+  .note{background:var(--gold-bg);border:1px solid #F3DF9F;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#6B4E07;margin-bottom:16px;line-height:1.5}
+  .log td{font-size:12.5px}.log td:first-child{white-space:nowrap;color:var(--soft)}
+  .denied{max-width:480px;margin:60px auto;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div><p class="eb">PT BPR Karinamas Permai</p><h1>Kelola User</h1></div><div style="display:flex;gap:8px"><a href="/">⌂ Menu utama</a><a href="/__logout">Keluar</a></div></div></div>
+<main id="main">
+  <div class="note"><b>Catatan:</b> password awal yang lo buat di sini kasih langsung ke stafnya (jangan lewat grup chat), lalu minta mereka ganti sendiri lewat menu <b>Ganti password</b>. Kunci darurat (username <b>admin</b> + password lama dari Cloudflare) tetap berlaku untuk jaga-jaga.</div>
+  <section class="card">
+    <h2>Tambah user</h2><p class="sub">Username dipakai untuk login: huruf kecil/angka, mis. <i>rina.ca</i>.</p>
+    <form class="form" id="fAdd" autocomplete="off">
+      <label>Username<input name="u" required pattern="[a-z0-9._\-]{3,30}" autocapitalize="none" spellcheck="false"></label>
+      <label>Nama lengkap<input name="nama" required maxlength="60"></label>
+      <label>Jabatan<select name="jab" id="selJab"></select></label>
+      <label>Peran<select name="role"><option value="staf">Staf</option><option value="admin">Admin</option></select></label>
+      <label>Password awal<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label>
+      <button class="pri" type="submit">+ Tambah</button>
+    </form>
+    <p class="msg" id="mAdd"></p>
+    <p class="hint">Admin: bisa ubah status akhir, hapus data, kelola user. Staf: analisa, simpan berkas, lihat dashboard. Password minimal 8 karakter, ada huruf dan angka.</p>
+  </section>
+  <section class="card">
+    <h2>Daftar user</h2><p class="sub" id="cnt"></p>
+    <div class="wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Jabatan</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="msg" id="mList"></p>
+  </section>
+  <section class="card">
+    <h2>Log aktivitas</h2><p class="sub">300 kejadian terakhir: login, ganti status, hapus data, perubahan user. Disimpan ±13 bulan.</p>
+    <div class="wrap" style="max-height:460px"><table class="log"><thead><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>Keterangan</th></tr></thead><tbody id="lb"></tbody></table></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tgl=iso=>{ if(!iso) return '-'; try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return '-'; } };
+let me=null, JAB=['CA','AO','Kasie Kredit','Direksi','Lainnya'];
+async function api(path,opt){ const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},opt||{})); let d={}; try{ d=await r.json(); }catch(e){} if(r.status===401){ location.href='/'; } return {ok:r.ok, status:r.status, d}; }
+function setMsg(id,t,ok){ const m=$(id); m.textContent=t||''; m.className='msg '+(t?(ok?'ok':'bad'):''); }
+async function load(){
+  const r=await api('/api/users');
+  if(r.status===403){ $('main').innerHTML='<div class="denied card"><h2>Khusus Admin</h2><p class="sub">Akun Anda tidak punya akses ke halaman ini.</p><p><a href="/">← Kembali ke menu</a></p></div>'; return; }
+  if(!r.ok){ setMsg('mList', r.d.error||'Gagal memuat user.'); return; }
+  JAB=r.d.jabatan||JAB; $('selJab').innerHTML=JAB.map(j=>'<option>'+esc(j)+'</option>').join('');
+  const us=r.d.users||[]; $('cnt').textContent=us.filter(x=>x.aktif).length+' aktif dari '+us.length+' user';
+  $('tb').innerHTML = us.length ? us.map(x=>`<tr class="${x.aktif?'':'off'}" data-u="${esc(x.u)}">
+    <td><b>${esc(x.u)}</b>${me&&me.u===x.u?' <span class="hint">(lo)</span>':''}</td>
+    <td><input data-f="nama" value="${esc(x.nama)}" maxlength="60" style="min-width:160px"></td>
+    <td><select data-f="jab">${JAB.map(j=>'<option'+(j===x.jab?' selected':'')+'>'+esc(j)+'</option>').join('')}</select></td>
+    <td><select data-f="role"><option value="staf"${x.role==='staf'?' selected':''}>Staf</option><option value="admin"${x.role==='admin'?' selected':''}>Admin</option></select></td>
+    <td><span class="pill ${x.aktif?'on':'off'}">${x.aktif?'Aktif':'Nonaktif'}</span></td>
+    <td class="hint">${esc(tgl(x.login))}</td>
+    <td><div class="act"><button data-a="reset">Reset password</button><button data-a="toggle">${x.aktif?'Nonaktifkan':'Aktifkan'}</button></div></td></tr>`).join('')
+    : '<tr><td colspan="7" class="hint" style="text-align:center;padding:22px">Belum ada user. Tambah user pertama di atas — mulai dari akun lo sendiri sebagai Admin.</td></tr>';
+  $('tb').querySelectorAll('tr[data-u]').forEach(tr=>{
+    const u=tr.dataset.u;
+    tr.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('change',async()=>{
+      const r=await api('/api/users/'+encodeURIComponent(u),{method:'PATCH',body:JSON.stringify({[el.dataset.f]:el.value})});
+      setMsg('mList', r.ok?'Tersimpan: '+u:(r.d.error||'Gagal menyimpan.'), r.ok); if(!r.ok) load(); else loadLog();
+    }));
+    tr.querySelector('[data-a="reset"]').onclick=async()=>{
+      const pw=prompt('Password baru untuk "'+u+'" (min. 8 karakter, ada huruf dan angka).\nSesi yang sedang login akan otomatis keluar.'); if(!pw) return;
+      const r=await api('/api/users/'+encodeURIComponent(u),{method:'PATCH',body:JSON.stringify({pw})});
+      setMsg('mList', r.ok?'Password '+u+' sudah direset. Kasih password barunya langsung ke yang bersangkutan.':(r.d.error||'Gagal reset.'), r.ok); loadLog();
+    };
+    tr.querySelector('[data-a="toggle"]').onclick=async()=>{
+      const aktif = tr.classList.contains('off');
+      if(!aktif && !confirm('Nonaktifkan "'+u+'"? Dia langsung keluar dan tidak bisa login lagi sampai diaktifkan.')) return;
+      const r=await api('/api/users/'+encodeURIComponent(u),{method:'PATCH',body:JSON.stringify({aktif})});
+      setMsg('mList', r.ok?(aktif?'Diaktifkan: ':'Dinonaktifkan: ')+u:(r.d.error||'Gagal.'), r.ok); load(); loadLog();
+    };
+  });
+}
+async function loadLog(){
+  if(!$('lb')) return; const r=await api('/api/log'); if(!r.ok||!$('lb')) return;
+  const it=r.d.items||[];
+  $('lb').innerHTML = it.length ? it.map(x=>`<tr><td>${esc(tgl(x.t))}</td><td><b>${esc(x.n)}</b> <span class="hint">${esc(x.u)}</span></td><td>${esc(x.a)}</td><td>${esc(x.k)}</td></tr>`).join('') : '<tr><td colspan="4" class="hint" style="text-align:center;padding:18px">Belum ada aktivitas.</td></tr>';
+}
+$('fAdd').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=new FormData(e.target), b=Object.fromEntries(f.entries()); b.u=String(b.u||'').trim().toLowerCase();
+  const btn=e.target.querySelector('button'); btn.disabled=true;
+  const r=await api('/api/users',{method:'POST',body:JSON.stringify(b)}); btn.disabled=false;
+  setMsg('mAdd', r.ok?'User '+b.u+' dibuat. Kasih username & password awalnya langsung ke yang bersangkutan.':(r.d.error||'Gagal menambah user.'), r.ok);
+  if(r.ok){ e.target.reset(); load(); loadLog(); }
+});
+api('/api/me').then(r=>{ me=r.d.user||null; load(); loadLog(); });
+</script>
+</body>
+</html>

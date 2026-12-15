@@ -16,7 +16,7 @@ export function activity(prev, now = Date.now()) {
   return a.slice(-14);
 }
 
-export function clean(b, prev) {
+export function clean(b, prev, by) {
   return {
     id: b.id,
     n: str(b.n, 'n'), u: str(b.u, 'u'), p: str(b.p, 'p'), ca: str(b.ca, 'ca'), ao: str(b.ao, 'ao'),
@@ -24,6 +24,7 @@ export function clean(b, prev) {
     sm: prev && STATUS_MANUAL.includes(prev.sm) ? prev.sm : '',
     smAt: prev && prev.smAt ? prev.smAt : '',
     a: activity(prev),
+    by: String(by || '').slice(0, 30),
     dibuat: prev && prev.dibuat ? prev.dibuat : new Date().toISOString(),
     up: new Date().toISOString(),
   };
@@ -41,18 +42,18 @@ export async function onRequestGet({ env }) {
   return json({ items: out });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, data }) {
   if (!env.PENGAJUAN) return json({ error: 'Penyimpanan belum disambungkan.' }, 503);
   let b; try { b = await request.json(); } catch (e) { return json({ error: 'Data tidak valid.' }, 400); }
   if (!b || !ID_RE.test(String(b.id || ''))) return json({ error: 'ID tidak valid.' }, 400);
   const key = 'p:' + b.id;
   const prevRaw = await env.PENGAJUAN.get(key);
   const prev = prevRaw ? JSON.parse(prevRaw) : null;
-  const rec = clean(b, prev);
+  const rec = clean(b, prev, data && data.user && data.user.u);
   // metadata KV maks 1024 byte: pangkas teks panjang (huruf non-latin bisa 3 byte), lalu riwayat aktivitas
   const size = () => new TextEncoder().encode(JSON.stringify(rec)).length;
-  for (const k of ['u', 'n', 'st', 'ca', 'ao', 'p', 'no']) { while (size() > 1000 && rec[k].length > 12) rec[k] = rec[k].slice(0, -4); }
-  while (size() > 1000 && rec.a.length > 1) rec.a.shift();
+  for (const k of ['u', 'n', 'st', 'ca', 'ao', 'p', 'no', 'by']) { while (size() > 940 && rec[k].length > 12) rec[k] = rec[k].slice(0, -4); }
+  while (size() > 940 && rec.a.length > 1) rec.a.shift();
   if (!rec.n && !rec.u) return json({ error: 'Nama pemohon kosong.' }, 400);
   await env.PENGAJUAN.put(key, JSON.stringify(rec), { metadata: rec });
   return json({ ok: true, item: rec });

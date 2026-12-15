@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ganti Password — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#F4F5F7;color:#111827;font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column}
+  .top{background:#0F1115;color:#fff;border-bottom:2px solid #D4A72C}
+  .top .in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#D4A72C;margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}
+  .top a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px}
+  form{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px;width:min(400px,92vw);margin:40px auto;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  h2{margin:0 0 4px;font-size:17px}.sub{margin:0 0 14px;color:#6B7280;font-size:13px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px;color:#374151}
+  input{width:100%;padding:10px 12px;border:1px solid #D1D5DB;border-radius:9px;font:inherit;font-size:14.5px}input:focus{outline:2px solid #D4A72C;border-color:#D4A72C}
+  button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:9px;background:#0F1115;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .msg{margin:12px 0 0;font-size:13px}.ok{color:#15803D}.bad{color:#DC2626}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div><p class="eb">PT BPR Karinamas Permai</p><h1>Ganti Password</h1></div><a href="/">⌂ Menu utama</a></div></div>
+<form id="f">
+  <h2 id="who">Akun Anda</h2><p class="sub">Minimal 8 karakter, ada huruf dan angka. Setelah diganti, Anda perlu login ulang.</p>
+  <label for="lama">Password lama</label><input id="lama" type="password" autocomplete="current-password" required>
+  <label for="baru">Password baru</label><input id="baru" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="ulang">Ulangi password baru</label><input id="ulang" type="password" autocomplete="new-password" minlength="8" required>
+  <button type="submit">Simpan password baru</button>
+  <p class="msg" id="m"></p>
+</form>
+<script>
+const $=id=>document.getElementById(id);
+fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.user) $('who').textContent=d.user.nama+' ('+d.user.u+')'; });
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault(); const m=$('m');
+  if($('baru').value!==$('ulang').value){ m.className='msg bad'; m.textContent='Password baru dan ulangannya tidak sama.'; return; }
+  const r=await fetch('/api/me',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({lama:$('lama').value,baru:$('baru').value})});
+  let d={}; try{ d=await r.json(); }catch(x){}
+  if(r.ok){ m.className='msg ok'; m.textContent='Password diganti. Mengarahkan ke halaman login…'; setTimeout(()=>location.href='/__logout',1500); }
+  else { m.className='msg bad'; m.textContent=d.error||'Gagal mengganti password.'; }
+});
+</script>
+</body>
+</html>
