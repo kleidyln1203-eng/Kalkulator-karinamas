@@ -1,6 +1,6 @@
 # Kalkulator Analisa Kredit — BPR Karinamas
 
-Halaman statis (index.html). Semua perhitungan jalan di browser; tidak ada data nasabah yang dikirim ke server.
+Menu utama (index.html), kalkulator (kalkulator.html, dibuka di /kalkulator) dan dashboard pengajuan. Perhitungan jalan di browser; server hanya menyimpan ringkasan pengajuan (tanpa NIK, telepon, alamat, foto, dokumen).
 
 ## Akses
 Situs dilindungi halaman login (cukup password) lewat `functions/_middleware.js`. Atur di Cloudflare Pages → Settings → Variables and secrets: `KALK_PASS` (tipe Secret). Perubahan password berlaku setelah deploy berikutnya.
