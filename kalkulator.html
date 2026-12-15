@@ -8,23 +8,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#EEF1E8;
-    --paper-deep:#E4E8DA;
-    --card:#FBFAF4;
-    --ink:#1E2A22;
-    --ink-soft:#51604F;
-    --ink-faint:#8B9686;
-    --line:#C7CBB4;
-    --brass:#9C7A2A;
-    --brass-soft:#EADFC0;
-    --approve:#2F7D4F;
-    --approve-bg:#E3F0E6;
-    --review:#A8720F;
-    --review-bg:#FAF0D8;
-    --reject:#B03C34;
-    --reject-bg:#F8E5E2;
+    --paper:#F4F5F7;
+    --paper-deep:#ECEEF1;
+    --card:#FFFFFF;
+    --ink:#111827;
+    --ink-soft:#4B5563;
+    --ink-faint:#9CA3AF;
+    --line:#E5E7EB;
+    --brass:#A87B12;
+    --brass-soft:#FBF3DC;
+    --gold:#D4A72C;
+    --night:#0F1115;
+    --approve:#15803D;
+    --approve-bg:#DCFCE7;
+    --review:#B45309;
+    --review-bg:#FEF3C7;
+    --reject:#DC2626;
+    --reject-bg:#FEE2E2;
     --radius:10px;
-    --font-display:'Newsreader', serif;
+    --font-display:'IBM Plex Sans', system-ui, sans-serif;
     --font-sans:'IBM Plex Sans', system-ui, sans-serif;
     --font-mono:'IBM Plex Mono', monospace;
   }
@@ -32,19 +34,25 @@
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;}
   .app{max-width:1240px;margin:0 auto;padding:20px 20px 60px;}
 
-  .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+  .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:18px 22px;margin-bottom:20px;background:var(--night);border-radius:16px;border-bottom:2px solid var(--gold);box-shadow:0 8px 24px rgba(15,17,21,.12);position:relative;overflow:hidden;}
+  .topbar::after{content:"";position:absolute;right:-120px;top:-170px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,44,.22),rgba(212,167,44,0) 65%);pointer-events:none}
+  .topbar>*{position:relative;z-index:1}
+  .topbar img{border-radius:10px;background:#fff}
   .brand-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 4px;}
-  .brand-title{font-family:var(--font-display);font-size:30px;font-weight:600;margin:0;color:var(--ink);}
+  .brand-title{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;color:var(--ink);}
+  .topbar .brand-title{color:#fff}.topbar .brand-eyebrow{color:var(--gold)}
   .tabs{display:flex;gap:6px;background:var(--paper-deep);padding:5px;border-radius:999px;}
+  .topbar .tabs{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
   .tab{font-family:var(--font-sans);font-size:13.5px;font-weight:600;color:var(--ink-soft);background:transparent;border:none;padding:9px 16px;border-radius:999px;cursor:pointer;transition:background .15s ease, color .15s ease;white-space:nowrap;}
   .tab.active{background:var(--ink);color:var(--paper);}
+  .topbar .tab{color:#C9CDD4}.topbar .tab:hover:not(.active){color:#fff}.topbar .tab.active{background:var(--gold);color:#111827}
   .tab:hover:not(.active){color:var(--ink);}
 
   .layout{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start;}
   @media (max-width:920px){ .layout{grid-template-columns:1fr;} }
 
   .forms{display:flex;flex-direction:column;gap:16px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(16,24,40,.05);}
   .card-title{font-family:var(--font-sans);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 16px;display:flex;align-items:center;gap:8px;}
   .card-title .num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--brass-soft);color:var(--brass);font-family:var(--font-mono);font-size:11px;font-weight:700;}
   .card-sub{font-size:11.5px;color:var(--ink-faint);margin:-10px 0 14px;}
@@ -161,7 +169,7 @@
 
   .receipt-wrap{position:sticky;top:20px;}
   @media (max-width:920px){ .receipt-wrap{position:static;} }
-  .receipt{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden;}
+  .receipt{background:var(--card);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.05);}
   .receipt-notch{position:relative;border-top:2px dashed var(--line);}
   .receipt-notch::before,.receipt-notch::after{content:'';position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--paper);}
   .receipt-notch::before{left:-8px;}
@@ -310,7 +318,27 @@
   body.berkas-locked .layout input:not(#komiteSection *),body.berkas-locked .layout textarea:not(#komiteSection *),body.berkas-locked .layout select:not(#komiteSection *){background:#EEEDE6 !important;cursor:not-allowed}
   .dash-btn{background:var(--ink,#1F2A22);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;font-family:var(--font-sans)}
   .dash-btn[disabled]{opacity:.45;cursor:not-allowed}
-  .dash-nav{display:flex;gap:8px;align-items:center}.dash-btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);text-decoration:none;display:inline-block}.dash-btn-ghost:hover{border-color:var(--brass);color:var(--brass)}
+  #guideOverlay{position:fixed;inset:0;z-index:65;background:rgba(15,17,21,.55);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;font-family:var(--font-sans)}
+  .gd-panel{background:#fff;color:#111827;border-radius:16px;width:min(760px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+  .gd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#0F1115;color:#fff;padding:18px 22px;border-bottom:2px solid #D4A72C}
+  .gd-head h2{margin:4px 0 0;font-size:19px;font-weight:700}
+  .gd-x{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .gd-alert{margin:18px 22px 4px;background:#FEF3C7;border:1px solid #FDE68A;color:#78350F;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+  .gd-steps{margin:8px 0 0;padding:0 22px 0 44px;counter-reset:none}
+  .gd-steps>li{margin:14px 0;padding-left:4px}.gd-steps>li::marker{font-weight:700;color:#A87B12}
+  .gd-steps h3{margin:0 0 6px;font-size:14.5px}
+  .gd-steps ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:#374151}.gd-steps ul li{margin:3px 0}
+  .gd-steps code{background:#F3F4F6;border-radius:5px;padding:1px 5px;font-size:12px}
+  .gd-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid #E5E7EB;background:#F9FAFB;font-size:13px;color:#4B5563}
+  .gd-foot label{display:flex;align-items:center;gap:7px;cursor:pointer}.gd-foot input{width:auto}
+  .gd-ok{background:#0F1115;color:#fff;border:0;border-radius:9px;padding:10px 20px;font-weight:700;cursor:pointer;font-family:var(--font-sans)}
+  #saveNag{position:fixed;right:18px;bottom:18px;z-index:55;display:none;align-items:center;gap:10px;background:#0F1115;color:#fff;border-radius:999px;padding:8px 8px 8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;font-family:var(--font-sans);border:1px solid rgba(212,167,44,.5)}
+  #saveNag.on{display:flex}
+  #saveNag .sn-dot{width:8px;height:8px;border-radius:50%;background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+  #saveNag button{background:#D4A72C;color:#111827;border:0;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:var(--font-sans)}
+  @media print{#saveNag,#guideOverlay{display:none !important}}
+  .dash-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dash-btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);text-decoration:none;display:inline-block}.dash-btn-ghost:hover{border-color:var(--brass);color:var(--brass)}
+  .topbar .dash-btn-ghost{color:#fff;border-color:rgba(255,255,255,.22)}.topbar .dash-btn-ghost:hover{color:var(--gold);border-color:var(--gold)}.topbar #dashBtn{background:var(--gold);color:#111827}.topbar #dashBtn:hover{background:#E0B83E}
   #dashOverlay{--paper:#F4F5F7;--paper-deep:#ECEEF1;--card:#FFFFFF;--ink:#111827;--ink-soft:#4B5563;--ink-faint:#9CA3AF;--line:#E5E7EB;--brass:#A87B12;--brass-soft:#FBF3DC;--gold:#D4A72C;
     --approve:#15803D;--approve-bg:#DCFCE7;--reject:#DC2626;--reject-bg:#FEE2E2;--review:#B45309;--review-bg:#FEF3C7;
     position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;font-family:var(--font-sans);color:var(--ink)}
@@ -1519,7 +1547,7 @@
             <button class="helper-btn" type="button" id="berkasBukaBtn">📂 Buka berkas</button>
           </div>
           <input type="file" id="berkasFileInput" accept=".json,application/json" style="display:none;">
-          <p class="hint" style="margin:6px 0 12px;">Semua isian (kalkulator + Data MAK + foto) disimpan jadi satu file <strong>.json</strong> di komputer. Tanpa ini, isian hilang kalau halaman ditutup. <span id="berkasStatus"></span></p>
+          <p class="hint" style="margin:6px 0 12px;">Semua isian (kalkulator + Data MAK + foto) disimpan jadi satu file <strong>.json</strong> di folder Downloads. <strong>Wajib</strong>: simpan setiap selesai kerja, lalu pindahkan file-nya ke folder bersama kantor. Untuk lanjut/edit: <strong>📂 Buka berkas</strong> → pilih file .json terbaru. <span id="berkasStatus"></span></p>
           <p class="gauge-title" style="margin-bottom:8px;">Dokumen Sekali Klik</p>
           <div class="mak-actions">
             <button class="helper-btn mak-gen" type="button" data-mak-gen="mak">📄 Generate MAK (PDF)</button>
@@ -5335,7 +5363,7 @@ function dashClose(){ if(location.hash==='#dashboard') history.replaceState(null
   if(DASH_ONLINE && location.hash==='#dashboard') setTimeout(dashOpen,0);
   if(DASH_ONLINE) fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!d.user) return; dashUser=d.user;
-    const fill=(id,v)=>{ const el=$id(id); if(el && !el.value && v){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); } };
+    const fill=(id,v)=>{ const el=$id(id); if(el && !el.value && v){ const wd=berkasDirty; el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); berkasDirty=wd; } };
     if(dashUser.jab==='CA') fill('namaAnalis', dashUser.nama);
     if(dashUser.jab==='AO') fill('mak_namaAO', dashUser.nama);
     const who=$id('dashWho'); if(who) who.textContent=dashUser.nama+(dashUser.role==='admin'?' · Admin':'');
@@ -5437,7 +5465,7 @@ function berkasSimpan(auto){
     fr.onload=()=>{ try{ berkasApply(JSON.parse(fr.result)); $id('berkasStatus').textContent='Berkas "'+f.name+'" dibuka.'; }catch(err){ $id('berkasStatus').textContent='Gagal membuka berkas: '+err.message; } };
     fr.readAsText(f); e.target.value='';
   });
-  document.addEventListener('input',()=>{ berkasDirty=true; });
+  document.addEventListener('input',e=>{ if(e.target && e.target.closest && e.target.closest('#guideOverlay,#dashOverlay')) return; berkasDirty=true; });
   window.addEventListener('beforeunload',e=>{ if(berkasDirty){ e.preventDefault(); e.returnValue=''; } });
   makWirePasteCheck();
   window.__makReady=true;
@@ -5448,6 +5476,72 @@ function berkasSimpan(auto){
   });
   makBuildPengurus(); makBuildPhotos(); makBuildDocs(); makBuildRiwayat(); makBuildRisiko(); makBuildExtra(); makBuildAgunanDesc(); makRefresh();
 })();
+/* =====================================================================
+   PANDUAN CA + pengingat simpan + tombol pengajuan baru
+   ===================================================================== */
+const GUIDE_KEY = 'kalk_panduan_v1';
+function guideHtml(){
+  return `<div class="gd-panel" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+  <div class="gd-head"><div><p class="brand-eyebrow" style="margin:0;color:#D4A72C">Panduan untuk CA</p><h2 id="gdTitle">Cara simpan, backup &amp; edit berkas</h2></div><button type="button" class="gd-x" id="gdX" aria-label="Tutup">✕</button></div>
+  <div class="gd-alert"><b>Penting:</b> isian kalkulator <u>tidak</u> tersimpan otomatis di server. Kalau tab ditutup sebelum klik <b>💾 Simpan berkas</b>, isian hilang.</div>
+  <ol class="gd-steps">
+    <li><h3>Mulai pengajuan baru</h3><ul>
+      <li>Dari Menu utama, buka <b>Kalkulator</b>. Kalau masih ada pengajuan lain di layar, klik <b>🆕 Pengajuan baru</b> dulu supaya isian kosong.</li>
+      <li>Isi Kartu #0 dulu: Nama Debitur, Nama AO, Nama Analis, No. Registrasi.</li></ul></li>
+    <li><h3>Simpan &amp; backup (wajib)</h3><ul>
+      <li>Klik <b>💾 Simpan berkas</b> setiap selesai kerja, sebelum istirahat, dan sebelum menutup browser. Kalau ada yang belum disimpan, muncul pengingat di pojok kanan bawah.</li>
+      <li>File <code>Berkas_NamaUsaha_TANGGAL.json</code> masuk ke folder <b>Downloads</b>. Pindahkan ke folder bersama kantor: <code>Berkas Kredit / Tahun / Bulan / Nama Debitur /</code>.</li>
+      <li>Setiap simpan menghasilkan file baru. Selalu pakai yang <b>paling baru</b>; versi lama boleh dipindah ke subfolder <i>lama</i>.</li>
+      <li>Setelah Generate MAK, simpan juga PDF MAK-nya di folder yang sama.</li>
+      <li>Jangan buka/ubah file .json pakai Notepad. File yang diubah di luar kalkulator akan terdeteksi.</li></ul></li>
+    <li><h3>Melanjutkan atau mengedit pengajuan</h3><ul>
+      <li>Buka Kalkulator, klik <b>📂 Buka berkas</b>, pilih file .json yang paling baru. Semua isian kembali, termasuk foto.</li>
+      <li>Perbaiki yang perlu, lalu <b>💾 Simpan berkas</b> lagi.</li></ul></li>
+    <li><h3>Kalau MAK sudah di-generate (terkunci)</h3><ul>
+      <li>Setelah Generate MAK, isian otomatis <b>terkunci</b> supaya angka tidak berubah diam-diam.</li>
+      <li><b>Salah angka</b> (plafon, penghasilan, agunan, dll.): minta Admin pemegang password membuka kunci (isi nama &amp; alasan), perbaiki di kalkulator, lalu Generate MAK ulang. Revisinya tercatat di catatan kaki MAK.</li>
+      <li><b>Salah ketik / kalimat saja:</b> Admin bisa memperbaiki langsung di dokumen MAK lewat tombol <b>Edit</b>, tanpa membuka kunci kalkulator.</li></ul></li>
+    <li><h3>Apa yang tersimpan di server?</h3><ul>
+      <li>Hanya ringkasan untuk Dashboard: nama, usaha, produk, plafon, AO, CA, status.</li>
+      <li>NIK, telepon, alamat, foto dan dokumen <b>hanya ada di file .json</b>. Jaga file itu: jangan kirim lewat WhatsApp atau email pribadi.</li></ul></li>
+  </ol>
+  <div class="gd-foot"><label><input type="checkbox" id="gdNoShow"> Jangan tampilkan otomatis lagi</label><button type="button" class="gd-ok" id="gdOk">Mengerti</button></div>
+  </div>`;
+}
+function guideOpen(){ const o=$id('guideOverlay'); o.style.display='flex'; $id('gdNoShow').checked=!!localStorage.getItem(GUIDE_KEY); setTimeout(()=>$id('gdOk').focus(),0); }
+function guideClose(){ const o=$id('guideOverlay'); o.style.display='none'; try{ if($id('gdNoShow').checked) localStorage.setItem(GUIDE_KEY,'1'); else localStorage.removeItem(GUIDE_KEY); }catch(e){} if(location.hash==='#panduan') history.replaceState(null,'',location.pathname); }
+function pengajuanBaru(){
+  if(berkasDirty && !confirm('Ada isian yang belum disimpan.\nKalau lanjut, isian sekarang hilang.\n\nKlik "Batal" lalu 💾 Simpan berkas dulu kalau masih perlu.')) return;
+  berkasDirty=false; location.href=location.pathname;
+}
+(function guideInit(){
+  const o=document.createElement('div'); o.id='guideOverlay'; o.setAttribute('data-html2canvas-ignore','true'); o.style.display='none'; o.innerHTML=guideHtml();
+  document.body.appendChild(o);
+  $id('gdX').onclick=guideClose; $id('gdOk').onclick=guideClose;
+  o.addEventListener('click',e=>{ if(e.target===o) guideClose(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && o.style.display!=='none') guideClose(); });
+  // tombol Panduan di bar atas
+  const nav=document.querySelector('.dash-nav');
+  if(nav){ const g=document.createElement('button'); g.type='button'; g.className='dash-btn dash-btn-ghost'; g.textContent='📘 Panduan'; g.onclick=guideOpen; nav.insertBefore(g, nav.firstChild); }
+  // tombol Pengajuan baru di samping Simpan/Buka berkas
+  const buka=$id('berkasBukaBtn');
+  if(buka){ const nb=document.createElement('button'); nb.type='button'; nb.className='helper-btn'; nb.id='berkasBaruBtn'; nb.textContent='🆕 Pengajuan baru'; nb.onclick=pengajuanBaru; buka.after(nb);
+    const lk=document.createElement('button'); lk.type='button'; lk.className='helper-btn'; lk.textContent='📘 Cara backup & edit'; lk.onclick=guideOpen; nb.after(lk); }
+  // pengingat belum disimpan
+  const pill=document.createElement('div'); pill.id='saveNag'; pill.setAttribute('data-html2canvas-ignore','true');
+  pill.innerHTML='<span class="sn-dot"></span><span class="sn-t">Ada isian yang belum disimpan</span><button type="button" id="saveNagBtn">💾 Simpan berkas</button>';
+  document.body.appendChild(pill);
+  $id('saveNagBtn').onclick=()=>berkasSimpan();
+  setInterval(()=>{
+    const punyaNama = !!(makV('namaDebitur')||makV('namaUsaha'));
+    const tampil = berkasDirty && punyaNama && $id('dashOverlay')?.style.display!=='block' && o.style.display==='none';
+    pill.classList.toggle('on', !!tampil);
+  }, 1500);
+  let first=false; try{ first=!localStorage.getItem(GUIDE_KEY); }catch(e){}
+  if(location.hash==='#panduan' || (first && location.hash!=='#dashboard')) setTimeout(guideOpen, 400);
+  window.addEventListener('hashchange',()=>{ if(location.hash==='#panduan') guideOpen(); else if(location.hash==='#dashboard' && typeof dashOpen==='function' && DASH_ONLINE) dashOpen(); });
+})();
+
 </script>
 </body>
 </html>
