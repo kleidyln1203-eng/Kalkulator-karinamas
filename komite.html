@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komite Online — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;--ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#DBEAFE}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:5}
+  .top .in{max-width:1280px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}
+  .top a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px}
+  .top a:hover{border-color:var(--gold);color:var(--gold)}
+  .who{font-size:12.5px;color:#C9CDD4;margin-right:6px}
+  main{max-width:1280px;margin:0 auto;padding:18px 24px 40px;display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--soft);cursor:pointer}
+  .tabs button.on{background:var(--night);color:#fff}
+  .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11px;margin-left:3px}.tabs button.on .n{background:var(--gold);color:#111}
+  .list{max-height:calc(100vh - 190px);overflow:auto}
+  .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #F1F2F4;background:#fff;padding:12px 14px;cursor:pointer;font:inherit}
+  .item:hover{background:#FAFAFB}.item.sel{background:var(--gold-bg);box-shadow:inset 3px 0 0 var(--gold)}
+  .item b{display:block;font-size:14px}.item small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .pill.menunggu{background:var(--blue-bg);color:var(--blue)}.pill.setuju{background:var(--ok-bg);color:var(--ok)}.pill.syarat{background:var(--warn-bg);color:var(--warn)}.pill.tolak{background:var(--bad-bg);color:var(--bad)}.pill.rapat,.pill.ditarik{background:#F3F4F6;color:var(--soft)}
+  .pill.saya{background:var(--gold);color:#111}
+  .empty{padding:28px 16px;text-align:center;color:var(--faint);font-size:13px}
+  .det{padding:18px 20px}
+  .det h2{margin:0;font-size:20px}.det .sub{color:var(--soft);font-size:13px;margin:4px 0 0}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  @media (max-width:700px){.kv{grid-template-columns:repeat(2,1fr)}}
+  .kv div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kv span{display:block;font-size:11.5px;color:var(--soft)}.kv strong{display:block;font-size:16px;margin-top:3px}
+  .sec{margin-top:18px}.sec h3{margin:0 0 8px;font-size:14px}
+  .members{display:grid;gap:8px}
+  .mem{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+  .mem .r{text-align:right;white-space:nowrap}.mem p{margin:4px 0 0;color:var(--soft);font-size:12.5px;white-space:pre-wrap}
+  .frame{width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .btn{display:inline-block;font:inherit;font-weight:700;font-size:13px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none}
+  .btn:hover{border-color:var(--gold)}.btn.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn.pri:hover{background:#1F2937}
+  .vote{border:2px solid var(--gold);border-radius:12px;padding:14px 16px;background:#FFFDF6}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px;background:#fff}
+  .opts input{accent-color:var(--gold-d)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:10px}
+  input[type=text],textarea{font:inherit;font-size:13.5px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;width:100%}
+  textarea{min-height:80px;resize:vertical}
+  .msg{font-size:13px;margin-top:8px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+  .res{border-radius:12px;padding:14px 16px;margin-top:16px}
+  .res.setuju{background:var(--ok-bg);color:#14532D}.res.syarat{background:var(--warn-bg);color:#78350F}.res.tolak{background:var(--bad-bg);color:#7F1D1D}.res.rapat,.res.ditarik{background:#F3F4F6;color:var(--soft)}
+  .res b{font-size:16px;display:block}
+  .hint{color:var(--faint);font-size:12px}
+  .placeholder{padding:60px 20px;text-align:center;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div><p class="eb">PT BPR Karinamas Permai</p><h1>Komite Online</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="who" id="who"></span><a href="/kalkulator#dashboard">📊 Dashboard</a><a href="/">⌂ Menu utama</a></div></div></div>
+<main>
+  <section class="card">
+    <div class="tabs"><button data-t="saya" class="on">Perlu suara saya<span class="n" id="nSaya">0</span></button><button data-t="jalan">Berjalan<span class="n" id="nJalan">0</span></button><button data-t="selesai">Selesai<span class="n" id="nSelesai">0</span></button></div>
+    <div class="list" id="list"></div>
+  </section>
+  <section class="card" id="detail"><div class="placeholder">Pilih pengajuan di sebelah kiri.<br><span class="hint">Pengajuan masuk ke sini setelah CA klik "Ajukan ke Komite Online" di kalkulator.</span></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>n?'Rp'+Math.round(n).toLocaleString('id-ID'):'-';
+const tgl=iso=>{ if(!iso) return '-'; try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return '-'; } };
+const LBL={menunggu:'Menunggu suara',setuju:'Disetujui',syarat:'Disetujui dgn syarat',tolak:'Ditolak komite',rapat:'Perlu rapat lanjutan',ditarik:'Ditarik'};
+let me=null, items=[], tab='saya', selId=null;
+async function api(p,o){ const r=await fetch(p,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},o||{})); let d={}; try{ d=await r.json(); }catch(e){} if(r.status===401) location.href='/'; return {ok:r.ok,status:r.status,d}; }
+const perluSaya = x => x.status==='menunggu' && x.need.includes(me.u) && !x.voted.includes(me.u);
+function renderList(){
+  const saya=items.filter(perluSaya), jalan=items.filter(x=>x.status==='menunggu'), selesai=items.filter(x=>x.status!=='menunggu');
+  $('nSaya').textContent=saya.length; $('nJalan').textContent=jalan.length; $('nSelesai').textContent=selesai.length;
+  const L={saya,jalan,selesai}[tab];
+  $('list').innerHTML = L.length ? L.map(x=>`<button class="item${x.id===selId?' sel':''}" data-id="${esc(x.id)}"><b>${esc(x.n||x.u)}</b>
+    <small>${esc(x.p)} · ${rp(x.rk)} · CA ${esc(x.ca||'-')}</small>
+    <small>${perluSaya(x)?'<span class="pill saya">Perlu suara Anda</span> ':''}<span class="pill ${esc(x.status)}">${esc(LBL[x.status]||x.status)}</span> ${x.status==='menunggu'?x.voted.length+'/'+x.need.length+' suara':''} · ${esc(tgl(x.putusAt||x.at))}</small></button>`).join('')
+    : '<div class="empty">'+({saya:'Tidak ada yang menunggu suara Anda. 👍',jalan:'Tidak ada pengajuan yang sedang berjalan.',selesai:'Belum ada pengajuan yang selesai.'}[tab])+'</div>';
+  $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openCase(b.dataset.id));
+}
+async function load(){ const r=await api('/api/komite'); if(r.ok){ items=r.d.items||[]; renderList(); } }
+async function openCase(id){
+  selId=id; renderList(); history.replaceState(null,'','#'+id);
+  $('detail').innerHTML='<div class="placeholder">Memuat…</div>';
+  const r=await api('/api/komite/'+encodeURIComponent(id)); if(!r.ok){ $('detail').innerHTML='<div class="placeholder">'+esc(r.d.error||'Gagal memuat.')+'</div>'; return; }
+  const k=r.d.item, voted=k.votes||{}, mine=k.need.find(x=>x.u===me.u), bisaVote=k.status==='menunggu' && mine && !voted[me.u];
+  const bolehMak = me.role==='admin' || k.by===me.u || !!mine;
+  const mem = k.need.map(x=>{ const v=voted[x.u]; return `<div class="mem"><div><b>${esc(x.nama)}</b> <span class="hint">${esc(x.jab||'')}</span>${v&&v.catatan?'<p>'+esc(v.catatan)+'</p>':''}</div>
+    <div class="r">${v?'<span class="pill '+(v.keputusan==='Setuju'?'setuju':v.keputusan==='Tolak'?'tolak':'syarat')+'">'+esc(v.keputusan)+'</span><br><span class="hint">'+(v.keputusan!=='Tolak'?rp(v.plafon)+' · '+v.tenor+' bln<br>':'')+esc(tgl(v.t))+'</span>':'<span class="pill rapat">Belum memberi suara</span>'}</div></div>`; }).join('');
+  const resHtml = k.status!=='menunggu' ? `<div class="res ${esc(k.status)}"><b>${esc(k.hasil?k.hasil.label:LBL[k.status])}</b>${k.hasil&&k.hasil.plafon?'Plafon final '+rp(k.hasil.plafon)+' · tenor '+k.hasil.tenor+' bulan · ':''}diputus ${esc(tgl(k.putusAt))}${k.status==='ditarik'?' oleh '+esc(k.ditarikOleh):''}</div>` : '';
+  $('detail').innerHTML = `<div class="det">
+    <p class="eb" style="color:var(--gold-d)">${esc(k.tier||'')} · Ronde ${k.ronde||1}</p>
+    <h2>${esc(k.n||k.u)}</h2><p class="sub">${esc(k.u)} · ${esc(k.p)}${k.no?' · No. '+esc(k.no):''} · AO ${esc(k.ao||'-')} · CA ${esc(k.ca||'-')} · diajukan ${esc(tgl(k.at))} oleh ${esc(k.byNama||k.by)}</p>
+    ${resHtml}
+    <div class="kv"><div><span>Plafon diajukan</span><strong>${rp(k.pl)}</strong></div><div><span>Rekomendasi CA</span><strong>${rp(k.rk)}</strong></div><div><span>Tenor</span><strong>${k.tenor||'-'} bulan</strong></div><div><span>Angsuran / bulan</span><strong>${rp(k.angsuran)}</strong></div></div>
+    ${k.verdict?'<p class="sub"><b>Rekomendasi CA:</b> '+esc(k.verdict)+'</p>':''}
+    ${bisaVote?`<div class="sec vote"><h3>Suara Anda</h3>
+      <div class="opts">${['Setuju','Setuju dengan Syarat','Tolak'].map(o=>'<label><input type="radio" name="kp" value="'+o+'"> '+o+'</label>').join('')}</div>
+      <div class="row"><label class="fl">Plafon disetujui (Rp)<input type="text" id="vPl" inputmode="numeric" value="${Math.round(k.rk||k.pl||0).toLocaleString('id-ID')}"></label><label class="fl">Tenor (bulan)<input type="text" id="vTn" inputmode="numeric" value="${k.tenor||''}"></label></div>
+      <label class="fl">Catatan / syarat / alasan <span class="hint" id="vHint">opsional untuk Setuju</span><textarea id="vCat" maxlength="1000"></textarea></label>
+      <button class="btn pri" id="vGo">Kirim suara</button> <span class="hint">Suara tidak bisa diubah setelah dikirim.</span><div class="msg" id="vMsg"></div></div>`:''}
+    <div class="sec"><h3>Anggota komite (${Object.keys(voted).length}/${k.need.length} sudah memberi suara)</h3><div class="members">${mem}</div></div>
+    <div class="sec"><h3>Dokumen MAK</h3>
+      ${bolehMak && k.adaMak ? `<div class="acts"><a class="btn" href="/api/komite/${encodeURIComponent(k.id)}/mak" target="_blank" rel="noopener">↗ Buka di tab baru</a><a class="btn" href="/api/komite/${encodeURIComponent(k.id)}/mak?download=1">⬇ Download MAK</a>${k.status!=='menunggu'?'<button class="btn" id="cetak">🖨 Cetak lembar keputusan</button>':''}</div>
+        <p class="hint">Tersimpan di server sampai ${k.status==='menunggu'?'pengajuan diputus (maks. 30 hari)':'14 hari setelah diputus'}, lalu terhapus otomatis. Download untuk arsip.</p>
+        <iframe class="frame" src="/api/komite/${encodeURIComponent(k.id)}/mak" sandbox="allow-modals" title="Dokumen MAK"></iframe>`
+        : (k.status!=='menunggu' ? '<div class="acts"><button class="btn" id="cetak">🖨 Cetak lembar keputusan</button></div>' : '') + `<p class="hint">${k.adaMak?'Dokumen MAK hanya bisa dibuka anggota komite pengajuan ini.':'MAK tidak diunggah ke server.'}</p>`}
+    </div>
+    ${k.status==='menunggu' && (me.role==='admin' || (k.by===me.u && !Object.keys(voted).length)) ? '<div class="sec"><button class="btn" id="tarik">↩ Tarik pengajuan</button> <span class="hint">Untuk revisi: tarik, perbaiki di kalkulator, lalu ajukan ulang.</span></div>':''}
+  </div>`;
+  if(bisaVote){
+    const fmt=el=>el.addEventListener('input',()=>{ const d=el.value.replace(/\D/g,''); el.value=d?Number(d).toLocaleString('id-ID'):''; });
+    fmt($('vPl'));
+    document.querySelectorAll('input[name=kp]').forEach(r=>r.onchange=()=>{ $('vHint').textContent = r.value==='Setuju'?'opsional untuk Setuju':(r.value==='Tolak'?'wajib: alasan penolakan':'wajib: tulis syaratnya'); $('vPl').disabled=$('vTn').disabled=(r.value==='Tolak'); });
+    $('vGo').onclick=async()=>{
+      const kp=(document.querySelector('input[name=kp]:checked')||{}).value; if(!kp){ $('vMsg').className='msg bad'; $('vMsg').textContent='Pilih keputusan dulu.'; return; }
+      if(!confirm('Kirim suara "'+kp+'" untuk '+(k.n||k.u)+'?\nSuara tidak bisa diubah.')) return;
+      $('vGo').disabled=true;
+      const r=await api('/api/komite/'+encodeURIComponent(k.id)+'/vote',{method:'POST',body:JSON.stringify({keputusan:kp,plafon:$('vPl').value.replace(/\D/g,''),tenor:$('vTn').value.replace(/\D/g,''),catatan:$('vCat').value})});
+      if(r.ok){ await load(); openCase(k.id); } else { $('vGo').disabled=false; $('vMsg').className='msg bad'; $('vMsg').textContent=r.d.error||'Gagal mengirim suara.'; }
+    };
+  }
+  const t=$('tarik'); if(t) t.onclick=async()=>{ if(!confirm('Tarik pengajuan ini dari komite? Dokumen MAK di server ikut dihapus.')) return; const r=await api('/api/komite/'+encodeURIComponent(k.id),{method:'DELETE'}); if(r.ok){ await load(); openCase(k.id); } else alert(r.d.error||'Gagal.'); };
+  const c=$('cetak'); if(c) c.onclick=()=>cetak(k);
+}
+function cetak(k){
+  const v=Object.values(k.votes||{});
+  const w=window.open('','_blank'); if(!w){ alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Keputusan Komite - ${esc(k.n||k.u)}</title><style>
+  body{font:12pt/1.5 'IBM Plex Sans',Arial,sans-serif;color:#111;margin:18mm}h1{font-size:15pt;margin:0}h2{font-size:12pt;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:10.5pt}td,th{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eee}
+  .box{border:2px solid #111;padding:10px 12px;margin:12px 0}.muted{color:#555;font-size:10pt}@media print{button{display:none}}</style></head><body>
+  <button onclick="window.print()" style="float:right;padding:8px 14px">Cetak / Simpan PDF</button>
+  <img src="/logo.png" style="height:44px"><h1>LEMBAR KEPUTUSAN KOMITE KREDIT (SIRKULER ELEKTRONIK)</h1><p class="muted">PT BPR Karinamas Permai · ${esc(k.tier||'')} · Ronde ${k.ronde||1}</p>
+  <table><tr><th style="width:30%">Pemohon</th><td>${esc(k.n)}${k.u?' / '+esc(k.u):''}</td></tr><tr><th>Produk</th><td>${esc(k.p)}</td></tr><tr><th>No. registrasi</th><td>${esc(k.no||'-')}</td></tr>
+  <tr><th>Plafon diajukan</th><td>${rp(k.pl)}</td></tr><tr><th>Rekomendasi CA</th><td>${rp(k.rk)} · ${k.tenor||'-'} bulan · ${esc(k.verdict||'')}</td></tr><tr><th>AO / CA</th><td>${esc(k.ao||'-')} / ${esc(k.ca||'-')}</td></tr>
+  <tr><th>Diajukan</th><td>${esc(tgl(k.at))} oleh ${esc(k.byNama||k.by)}</td></tr></table>
+  <h2>Suara anggota komite</h2><table><tr><th>Anggota</th><th>Keputusan</th><th>Plafon / tenor</th><th>Catatan</th><th>Waktu</th></tr>
+  ${v.map(x=>`<tr><td>${esc(x.nama)}<br><span class="muted">${esc(x.jab||'')} · ${esc(x.u)}</span></td><td>${esc(x.keputusan)}</td><td>${x.keputusan==='Tolak'?'-':rp(x.plafon)+' / '+x.tenor+' bln'}</td><td>${esc(x.catatan||'-')}</td><td>${esc(tgl(x.t))}</td></tr>`).join('')}</table>
+  <div class="box"><b>KESIMPULAN: ${esc(k.hasil?k.hasil.label:LBL[k.status])}</b><br>${k.hasil&&k.hasil.plafon?'Plafon final '+rp(k.hasil.plafon)+', tenor '+k.hasil.tenor+' bulan.':''} Diputus ${esc(tgl(k.putusAt))}.</div>
+  <p class="muted">Keputusan ini diambil secara sirkuler melalui sistem Komite Online. Setiap suara tercatat atas nama akun masing-masing anggota beserta waktunya dan terekam di log aktivitas sistem. Dicetak ${esc(tgl(new Date().toISOString()))} oleh ${esc(me.nama)}.</p>
+  </body></html>`); w.document.close();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); renderList(); });
+api('/api/me').then(async r=>{ me=r.d.user; $('who').textContent=me.nama+(me.role==='admin'?' · Admin':''); await load();
+  const h=location.hash.slice(1); if(h && items.some(x=>x.id===h)){ const x=items.find(y=>y.id===h); tab=perluSaya(x)?'saya':(x.status==='menunggu'?'jalan':'selesai'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); renderList(); openCase(h); }
+  else if(!items.filter(perluSaya).length && items.some(x=>x.status==='menunggu')){ tab='jalan'; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); renderList(); }
+  setInterval(()=>{ if(!document.hidden) load(); }, 60000);
+});
+</script>
+</body>
+</html>

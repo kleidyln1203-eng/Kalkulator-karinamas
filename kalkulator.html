@@ -4962,7 +4962,7 @@ function berkasCek(data){
   return (h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
 let berkasTampered=false;
-const LOCK_ALLOW='#dashOverlay, #dashBtn, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
+const LOCK_ALLOW='#dashOverlay, #dashBtn, .komite-online-box, #guideOverlay, #saveNag, .dash-nav, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
 function isLocked(){ const k=state.mak&&state.mak.kunci; return !!(k && !k.terbuka); }
 function lockBlock(e){
   if(!isLocked()) return;
@@ -5476,6 +5476,62 @@ function berkasSimpan(auto){
   });
   makBuildPengurus(); makBuildPhotos(); makBuildDocs(); makBuildRiwayat(); makBuildRisiko(); makBuildExtra(); makBuildAgunanDesc(); makRefresh();
 })();
+/* =====================================================================
+   KOMITE ONLINE: ajukan dari kalkulator & ambil hasilnya
+   ===================================================================== */
+async function komiteAjukan(){
+  const msg=$id('komiteOnlineMsg'); const say=(t,bad)=>{ msg.innerHTML=t; msg.style.color=bad?'var(--reject)':'var(--approve)'; };
+  if(!DASH_ONLINE){ say('Komite Online hanya ada di versi online.',true); return; }
+  if(!isLocked()){ say('Klik <b>📄 Generate MAK</b> dulu. Pengajuan ke komite memakai MAK final yang sudah terkunci.',true); return; }
+  const c=makCtx();
+  if(!(makV('namaDebitur')||makV('namaUsaha'))){ say('Nama debitur/usaha masih kosong.',true); return; }
+  if(!confirm('Ajukan "'+(makV('namaDebitur')||makV('namaUsaha'))+'" ke Komite Online?\n\nMAK (termasuk foto) disimpan di server untuk dibaca komite, lalu terhapus otomatis 14 hari setelah diputus.')) return;
+  dashEnsureId();
+  const s=dashSummary();
+  const body=Object.assign({}, s, { rk: c.plafonCA || s.rk, tenor: c.tenorCA, angsuran: Math.round(c.angsuranCA||0), verdict: c.verdict, mak: makBuildMak(), makFoto: true });
+  const btn=$id('komiteAjukanBtn'); btn.disabled=true; say('Mengirim…');
+  try{
+    const r=await fetch('/api/komite',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){ say('✓ Terkirim ke komite: '+d.item.need.map(x=>esc(x.nama)).join(', ')+'. <a href="/komite#'+encodeURIComponent(d.item.id)+'" target="_blank">Pantau di Komite Online ↗</a>'); berkasSimpan(true); }
+    else say(esc(d.error||'Gagal mengajukan.'),true);
+  }catch(e){ say('Gagal mengajukan (koneksi).',true); }
+  btn.disabled=false;
+}
+async function komiteAmbil(){
+  const msg=$id('komiteAmbilMsg'); const say=(t,bad)=>{ msg.innerHTML=t; msg.style.color=bad?'var(--reject)':'var(--approve)'; };
+  const id=state.mak && state.mak.pengajuanId; if(!id){ say('Pengajuan ini belum pernah diajukan ke Komite Online.',true); return; }
+  try{
+    const r=await fetch('/api/komite/'+encodeURIComponent(id),{credentials:'same-origin'}); const d=await r.json().catch(()=>({}));
+    if(r.status===404){ say('Pengajuan ini belum pernah diajukan ke Komite Online.',true); return; }
+    if(!r.ok){ say(esc(d.error||'Gagal mengambil hasil.'),true); return; }
+    const k=d.item, v=Object.values(k.votes||{});
+    if(k.status==='menunggu'){ say('Komite belum selesai: '+v.length+' dari '+k.need.length+' anggota sudah memberi suara.',true); return; }
+    if(k.status==='ditarik'){ say('Pengajuan ke komite sudah ditarik.',true); return; }
+    const set=(id,val)=>{ const el=$id(id); if(!el) return; el.value=val; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
+    for(let i=0;i<3;i++){ const x=v[i]; set('komite'+(i+1)+'Nama', x?x.nama:''); set('komite'+(i+1)+'Jabatan', x?(x.jab||''):''); set('komite'+(i+1)+'Keputusan', x?x.keputusan:'');
+      set('komite'+(i+1)+'Catatan', x?((x.catatan||'')+(x.keputusan!=='Tolak'?(x.catatan?'\n':'')+'Plafon '+fmtRp(x.plafon)+' · '+x.tenor+' bln':'')+'\n[suara elektronik '+new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+']'):''); }
+    if(k.putusAt) set('komiteTanggal', new Date(new Date(k.putusAt).getTime()+7*3600e3).toISOString().slice(0,10));
+    if(k.hasil && k.hasil.plafon) set('komitePlafonFinal', Math.round(k.hasil.plafon).toLocaleString('id-ID'));
+    const lain=v.slice(3).map(x=>x.nama+' ('+x.keputusan+(x.catatan?': '+x.catatan:'')+')').join('; ');
+    set('komiteKesimpulan','KESIMPULAN: '+(k.hasil?k.hasil.label:k.status)+'. Diputus secara sirkuler melalui Komite Online pada '+new Date(k.putusAt).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' oleh '+v.length+' anggota ('+v.map(x=>x.nama+': '+x.keputusan).join(', ')+').'+(k.hasil&&k.hasil.plafon?' Plafon final '+fmtRp(k.hasil.plafon)+', tenor '+k.hasil.tenor+' bulan.':'')+(lain?' Anggota lain: '+lain+'.':''));
+    say('✓ Hasil komite dimasukkan. Klik 💾 Simpan berkas untuk menyimpan.');
+  }catch(e){ say('Gagal mengambil hasil (koneksi).',true); }
+}
+(function komiteInit(){
+  if(!DASH_ONLINE) return;
+  const gens=[...document.querySelectorAll('#makFoot .mak-actions')]; const box=gens[gens.length-1];
+  if(box){
+    const wrap=document.createElement('div'); wrap.className='komite-online-box';
+    wrap.innerHTML='<p class="gauge-title" style="margin:14px 0 8px;">Komite Online (tanpa tatap muka)</p><div class="mak-actions"><button class="helper-btn" type="button" id="komiteAjukanBtn">📨 Ajukan ke Komite Online</button><a class="helper-btn" href="/komite" target="_blank" style="text-align:center;text-decoration:none">🗳 Buka Komite Online ↗</a></div><p class="hint" id="komiteOnlineMsg" style="margin-top:6px;">Setelah Generate MAK, ajukan ke komite. Anggota komite memberi suara dari perangkat masing-masing; hasilnya bisa diambil ke bagian Keputusan Rapat Komite.</p>';
+    const after=(box.nextElementSibling && box.nextElementSibling.classList.contains('hint')) ? box.nextElementSibling : box; after.after(wrap);
+    $id('komiteAjukanBtn').onclick=komiteAjukan;
+  }
+  const ks=$id('komiteSection');
+  if(ks){ const d=document.createElement('div'); d.className='komite-ambil'; d.innerHTML='<button type="button" class="helper-btn" id="komiteAmbilBtn" style="width:100%;padding:9px;margin:0 0 6px">⬇ Ambil hasil dari Komite Online</button><p class="hint" id="komiteAmbilMsg" style="margin:0 0 12px"></p>';
+    const anchor=ks.querySelector('.hint'); anchor.after(d); $id('komiteAmbilBtn').onclick=komiteAmbil; }
+})();
+
 /* =====================================================================
    PANDUAN CA + pengingat simpan + tombol pengajuan baru
    ===================================================================== */

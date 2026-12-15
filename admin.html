@@ -40,6 +40,9 @@
   .hint{color:var(--faint);font-size:12px}
   .note{background:var(--gold-bg);border:1px solid #F3DF9F;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#6B4E07;margin-bottom:16px;line-height:1.5}
   .log td{font-size:12.5px}.log td:first-child{white-space:nowrap;color:var(--soft)}
+  .tier{display:grid;grid-template-columns:1.2fr 1fr 2.4fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+  @media (max-width:900px){.tier{grid-template-columns:1fr}}
+  .chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{flex-direction:row;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:500;font-size:12.5px;color:var(--ink);cursor:pointer}.chk input{width:auto}
   .denied{max-width:480px;margin:60px auto;text-align:center}
 </style>
 </head>
@@ -66,6 +69,13 @@
     <p class="msg" id="mList"></p>
   </section>
   <section class="card">
+    <h2>Pengaturan Komite Online (BWMK)</h2><p class="sub">Tentukan siapa yang wajib memberi suara untuk tiap batas plafon (pakai plafon rekomendasi CA). Sesuaikan dengan Kebijakan Perkreditan bank. Pengaju tidak ikut memberi suara untuk pengajuannya sendiri.</p>
+    <div id="tiers"></div>
+    <div class="acts" style="display:flex;gap:8px;margin-top:10px"><button type="button" id="tAdd">+ Tambah tingkat</button><button type="button" class="pri" id="tSave">Simpan pengaturan komite</button></div>
+    <p class="msg" id="mTier"></p>
+    <p class="hint">Aturan keputusan: semua Setuju → disetujui bulat; lebih dari separuh Tolak → tidak disetujui; tanpa Tolak tapi ada syarat → disetujui dengan syarat; mayoritas mendukung dengan sebagian Tolak → disetujui dengan syarat (mayoritas); selain itu → perlu rapat lanjutan. Plafon final = plafon terendah dari anggota yang mendukung.</p>
+  </section>
+  <section class="card">
     <h2>Log aktivitas</h2><p class="sub">300 kejadian terakhir: login, ganti status, hapus data, perubahan user. Disimpan ±13 bulan.</p>
     <div class="wrap" style="max-height:460px"><table class="log"><thead><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>Keterangan</th></tr></thead><tbody id="lb"></tbody></table></div>
   </section>
@@ -74,7 +84,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tgl=iso=>{ if(!iso) return '-'; try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return '-'; } };
-let me=null, JAB=['CA','AO','Kasie Kredit','Direksi','Lainnya'];
+let me=null, JAB=['CA','AO','PE Bisnis','Direksi','Lainnya'];
 async function api(path,opt){ const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},opt||{})); let d={}; try{ d=await r.json(); }catch(e){} if(r.status===401){ location.href='/'; } return {ok:r.ok, status:r.status, d}; }
 function setMsg(id,t,ok){ const m=$(id); m.textContent=t||''; m.className='msg '+(t?(ok?'ok':'bad'):''); }
 async function load(){
@@ -82,11 +92,11 @@ async function load(){
   if(r.status===403){ $('main').innerHTML='<div class="denied card"><h2>Khusus Admin</h2><p class="sub">Akun Anda tidak punya akses ke halaman ini.</p><p><a href="/">← Kembali ke menu</a></p></div>'; return; }
   if(!r.ok){ setMsg('mList', r.d.error||'Gagal memuat user.'); return; }
   JAB=r.d.jabatan||JAB; $('selJab').innerHTML=JAB.map(j=>'<option>'+esc(j)+'</option>').join('');
-  const us=r.d.users||[]; $('cnt').textContent=us.filter(x=>x.aktif).length+' aktif dari '+us.length+' user';
+  const us=r.d.users||[]; USERS=us; $('cnt').textContent=us.filter(x=>x.aktif).length+' aktif dari '+us.length+' user';
   $('tb').innerHTML = us.length ? us.map(x=>`<tr class="${x.aktif?'':'off'}" data-u="${esc(x.u)}">
     <td><b>${esc(x.u)}</b>${me&&me.u===x.u?' <span class="hint">(lo)</span>':''}</td>
     <td><input data-f="nama" value="${esc(x.nama)}" maxlength="60" style="min-width:160px"></td>
-    <td><select data-f="jab">${JAB.map(j=>'<option'+(j===x.jab?' selected':'')+'>'+esc(j)+'</option>').join('')}</select></td>
+    <td><select data-f="jab">${(JAB.includes(x.jab)?JAB:JAB.concat([x.jab])).map(j=>'<option'+(j===x.jab?' selected':'')+'>'+esc(j)+'</option>').join('')}</select></td>
     <td><select data-f="role"><option value="staf"${x.role==='staf'?' selected':''}>Staf</option><option value="admin"${x.role==='admin'?' selected':''}>Admin</option></select></td>
     <td><span class="pill ${x.aktif?'on':'off'}">${x.aktif?'Aktif':'Nonaktif'}</span></td>
     <td class="hint">${esc(tgl(x.login))}</td>
@@ -116,6 +126,26 @@ async function loadLog(){
   const it=r.d.items||[];
   $('lb').innerHTML = it.length ? it.map(x=>`<tr><td>${esc(tgl(x.t))}</td><td><b>${esc(x.n)}</b> <span class="hint">${esc(x.u)}</span></td><td>${esc(x.a)}</td><td>${esc(x.k)}</td></tr>`).join('') : '<tr><td colspan="4" class="hint" style="text-align:center;padding:18px">Belum ada aktivitas.</td></tr>';
 }
+
+let USERS=[], TIERS=[];
+function tierRow(t,i){
+  const act=USERS.filter(u=>u.aktif);
+  return `<div class="tier" data-i="${i}"><label>Nama tingkat<input data-k="label" value="${esc(t.label||'')}" placeholder="mis. Kewenangan PE Bisnis"></label>
+    <label>Batas plafon s/d (Rp)<input data-k="max" inputmode="numeric" value="${t.max==null?'':Number(t.max).toLocaleString('id-ID')}" placeholder="kosong = tanpa batas"></label>
+    <label>Anggota wajib memberi suara<div class="chk">${act.map(u=>`<label><input type="checkbox" value="${esc(u.u)}"${(t.anggota||[]).includes(u.u)?' checked':''}> ${esc(u.nama)} <span class="hint">${esc(u.jab)}</span></label>`).join('')||'<span class="hint">Tambah user dulu.</span>'}</div></label>
+    <button type="button" data-del="${i}" title="Hapus tingkat" style="margin-top:18px">✕</button></div>`;
+}
+function readTiers(){ return [...document.querySelectorAll('#tiers .tier')].map(el=>({label:el.querySelector('[data-k=label]').value.trim(), max:(el.querySelector('[data-k=max]').value.replace(/\D/g,'')||null), anggota:[...el.querySelectorAll('.chk input:checked')].map(c=>c.value)})).map(t=>({...t,max:t.max==null?null:Number(t.max)})); }
+function renderTiers(){
+  $('tiers').innerHTML = TIERS.length ? TIERS.map(tierRow).join('') : '<p class="hint">Belum ada pengaturan. Contoh: s/d Rp50.000.000 → PE Bisnis; s/d Rp250.000.000 → PE Bisnis + 1 Direktur; tanpa batas → seluruh Direksi.</p>';
+  $('tiers').querySelectorAll('[data-k=max]').forEach(el=>el.addEventListener('input',()=>{ const d=el.value.replace(/\D/g,''); el.value=d?Number(d).toLocaleString('id-ID'):''; }));
+  $('tiers').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ TIERS=readTiers(); TIERS.splice(+b.dataset.del,1); renderTiers(); });
+}
+async function loadTiers(){ if(!$('tiers')) return; const r=await api('/api/komite-config'); TIERS=(r.d&&r.d.tiers)||[]; renderTiers(); }
+if($('tAdd')){
+  $('tAdd').onclick=()=>{ TIERS=readTiers(); TIERS.push({label:'',max:null,anggota:[]}); renderTiers(); };
+  $('tSave').onclick=async()=>{ const r=await api('/api/komite-config',{method:'PUT',body:JSON.stringify({tiers:readTiers()})}); setMsg('mTier', r.ok?'Pengaturan komite tersimpan.':(r.d.error||'Gagal menyimpan.'), r.ok); if(r.ok){ TIERS=r.d.tiers; renderTiers(); loadLog(); } };
+}
 $('fAdd').addEventListener('submit',async e=>{
   e.preventDefault(); const f=new FormData(e.target), b=Object.fromEntries(f.entries()); b.u=String(b.u||'').trim().toLowerCase();
   const btn=e.target.querySelector('button'); btn.disabled=true;
@@ -123,7 +153,7 @@ $('fAdd').addEventListener('submit',async e=>{
   setMsg('mAdd', r.ok?'User '+b.u+' dibuat. Kasih username & password awalnya langsung ke yang bersangkutan.':(r.d.error||'Gagal menambah user.'), r.ok);
   if(r.ok){ e.target.reset(); load(); loadLog(); }
 });
-api('/api/me').then(r=>{ me=r.d.user||null; load(); loadLog(); });
+api('/api/me').then(async r=>{ me=r.d.user||null; await load(); loadTiers(); loadLog(); });
 </script>
 </body>
 </html>
