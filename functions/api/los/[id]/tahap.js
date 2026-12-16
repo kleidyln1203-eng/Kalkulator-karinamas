@@ -1,6 +1,6 @@
 // LOS: aksi tahapan — simpan isian, selesai (maju), tolak, batal, catat, mundur/buka kembali (Admin)
 import { json, log, isAdmin } from '../../../../lib/auth.js';
-import { getLos, putLos, event, maju, akhiri, syncDashboard, ID_RE, TAHAP_KEYS, KOL, OPINI_MR, PENGIKATAN, str, num, tglOk, tahapLabel, boleh, dokWajibSlik } from '../../../../lib/los.js';
+import { getLos, putLos, event, maju, akhiri, syncDashboard, ID_RE, TAHAP_KEYS, KOL, OPINI_MR, PENGIKATAN, str, num, tglOk, tahapLabel, boleh, dokWajibSlik, statusBerkas, DOK } from '../../../../lib/los.js';
 import { getKasus } from '../../../../lib/komite.js';
 
 const rp = n => 'Rp' + (n || 0).toLocaleString('id-ID');
@@ -33,6 +33,8 @@ function isiTahap(t, b, lama, x, wajib) {
       if (kendaraan && !o.cekFisik) err('Centang cek fisik kendaraan / gesek nomor rangka & mesin (BK-002-3).');
       if (kendaraan && !o.cekBpkb) err('Centang pemeriksaan keabsahan BPKB online/offline (BK-002-3).');
       if (!x.docs.some(a => a.jenis === 'Foto survey')) err('Unggah minimal 1 dokumen "Foto survey".');
+      const kurang = statusBerkas(x).filter(d => d.st === 'kurang');
+      if (kurang.length) err('Berkas persyaratan harus lengkap paling lambat saat survey (SLA BK-002-1). Masih kurang ' + kurang.length + ': ' + kurang.slice(0, 4).map(d => d.l).join(', ') + (kurang.length > 4 ? ', …' : '') + '. Unggah, tandai "ada fisik", atau "tidak berlaku".');
     }
   } else if (t === 'analisa') {
     n('rk'); c('verifTelp'); s('usulan', 1500);
@@ -117,7 +119,13 @@ export async function onRequestPost({ request, env, params, data }) {
       st = 'Tahap: ' + tahapLabel(x.tahap);
     } else {
       if (x.status !== 'proses') return json({ error: 'Pengajuan sudah ditutup (' + x.status + ').' }, 400);
-      if (aksi === 'catat') {
+      if (aksi === 'tandai') {
+        const k = String(b.k || ''), v = String(b.v || '');
+        if (!DOK[k] || !['', 'fisik', 'na'].includes(v)) return json({ error: 'Data tidak valid.' }, 400);
+        if (v === 'na' && DOK[k].slik) return json({ error: DOK[k].l + ' wajib, tidak bisa ditandai "tidak berlaku".' }, 400);
+        x.berkas = Object.assign({}, x.berkas); if (v) x.berkas[k] = v; else delete x.berkas[k];
+        event(x, user, 'Checklist berkas', DOK[k].l + ': ' + (v === 'fisik' ? 'ada (fisik, belum diunggah)' : v === 'na' ? 'tidak berlaku' : 'dibatalkan'));
+      } else if (aksi === 'catat') {
         const c = str(b.catatan, 1500); if (c.length < 2) return json({ error: 'Catatan kosong.' }, 400);
         event(x, user, 'Catatan', c);
       } else if (aksi === 'simpan') {
@@ -125,8 +133,8 @@ export async function onRequestPost({ request, env, params, data }) {
         event(x, user, 'Isian ' + tahapLabel(t) + ' disimpan', ringkas(t, x.isi[t]));
       } else if (aksi === 'selesai') {
         if (t === 'masuk') {
-          const ada = new Set(x.docs.map(a => a.jenis)), kurang = dokWajibSlik(x).filter(j => !ada.has(j));
-          if (kurang.length) return json({ error: 'Sebelum minta SLIK, unggah dulu: ' + kurang.join(', ') + ' (BK-004-2).' }, 400);
+          const kurang = dokWajibSlik(x).filter(d => d.st !== 'ada' && d.st !== 'fisik');
+          if (kurang.length) return json({ error: 'Sebelum minta SLIK, lengkapi dulu (unggah atau tandai "ada fisik"): ' + kurang.map(d => d.l).join(', ') + ' (BK-004-2).' }, 400);
         }
         if (t === 'slik' && !boleh(user, 'slik')) return json({ error: 'Keputusan terima permohonan (lanjut survey) oleh PE Bisnis / Direksi (BK-002-1). Anda tetap bisa menyimpan hasil SLIK.' }, 403);
         if (t === 'mr' && !boleh(user, 'mr')) return json({ error: 'Opini diisi oleh MR & Kepatuhan atau Direksi.' }, 403);
@@ -151,7 +159,7 @@ export async function onRequestPost({ request, env, params, data }) {
     }
   } catch (e) { return json({ error: e.message }, 400); }
   await putLos(env, x);
-  if (aksi !== 'catat' && aksi !== 'simpan') {
+  if (!['catat', 'simpan', 'tandai'].includes(aksi)) {
     await syncDashboard(env, x, { st, buka });
     await log(env, user, 'LOS ' + aksi, `${x.no} ${x.pemohon.nama} · ${tahapLabel(t)}`);
   }

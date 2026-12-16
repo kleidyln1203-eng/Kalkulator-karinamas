@@ -148,6 +148,14 @@
   .warn b{display:block;font-size:13px;margin-bottom:4px}.warn ul{margin:0;padding-left:18px}.warn li{margin:2px 0}.warn code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--warn)}
   .ck{display:flex;flex-direction:column;gap:6px;margin:2px 0 12px}.ck label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.ck input{accent-color:var(--gold-d);margin-top:3px}
   .wb{font-size:11px;margin-left:4px}
+  .bar{height:6px;background:#EEF0F3;border-radius:9px;overflow:hidden;margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--gold)}
+  .bk-g{margin:10px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);font-weight:700}
+  .bk{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px}
+  .bk-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;background:#F3F4F6;color:var(--faint)}
+  .bk.ok .bk-i{background:var(--ok-bg);color:var(--ok)}.bk.fis .bk-i{background:var(--blue-bg);color:var(--blue)}.bk.na .bk-i{background:#F3F4F6;color:var(--soft)}
+  .bk.na .bk-l{color:var(--faint);text-decoration:line-through}
+  .bk-l{flex:1;min-width:0}.bk-l small{display:block;font-size:11px;color:var(--faint)}
+  .bk-a{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.bk-a .btn{padding:3px 8px;font-size:11.5px}
   .closed{border-radius:12px;padding:14px 16px;margin-bottom:16px}
   .closed.cair{background:var(--ok-bg);color:#14532D}.closed.tolak{background:var(--bad-bg);color:#7F1D1D}.closed.batal{background:#F3F4F6;color:var(--soft)}
   .closed b{font-size:16px;display:block}
@@ -195,7 +203,7 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
+import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, daftarBerkas, statusBerkas, STATUS_NIKAH, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => n ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-';
@@ -316,7 +324,7 @@ function card(x) {
   const s = x.status === 'proses' ? slaOf(x).kode : '';
   return `<button class="cd ${s}" data-id="${esc(x.id)}"><div class="cd-t"><b>${esc(x.n)}${x.w ? `<span class="wb" title="${x.w} catatan SOP">⚠️</span>` : ''}${x.jp && x.jp !== 'Baru' ? ` <span class="pill gold" style="font-size:10px">${esc(x.jp)}</span>` : ''}</b>${slaChip(x)}</div>
     <small>${esc([x.us, PRODUK[x.p] || x.p].filter(Boolean).join(' · '))}</small>
-    <div class="cd-f"><span class="amt">${jt(x.status === 'proses' ? x.pl : (x.fin || x.pl))}</span><span class="ao">AO ${esc((x.aoN || '-').split(' ')[0])}${x.caN ? ' · CA ' + esc(x.caN.split(' ')[0]) : ''}</span></div>
+    <div class="cd-f"><span class="amt">${jt(x.status === 'proses' ? x.pl : (x.fin || x.pl))}${x.status === 'proses' && x.bk && x.bk[1] ? ` <small style="display:inline;font-weight:600;color:${x.bk[0] >= x.bk[1] ? 'var(--ok)' : 'var(--soft)'}" title="Checklist berkas">📎${x.bk[0]}/${x.bk[1]}</small>` : ''}</span><span class="ao">AO ${esc((x.aoN || '-').split(' ')[0])}${x.caN ? ' · CA ' + esc(x.caN.split(' ')[0]) : ''}</span></div>
     ${x.status !== 'proses' && x.al ? `<small style="margin-top:6px">${esc(x.al)}</small>` : ''}</button>`;
 }
 function csv() {
@@ -341,6 +349,7 @@ function openForm(x) {
     <h4>Pemohon</h4>
     <div class="row2"><label class="fl">Jenis pemohon<select name="jenis"><option ${p.jenis !== 'Badan usaha' ? 'selected' : ''}>Perorangan</option><option ${p.jenis === 'Badan usaha' ? 'selected' : ''}>Badan usaha</option></select></label>
       <label class="fl">Nama pemohon / perusahaan <span class="req">*</span><input name="nama" value="${esc(p.nama)}" maxlength="80" required></label></div>
+    <div class="row3"><label class="fl">Status perkawinan <span class="req">*</span><select name="statusNikah"><option value="">— pilih —</option>${STATUS_NIKAH.map(j => `<option ${p.statusNikah === j ? 'selected' : ''}>${j}</option>`).join('')}</select></label></div>
     <div class="row3"><label class="fl">NIK (16 digit)<input name="nik" value="${esc(p.nik)}" inputmode="numeric" maxlength="16"></label>
       <label class="fl">Tanggal lahir<input name="tglLahir" type="date" value="${esc(p.tglLahir || '')}"></label>
       <label class="fl">No. HP<input name="hp" value="${esc(p.hp)}" inputmode="tel" maxlength="20"></label></div>
@@ -361,7 +370,7 @@ function openForm(x) {
     <div id="fmWarn"></div>
     ${edit ? '' : `<h4>Penugasan</h4><div class="row2"><label class="fl">AO pemilik data <span class="req">*</span><select name="ao" required>${stafOpts(me && me.jab === 'AO' ? me.u : '', 'AO', '— pilih AO —')}</select></label>
       <label class="fl">CA yang menganalisa<select name="ca">${stafOpts('', 'CA', '— belum ditentukan —')}</select></label></div>
-      <p class="hint">Setelah tersimpan, unggah dokumen minimal KTP + KK (badan usaha: KTP pengurus + legalitas) sebelum minta SLIK (BK-004-2).</p>`}
+      <p class="hint">Setelah tersimpan, checklist persyaratan muncul otomatis sesuai jenis pemohon & agunan. Yang bertanda * wajib sebelum minta SLIK (BK-004-2); sisanya lengkap paling lambat saat survey.</p>`}
     <div class="msg" id="fmMsg"></div>
   </form>
   <div class="mf"><button class="btn" id="fmBatal">Batal</button>${edit ? '<button class="btn pri" id="fmSimpan">Simpan perubahan</button>' : '<button class="btn gold" id="fmDraft">Simpan & unggah dokumen →</button>'}</div>`;
@@ -372,7 +381,7 @@ function openForm(x) {
   const close = () => { $('fm').classList.remove('on'); if (location.hash === '#baru') history.replaceState(null, '', location.pathname); };
   $('fmX').onclick = close; $('fmBatal').onclick = close;
   const body = () => ({
-    pemohon: { jenis: f.jenis.value, nama: f.nama.value, nik: f.nik.value, tglLahir: f.tglLahir.value, hp: f.hp.value, alamat: f.alamat.value, tipe: f.tipe.value, usaha: f.usaha.value, bidang: f.bidang.value, lamaUsaha: f.lamaUsaha.value },
+    pemohon: { jenis: f.jenis.value, statusNikah: f.statusNikah.value, nama: f.nama.value, nik: f.nik.value, tglLahir: f.tglLahir.value, hp: f.hp.value, alamat: f.alamat.value, tipe: f.tipe.value, usaha: f.usaha.value, bidang: f.bidang.value, lamaUsaha: f.lamaUsaha.value },
     kredit: { jenisPermohonan: f.jenisPermohonan.value, produk: f.produk.value, plafon: moneyVal(f.plafon.value), tenor: Number(f.tenor.value) || 0, tujuan: f.tujuan.value, jenisAgunan: f.jenisAgunan.value, agunan: f.agunan.value, taksiran: moneyVal(f.taksiran.value) },
   });
   const go = async (kirim, btn) => {
@@ -430,10 +439,11 @@ function actionCard(d) {
   const cb = (n, l, v, show = true) => show ? `<label><input type="checkbox" name="${n}" ${v ? 'checked' : ''}> <span>${l}</span></label>` : '';
   let body = '', selesaiBtn = `<button class="btn gold" data-aksi="selesai">✓ Selesai → ${esc(nextL)}</button>`, simpan = true, kunci = '';
   if (t === 'masuk') {
-    const ada = new Set(x.docs.map(a => a.jenis)), wajib = dokWajibSlik(x);
-    const daftar = [...wajib, 'Surat nikah / cerai', 'NPWP', ...(/Sertipikat/.test(ja) ? ['PBB + bukti bayar (STTS)', 'Dokumen agunan (SHM/BPKB/dll)'] : /BPKB/.test(ja) ? ['Dokumen agunan (SHM/BPKB/dll)'] : []), 'Keterangan penghasilan / slip gaji'];
-    body = `<div class="info">AO / CS: catat kelengkapan berkas (Form Checklist BK-002-1F02), wawancara singkat, jelaskan plafon, tenor, bunga, biaya provisi/administrasi/notaris, denda & pembatalan. Berkas data primer lengkap maks <b>3 hari kerja</b>.</div>
-      <div class="ceklist">${[...new Set(daftar)].map(j => `<span class="${ada.has(j) ? 'y' : ''}">${ada.has(j) ? '✓ ' : ''}${esc(j)}${wajib.includes(j) ? ' *' : ''}</span>`).join('')}</div><p class="hint">* wajib sebelum minta SLIK (BK-004-2). Unggah di kotak Dokumen.</p>`;
+    const wajib = dokWajibSlik(x), sb = statusBerkas(x), okN = sb.filter(d => d.st !== 'kurang').length;
+    body = `<div class="info">AO / CS: catat kelengkapan berkas (Form Checklist BK-002-1F02), wawancara singkat, jelaskan plafon, tenor, bunga, biaya provisi/administrasi/notaris, denda & pembatalan. Data primer lengkap maks <b>3 hari kerja</b>; berkas sekunder paling lambat saat survey.</div>
+      <p class="hint" style="margin:0 0 6px"><b>Wajib sebelum SLIK:</b></p>
+      <div class="ceklist">${wajib.map(d => `<span class="${d.st === 'kurang' ? '' : 'y'}">${d.st === 'kurang' ? '' : '✓ '}${esc(d.l)}</span>`).join('')}</div>
+      <p class="hint">Checklist lengkap: ${okN}/${sb.length} siap. Lihat kotak "Checklist persyaratan" di bawah.</p>`;
     selesaiBtn = `<button class="btn gold" data-aksi="selesai">Kirim ke Adm Kredit untuk SLIK →</button>`; simpan = false;
   } else if (t === 'slik') {
     body = `<div class="info">Adm Kredit ajukan ke IT/SLIK lewat Buku Register, hasil maks <b>1 hari kerja</b>. Cukup catat hasilnya di sini: file iDeb <b>tidak</b> diunggah (POJK 18/POJK.03/2017, BK-004-2). PE Bisnis yang memutuskan terima/tolak dan menentukan survey.</div>
@@ -500,6 +510,19 @@ function actionCard(d) {
       ${tolakBtn}<button class="btn sm" data-aksi="batal">Batal / mundur</button></div>
     <div class="msg" id="actMsg"></div></div>`;
 }
+function ceklistCard(x) {
+  const sb = statusBerkas(x), okN = sb.filter(d => d.st !== 'kurang').length, bisa = x.status === 'proses';
+  const grup = [...new Set(sb.map(d => d.g))];
+  const ST = { ada: ['✓', 'diunggah', 'ok'], fisik: ['✓', 'ada fisik', 'fis'], na: ['–', 'tidak berlaku', 'na'], kurang: ['○', 'belum', 'kur'] };
+  const row = d => { const st = ST[d.st]; const n = x.docs.filter(a => a.jenis === d.l).length;
+    return `<div class="bk ${st[2]}"><span class="bk-i">${st[0]}</span><span class="bk-l">${esc(d.l)}${d.slik ? ' <b class="req">*</b>' : ''}<small>${st[1]}${n ? ' · ' + n + ' file' : ''}</small></span>
+      ${bisa ? `<span class="bk-a">${d.st !== 'ada' ? `<button class="btn sm" data-up="${esc(d.l)}" title="Unggah">⬆</button>` : ''}${d.st === 'kurang' ? `<button class="btn sm" data-tandai="${d.k}" data-v="fisik">Ada fisik</button>${d.slik ? '' : `<button class="btn sm" data-tandai="${d.k}" data-v="na">Tidak berlaku</button>`}` : ''}${d.st === 'fisik' || d.st === 'na' ? `<button class="btn sm" data-tandai="${d.k}" data-v="">Batal</button>` : ''}</span>` : ''}</div>`; };
+  const pct = sb.length ? Math.round(okN / sb.length * 100) : 100;
+  return `<div class="card"><h3>Checklist persyaratan <span class="tag">${okN}/${sb.length} siap · ${esc(x.pemohon.jenis === 'Badan usaha' ? 'PT / badan usaha' : (x.pemohon.tipe || 'Pengusaha'))} · ${esc(x.kredit.jenisAgunan || '-')}</span></h3>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${grup.map(g => `<p class="bk-g">${esc(g)}</p>` + sb.filter(d => d.g === g).map(row).join('')).join('')}
+    <p class="hint" style="margin-top:8px">* wajib sebelum SLIK (BK-004-2). Semua harus beres (diunggah, ada fisik, atau tidak berlaku) sebelum tahap Survey selesai.</p></div>`;
+}
 function closedCard(x) {
   const lbl = { cair: '✓ Sudah dicairkan', tolak: '✕ Ditolak', batal: 'Batal / nasabah mundur' }[x.status];
   const c = x.isi.cair || {};
@@ -533,8 +556,9 @@ function renderDetail() {
   <div class="dg"><div>
     ${(() => { const w = cekSop(x); return w.length ? `<div class="warn"><b>⚠️ Catatan kesesuaian SOP (${w.length})</b><ul>${w.map(a => `<li>${esc(a.t)} <code>${esc(a.ref)}</code></li>`).join('')}</ul></div>` : ''; })()}
     ${x.status === 'proses' ? actionCard(d) : closedCard(x)}
+    ${ceklistCard(x)}
     <div class="card"><h3>Dokumen <span class="tag">${x.docs.length} file · foto dikecilkan otomatis</span></h3>
-      ${x.status === 'proses' || isAdmin() ? `<div class="upl"><select id="docJenis">${JENIS_DOK.map(j => `<option>${esc(j)}</option>`).join('')}</select>
+      ${x.status === 'proses' || isAdmin() ? `<div class="upl"><select id="docJenis"><optgroup label="Checklist pengajuan ini">${daftarBerkas(x).map(d => `<option>${esc(d.l)}</option>`).join('')}</optgroup><optgroup label="Lainnya">${JENIS_DOK.filter(j => !daftarBerkas(x).some(d => d.l === j)).map(j => `<option>${esc(j)}</option>`).join('')}</optgroup></select>
         <input type="file" id="docFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple style="display:none"><button class="btn sm pri" id="docBtn">⬆ Unggah foto / PDF</button><span class="hint" id="docMsg"></span></div>` : ''}
       <div class="docs">${x.docs.slice().reverse().map(a => `<div class="doc"><a class="th" href="/api/los/${esc(x.id)}/doc/${esc(a.id)}" target="_blank" rel="noopener" ${a.type.startsWith('image/') ? `style="background-image:url('/api/los/${esc(x.id)}/doc/${esc(a.id)}')"` : ''}>${a.type === 'application/pdf' ? 'PDF' : ''}</a>
         <div><b title="${esc(a.nama)}">${esc(a.jenis)}</b><small title="${esc(a.nama)}">${esc(a.nama)}</small><small>${esc((a.byNama || a.by).split(' ')[0])} · ${tglP(a.at)} · ${Math.max(1, Math.round(a.size / 1024))} KB</small>
@@ -567,6 +591,13 @@ function wireDetail() {
   if ($('noteBtn')) { const go = async () => { const v = $('noteIn').value.trim(); if (!v) return; const r = await api('/api/los/' + x.id + '/tahap', { method: 'POST', body: JSON.stringify({ aksi: 'catat', catatan: v }) }); if (!r.ok) { toast(r.d.error || 'Gagal'); return; } cur.item = r.d.item; renderDetail(); };
     $('noteBtn').onclick = go; $('noteIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
   if ($('docBtn')) { $('docBtn').onclick = () => $('docFile').click(); $('docFile').onchange = e => upload([...e.target.files]); }
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const sel = $('docJenis'); if (!sel) return; sel.value = b.dataset.up; $('docFile').click(); });
+  document.querySelectorAll('[data-tandai]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const r = await api('/api/los/' + x.id + '/tahap', { method: 'POST', body: JSON.stringify({ aksi: 'tandai', k: b.dataset.tandai, v: b.dataset.v }) });
+    if (!r.ok) { toast(r.d.error || 'Gagal'); b.disabled = false; return; }
+    cur.item = r.d.item; renderDetail(); load();
+  });
   document.querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => {
     if (!confirm('Hapus dokumen ini?')) return;
     const r = await api('/api/los/' + x.id + '/doc/' + b.dataset.doc, { method: 'DELETE' }); if (!r.ok) { toast(r.d.error || 'Gagal'); return; }
