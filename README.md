@@ -5,6 +5,7 @@ Menu utama (index.html), kalkulator (kalkulator.html, dibuka di /kalkulator) dan
 ## Akses
 Login per user (username + password), dikelola Admin di `/admin` (tambah user, reset password, nonaktifkan, log aktivitas).
 - Peran **Admin**: ubah status akhir, hapus data pengajuan, kelola user. Peran **Staf**: analisa, simpan berkas, lihat dashboard.
+- **Hak akses per jabatan** diatur di `lib/akses.js` dan dicek di server (`_middleware.js` + API), bukan cuma disembunyikan di layar. **AO**: hanya menu Pipeline Kredit, hanya melihat pengajuan yang AO-nya dia sendiri, bisa input pengajuan baru, unggah berkas, centang checklist, catatan, dan kirim berkas ke SLIK. Tidak bisa membuka kalkulator, dashboard, komite, analisa rekening & SLIK, atau mengubah penugasan. Jabatan lain belum dibatasi.
 - Password user disimpan sebagai hash PBKDF2 di Workers KV (binding `PENGAJUAN`), bukan teks asli.
 - **Kunci darurat**: username `admin` + password `KALK_PASS` (Cloudflare Pages → Settings → Variables and secrets, tipe Secret). Mengganti `KALK_PASS` membuat semua sesi keluar.
 - Sesi berlaku 12 jam. Reset password / nonaktifkan user langsung mengeluarkan sesinya.

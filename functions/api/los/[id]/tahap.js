@@ -2,6 +2,7 @@
 import { json, log, isAdmin } from '../../../../lib/auth.js';
 import { getLos, putLos, event, maju, akhiri, syncDashboard, ID_RE, TAHAP_KEYS, KOL, OPINI_MR, PENGIKATAN, str, num, tglOk, tahapLabel, boleh, dokWajibSlik, statusBerkas, DOK } from '../../../../lib/los.js';
 import { getKasus } from '../../../../lib/komite.js';
+import { bisaAksi } from '../../../../lib/akses.js';
 
 const rp = n => 'Rp' + (n || 0).toLocaleString('id-ID');
 const KEP = ['Disetujui', 'Disetujui dengan syarat'];
@@ -105,6 +106,7 @@ export async function onRequestPost({ request, env, params, data }) {
   const aksi = String(b.aksi || ''), t = x.tahap, admin = isAdmin(data);
   if (b.tahap && b.tahap !== t) return json({ error: 'Tahap sudah berubah (sekarang: ' + tahapLabel(t) + '). Muat ulang halaman.' }, 409);
   const user = data.user;
+  if (aksi !== 'mundur' && !bisaAksi(user, x, aksi)) return json({ error: 'Aksi ini tidak termasuk hak akses jabatan Anda. Anda tetap bisa unggah berkas dan menambah catatan.' }, 403);
   let st = null, buka = false;
   try {
     if (aksi === 'mundur') {

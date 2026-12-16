@@ -2,6 +2,7 @@
 // - Login per user (username + password) — user dikelola Admin di /admin.
 // - Kunci darurat: username "admin" + password KALK_PASS (Cloudflare Pages -> Settings -> Variables and secrets).
 //   Ganti KALK_PASS = semua sesi otomatis keluar.
+import { hak, bolehMenu, menuUntuk, losIdDari, bisaLihatLos, MENU } from '../lib/akses.js';
 import { COOKIE, MAX_AGE, ADMIN_DARURAT, safeEqual, makeToken, readToken, hashPw, getUser, putUser, publicUser, log, json } from '../lib/auth.js';
 
 const H = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
@@ -57,6 +58,29 @@ async function doLogin(request, env) {
   return new Response(null, { status: 303, headers: { Location: '/', 'Set-Cookie': setCookie(await makeToken(env, sess), MAX_AGE), 'cache-control': 'no-store' } });
 }
 
+// Batasan menu per jabatan (lib/akses.js). Pengajuan LOS milik AO lain dianggap "tidak ditemukan".
+function halamanTerlarang(menu) {
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidak tersedia</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F4EE;font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#111827;padding:16px}
+div{background:#fff;padding:28px;border-radius:14px;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.08);border-top:3px solid #D4A72C}h1{font-size:18px;margin:0 0 8px}p{margin:0 0 16px;color:#4B5563}
+a{display:inline-block;padding:10px 16px;border-radius:9px;background:#0F1115;color:#fff;text-decoration:none;font-weight:600}</style></head>
+<body><div><h1>Menu tidak tersedia</h1><p>${esc(MENU[menu] || 'Menu ini')} tidak termasuk hak akses jabatan Anda. Kalau perlu, minta Admin mengubah jabatan akun Anda.</p><a href="/">← Menu utama</a></div></body></html>`;
+}
+async function cekAkses(env, user, method, path) {
+  const h = hak(user);
+  const menu = menuUntuk(method, path);
+  if (menu && !bolehMenu(user, menu)) {
+    if (path.startsWith('/api/')) return json({ error: 'Menu ini tidak termasuk hak akses jabatan Anda.' }, 403);
+    return new Response(halamanTerlarang(menu), { status: 403, headers: H });
+  }
+  const id = h.losSendiri ? losIdDari(path) : '';
+  if (id && env.PENGAJUAN) {
+    const raw = await env.PENGAJUAN.get('los:' + id);
+    if (raw && !bisaLihatLos(user, JSON.parse(raw))) return json({ error: 'Pengajuan tidak ditemukan.' }, 404);
+  }
+  return null;
+}
+
 export async function onRequest({ request, env, next, data }) {
   if (!env.KALK_PASS) {
     return new Response('Kalkulator belum dibuka (password belum diatur).', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
@@ -80,6 +104,8 @@ export async function onRequest({ request, env, next, data }) {
       if (o && o !== url.origin) return json({ error: 'Asal permintaan tidak dikenal.' }, 403);
     }
     data.user = { u: sess.u, nama: sess.nama, role: sess.role, jab: sess.jab };
+    const tolak = await cekAkses(env, data.user, request.method, url.pathname);
+    if (tolak) return tolak;
     const res = await next();
     const out = new Response(res.body, res);
     out.headers.set('cache-control', 'no-store');

@@ -200,7 +200,7 @@
 <body>
 <div class="top"><div class="in">
   <div><p class="eb">PT BPR Karinamas Permai · Loan Origination System</p><h1>Pipeline Kredit</h1></div>
-  <div class="nav"><span class="who" id="who"></span><button class="new" id="btnBaru">＋ Pengajuan baru</button><a href="/kalkulator#dashboard">📊 Dashboard</a><a href="/komite">⚖ Komite</a><a href="/">⌂ Menu utama</a></div>
+  <div class="nav"><span class="who" id="who"></span><button class="new" id="btnBaru">＋ Pengajuan baru</button><a href="/kalkulator#dashboard" id="nDash">📊 Dashboard</a><a href="/komite" id="nKom">⚖ Komite</a><a href="/">⌂ Menu utama</a></div>
 </div></div>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -213,7 +213,7 @@
     </div>
     <input type="search" id="q" placeholder="Cari nama, usaha, no. LOS…">
     <select id="fAo"><option value="">Semua AO</option></select>
-    <label class="chip"><input type="checkbox" id="fSaya"> Pegangan saya</label>
+    <label class="chip" id="cSaya"><input type="checkbox" id="fSaya"> Pegangan saya</label>
     <label class="chip"><input type="checkbox" id="fLewat"> Lewat SLA</label>
     <span class="sp"></span>
     <div class="seg" id="view"><button data-v="papan" class="on">▦ Papan</button><button data-v="tabel">☰ Tabel</button></div>
@@ -228,6 +228,7 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
+import { hak, bisaAksi, bisaUbahData, bolehMenu } from '/lib/akses.js';
 import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, daftarBerkas, statusBerkas, STATUS_NIKAH, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -393,7 +394,7 @@ function openForm(x) {
       <label class="fl">Uraian & lokasi agunan<input name="agunan" value="${esc(k.agunan)}" maxlength="200" placeholder="mis. SHM 120 m², Cikarang Utara"></label>
       <label class="fl">Taksiran nilai agunan (Rp)<input name="taksiran" class="money" value="${k.taksiran ? Number(k.taksiran).toLocaleString('id-ID') : ''}" inputmode="numeric"></label></div>
     <div id="fmWarn"></div>
-    ${edit ? '' : `<h4>Penugasan</h4><div class="row2"><label class="fl">AO pemilik data <span class="req">*</span><select name="ao" required>${stafOpts(me && me.jab === 'AO' ? me.u : '', 'AO', '— pilih AO —')}</select></label>
+    ${edit ? '' : !hak(me).penugasan ? `<h4>Penugasan</h4><p class="hint">AO: <b>${esc(me.nama)}</b> (Anda). CA ditentukan Adm Kredit / PE Bisnis setelah berkas masuk.</p>` : `<h4>Penugasan</h4><div class="row2"><label class="fl">AO pemilik data <span class="req">*</span><select name="ao" required>${stafOpts(me && me.jab === 'AO' ? me.u : '', 'AO', '— pilih AO —')}</select></label>
       <label class="fl">CA yang menganalisa<select name="ca">${stafOpts('', 'CA', '— belum ditentukan —')}</select></label></div>
       <p class="hint">Setelah tersimpan, checklist persyaratan muncul otomatis sesuai jenis pemohon & agunan. Yang bertanda * wajib sebelum minta SLIK (BK-004-2); sisanya lengkap paling lambat saat survey.</p>`}
     <div class="msg" id="fmMsg"></div>
@@ -413,7 +414,7 @@ function openForm(x) {
     const m = $('fmMsg'); m.className = 'msg'; m.textContent = 'Menyimpan…'; btn.disabled = true;
     const b = body(); let r;
     if (edit) r = await api('/api/los/' + x.id, { method: 'PATCH', body: JSON.stringify(b) });
-    else { b.ao = f.ao.value; b.ca = f.ca.value; r = await api('/api/los', { method: 'POST', body: JSON.stringify(b) }); }
+    else { if (f.ao) { b.ao = f.ao.value; b.ca = f.ca.value; } r = await api('/api/los', { method: 'POST', body: JSON.stringify(b) }); }
     btn.disabled = false;
     if (!r.ok) { m.className = 'msg bad'; m.textContent = r.d.error || 'Gagal menyimpan.'; return; }
     close(); await load();
@@ -528,13 +529,24 @@ function actionCard(d) {
     selesaiBtn = boleh(me, 'cair') ? '<button class="btn gold" data-aksi="selesai">✓ Tandai sudah cair</button>' : '';
     if (!boleh(me, 'cair')) kunci = 'Konfirmasi pencairan oleh PE Operasional / Direksi. Anda bisa simpan isian.';
   }
-  const tolakBtn = boleh(me, 'tolak') || (t === 'komite' && boleh(me, 'komite')) ? '<button class="btn bad sm" data-aksi="tolak">✕ Tolak</button>' : '';
+  const tolakBtn = (boleh(me, 'tolak') || (t === 'komite' && boleh(me, 'komite'))) && bisaAksi(me, x, 'tolak') ? '<button class="btn bad sm" data-aksi="tolak">✕ Tolak</button>' : '';
+  if (!bisaAksi(me, x, 'selesai')) selesaiBtn = '';
+  if (!bisaAksi(me, x, 'simpan')) simpan = false;
+  const batalBtn = bisaAksi(me, x, 'batal') ? '<button class="btn sm" data-aksi="batal">Batal / mundur</button>' : '';
+  if (!selesaiBtn && !simpan && !tolakBtn && !batalBtn && hak(me).aksi) return posisiCard(x, T);
   return `<div class="card act"><h3>Tindakan: ${esc(T.label)} <span class="tag">oleh ${esc(T.oleh || '')} · SLA ${cfg.sla[t] || T.sla} hk</span></h3>
     <form id="actF" autocomplete="off">${body}</form>
     ${kunci ? `<p class="hint" style="margin:0 0 8px">🔒 ${esc(kunci)}</p>` : ''}
     <div class="acts">${selesaiBtn}${simpan ? '<button class="btn" data-aksi="simpan">Simpan isian</button>' : ''}<span class="sp" style="flex:1"></span>
-      ${tolakBtn}<button class="btn sm" data-aksi="batal">Batal / mundur</button></div>
+      ${tolakBtn}${batalBtn}</div>
     <div class="msg" id="actMsg"></div></div>`;
+}
+// Tampilan pantau (read-only) untuk jabatan yang tidak mengerjakan tahap ini, mis. AO
+function posisiCard(x, T) {
+  const s = slaInfo((x.jalur[x.tahap] || {}).mulai || x.dibuat, cfg.sla[x.tahap] || T.sla);
+  return `<div class="card act"><h3>Posisi kredit: ${esc(T.label)} <span class="tag">ditangani ${esc(T.oleh || '')}</span></h3>
+    <p style="margin:0 0 8px">Sudah <b>${fmtHari(s.hari)}</b> di tahap ini dari SLA <b>${s.sla} hari kerja</b> <span class="sla ${s.kode}">${s.lewat ? 'lewat SLA' : 'masih dalam SLA'}</span>.</p>
+    <p class="hint" style="margin:0">Anda tetap bisa unggah berkas susulan dan menambah catatan di timeline. Tahap ini dikerjakan unit terkait.</p></div>`;
 }
 function ceklistCard(x) {
   const sb = statusBerkas(x), okN = sb.filter(d => d.st !== 'kurang').length, bisa = x.status === 'proses';
@@ -570,8 +582,8 @@ function ringkasTahap(x) {
 }
 function renderDetail() {
   const d = cur, x = d.item, p = x.pemohon, k = x.kredit;
-  const bisaUbah = x.status === 'proses' && (isAdmin() || TAHAP_KEYS.indexOf(x.tahap) < TAHAP_KEYS.indexOf('komite'));
-  const bisaAssign = x.status === 'proses';
+  const bisaUbah = x.status === 'proses' && (isAdmin() || TAHAP_KEYS.indexOf(x.tahap) < TAHAP_KEYS.indexOf('komite')) && bisaUbahData(me, x);
+  const bisaAssign = x.status === 'proses' && hak(me).penugasan;
   const nikM = p.nik ? p.nik.slice(0, 6) + '••••••' + p.nik.slice(-4) : '-';
   $('drawer').innerHTML = `<div class="dh"><div class="dh-r"><div><p class="eb">${esc(x.no)} · <span class="pill ${x.status}" style="vertical-align:1px">${esc(x.status === 'proses' ? tahapLabel(x.tahap) : STATUS[x.status])}</span></p>
     <h2>${esc(p.nama)}</h2><div class="sub">${esc([p.usaha, PRODUK[k.produk]].filter(Boolean).join(' · '))} · ${rp(k.plafon)} / ${k.tenor} bln${x.fin ? ' · <b style="color:var(--gold)">' + (x.status === 'cair' ? 'cair ' : 'disetujui ') + rp(x.fin) + '</b>' : ''}</div></div><button class="x" id="dX" title="Tutup">×</button></div>
@@ -700,6 +712,9 @@ try { const v = localStorage.getItem('los_view'); if (v === 'tabel') { view = 't
   const [m, s] = await Promise.all([api('/api/me'), api('/api/staf')]);
   me = m.d.user; staf = s.d.items || [];
   if (me) $('who').textContent = me.nama + (me.role === 'admin' ? ' · Admin' : me.jab ? ' · ' + me.jab : '');
+  if (me && !bolehMenu(me, 'dashboard')) $('nDash').style.display = 'none';
+  if (me && !bolehMenu(me, 'komite')) $('nKom').style.display = 'none';
+  if (me && hak(me).losSendiri) { $('fAo').style.display = 'none'; $('cSaya').style.display = 'none'; }
   await load(); route();
   setInterval(() => { if (!$('ov').classList.contains('on') && !$('fm').classList.contains('on')) load(); }, 60000);
 })();

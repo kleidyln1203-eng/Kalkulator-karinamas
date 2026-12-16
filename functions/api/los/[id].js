@@ -2,6 +2,7 @@
 import { json, log, isAdmin } from '../../../lib/auth.js';
 import { getLos, putLos, event, orang, bersihPemohon, bersihKredit, cekData, syncDashboard, ID_RE, TAHAP_KEYS, getCfg } from '../../../lib/los.js';
 import { getKasus } from '../../../lib/komite.js';
+import { hak, bisaUbahData } from '../../../lib/akses.js';
 
 const LBL = { jenis: 'jenis pemohon', nama: 'nama', nik: 'NIK', hp: 'no. HP', alamat: 'alamat', usaha: 'nama usaha', bidang: 'bidang usaha', lamaUsaha: 'lama usaha', pekerjaan: 'pekerjaan',
   produk: 'produk', plafon: 'plafon', tenor: 'tenor', tujuan: 'tujuan', agunan: 'agunan', taksiran: 'taksiran agunan' };
@@ -22,6 +23,7 @@ export async function onRequestPatch({ request, env, params, data }) {
   if (x.status !== 'proses' && !admin) return json({ error: 'Pengajuan sudah selesai/ditutup. Hanya Admin yang bisa mengubah.' }, 403);
   const ket = [];
   if (b.pemohon || b.kredit) {
+    if (!bisaUbahData(data.user, x)) return json({ error: 'Data pemohon/kredit hanya bisa Anda ubah selama tahap Permohonan & berkas.' }, 403);
     if (!admin && TAHAP_KEYS.indexOf(x.tahap) >= TAHAP_KEYS.indexOf('komite')) return json({ error: 'Data pemohon/kredit dikunci setelah masuk Komite. Minta Admin kalau perlu koreksi.' }, 403);
     const p = bersihPemohon(b.pemohon, x.pemohon), kr = bersihKredit(b.kredit, x.kredit);
     Object.keys(p).forEach(k => { if ((x.pemohon[k] || '') !== (p[k] || '')) ket.push(LBL[k] || k); });
@@ -31,6 +33,7 @@ export async function onRequestPatch({ request, env, params, data }) {
   }
   for (const r of ['ao', 'ca']) {
     if (b[r] === undefined) continue;
+    if (!hak(data.user).penugasan) return json({ error: 'Penugasan AO / CA tidak termasuk hak akses jabatan Anda.' }, 403);
     const o = b[r] ? await orang(env, b[r]) : null;
     if (b[r] && !o) return json({ error: 'User ' + b[r] + ' tidak ditemukan / nonaktif.' }, 400);
     if (r === 'ao' && !o) return json({ error: 'AO wajib diisi.' }, 400);
