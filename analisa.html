@@ -116,13 +116,13 @@
     <section class="card">
       <h3>Rekening koran <span class="tag" id="rekTag"></span></h3>
       <div id="rekList"></div>
-      <label class="drop" id="dropRek">⬆ Unggah mutasi rekening (Excel / CSV)<br><span class="hint">Boleh lebih dari satu rekening. Transfer antar rekening sendiri otomatis dieliminasi.</span><input type="file" id="fRek" accept=".xlsx,.xls,.csv,.pdf" multiple hidden></label>
+      <label class="drop" id="dropRek">⬆ Unggah rekening koran: PDF e-statement (BCA, BRI) atau Excel/CSV<br><span class="hint">Bisa banyak file sekaligus. Bulan-bulan dari rekening yang sama otomatis digabung; keaslian PDF dicek otomatis.</span><input type="file" id="fRek" accept=".xlsx,.xls,.csv,.pdf" multiple hidden></label>
     </section>
     <section class="card">
       <h3>SLIK <span class="tag" id="slikTag"></span></h3>
       <div id="entList"></div>
       <div class="acts">
-        <label class="btn sm">⬆ Impor ekspor Kairos (.xlsx)<input type="file" id="fKairos" accept=".xlsx,.xls" hidden></label>
+        <label class="btn sm">⬆ Impor Excel SLIK<input type="file" id="fKairos" accept=".xlsx,.xls" hidden></label>
         <button class="btn sm" id="bFasBaru" type="button">+ Fasilitas manual</button>
         <button class="btn sm bad" id="bSlikHapus" type="button">Kosongkan</button>
       </div>
@@ -150,6 +150,7 @@
 
 <script type="module">
 import * as A from '/lib/analisa-core.js';
+import { bacaRekeningKoranPdf } from '/lib/analisa-pdf.js';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => (n || n === 0) && isFinite(n) ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-';
@@ -202,7 +203,7 @@ function renderSumber() {
   $('rekTag').textContent = D.rek.length ? D.rek.length + ' rekening' : '';
   $('rekList').innerHTML = D.rek.map((r, i) => {
     const ts = r.tx.map(x => x.t).sort();
-    return `<div class="src"><div><b>${esc(r.bank)}</b> ${r.no ? '· ' + esc(String(r.no).replace(/.(?=.{4})/g, '•')) : ''}<small>${esc(r.nama || '-')} · ${r.tx.length} transaksi · ${ts.length ? tglP(ts[0]) + ' – ' + tglP(ts[ts.length - 1]) : ''}</small></div><button class="btn sm bad" data-hapusrek="${i}" type="button">Hapus</button></div>`;
+    return `<div class="src"><div><b>${esc(r.bank)}</b> ${r.no ? '· ' + esc(String(r.no).replace(/.(?=.{4})/g, '•')) : ''}<small>${esc(r.nama || '-')} · ${r.tx.length} transaksi · ${ts.length ? tglP(ts[0]) + ' – ' + tglP(ts[ts.length - 1]) : ''}${r.dok && r.dok.length ? ' · ' + r.dok.length + ' file' + (r.dok.some(d => (d.cek || []).some(c => c.lvl === 'bad')) ? ' <span class="pill bad">cek keaslian</span>' : r.dok.some(d => d.jenis === 'PDF') ? ' <span class="pill ok">PDF</span>' : '') : ''}</small></div><button class="btn sm bad" data-hapusrek="${i}" type="button">Hapus</button></div>`;
   }).join('') || '<div class="empty">Belum ada rekening.</div>';
   $('slikTag').textContent = D.slik.fas.length ? D.slik.fas.length + ' fasilitas' + (D.slik.sumber ? ' · ' + D.slik.sumber : '') : '';
   const ents = H.slikA ? H.slikA.entitas : [];
@@ -251,7 +252,11 @@ let antre = [];
 function antreFile(fs) { antre.push(...fs); if (!$('ov').classList.contains('on')) lanjutAntre(); }
 async function lanjutAntre() {
   const f = antre.shift(); if (!f) return;
-  if (/\.pdf$/i.test(f.name)) { toast('PDF rekening koran belum bisa dibaca langsung — sedang disiapkan. Sementara pakai Excel/CSV.'); return lanjutAntre(); }
+  if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+    try { toast('Membaca ' + f.name + '…'); const h = await bacaPdf(f); bukaImporPdf(f.name, h); }
+    catch (e) { toast('Gagal membaca PDF ' + f.name + ': ' + e.message); lanjutAntre(); }
+    return;
+  }
   try { const sheets = await bacaBuku(f); bukaImpor(f.name, sheets); }
   catch (e) { toast('Gagal membaca ' + f.name + ': ' + e.message); lanjutAntre(); }
 }
@@ -313,13 +318,81 @@ function bukaImpor(namaFile, sheets) {
     $('iBatal').onclick = () => { tutup(); lanjutAntre(); };
     $('iOk').onclick = () => {
       keep();
-      const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      D.rek.push({ id, bank: st.bank, nama: st.nama.trim(), no: String(st.no || '').replace(/\D/g, ''), file: namaFile.slice(0, 80), tx: tx.map(x => ({ t: x.t, j: x.j, k: x.k, d: x.d, c: x.c, s: x.s })) });
-      if (!D.nama && st.nama.trim()) { D.nama = st.nama.trim(); $('aNama').value = D.nama; }
-      tutup(); setKotor(true); tab = 'ringkas'; render(); toast(tx.length + ' transaksi ' + st.bank + ' diimpor.'); lanjutAntre();
+      const n = tambahRekening({ bank: st.bank, nama: st.nama.trim(), no: String(st.no || '').replace(/\D/g, ''), tx, dok: { file: namaFile.slice(0, 80), jenis: 'Excel/CSV', n: tx.length, cek: [{ lvl: 'info', teks: 'Diimpor dari Excel/CSV: keaslian dokumen tidak bisa dicek dari file ini. Minta PDF e-statement asli bila perlu.' }] } });
+      tutup(); setKotor(true); tab = 'ringkas'; render(); toast(n + ' transaksi ' + st.bank + ' diimpor.'); lanjutAntre();
     };
   };
   draw(); buka();
+}
+// ---------- PDF ----------
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfP = null;
+function loadPdfjs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfP) pdfP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror = () => { pdfP = null; no(new Error('Gagal memuat pembaca PDF. Cek koneksi internet.')); }; document.head.appendChild(s); });
+  return pdfP;
+}
+async function bacaPdf(file) {
+  const lib = await loadPdfjs(); const data = new Uint8Array(await file.arrayBuffer());
+  let doc, pw = '';
+  for (let i = 0; i < 3; i++) {
+    try { doc = await lib.getDocument({ data: data.slice(), password: pw }).promise; break; }
+    catch (e) { if (e && e.name === 'PasswordException') { pw = prompt((i ? 'Password salah. ' : '') + 'PDF "' + file.name + '" dikunci password. Masukkan password PDF (biasanya dari nasabah/bank):') || ''; if (!pw) throw new Error('PDF terkunci password.'); } else throw e; }
+  }
+  if (!doc) throw new Error('password PDF salah.');
+  const info = ((await doc.getMetadata().catch(() => ({}))) || {}).info || {};
+  const pages = [];
+  for (let p = 1; p <= doc.numPages; p++) { const pg = await doc.getPage(p); const vp = pg.getViewport({ scale: 1 }); const tc = await pg.getTextContent(); pages.push({ items: tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: vp.height - i.transform[5], w: i.width })) }); }
+  const h = bacaRekeningKoranPdf(pages, info);
+  if (!h.tx.length && pages.every(p => !p.items.length)) h.cek.unshift({ lvl: 'bad', teks: 'PDF ini berupa gambar/scan (tidak ada teks). Tidak bisa dibaca otomatis dan keasliannya tidak bisa dicek; minta e-statement asli dari bank.' });
+  return h;
+}
+const ikon = { ok: '✓', warn: '!', bad: '✕', info: 'i' };
+function bukaImporPdf(namaFile, h) {
+  const ada = D.rek.find(r => r.no && h.no && r.no === h.no);
+  $('modal').innerHTML = `<h2>Impor PDF: ${esc(namaFile)}</h2>
+    <p class="hint" style="margin:0 0 12px">${esc(h.bank)} · ${esc(h.nama || '-')} · rek ${esc(h.no || '-')} · periode ${esc(h.periode || '-')} · ${h.halaman} halaman</p>
+    <ul class="tm" style="margin-bottom:12px">${h.cek.map(c => `<li class="${c.lvl}">${esc(c.teks)}</li>`).join('')}</ul>
+    <div class="row3">
+      <label class="fl">Bank<select id="pBank">${BANK.map(b => `<option${b === h.bank ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label class="fl">Nama pemilik rekening<input id="pNama" value="${esc(h.nama || D.nama || '')}"></label>
+      <label class="fl">No. rekening<input id="pNo" value="${esc(h.no || '')}"></label>
+    </div>
+    ${ada ? `<div class="note">Nomor rekening ini sudah ada (${esc(ada.bank)}, ${ada.tx.length} transaksi). Transaksi akan <b>digabung</b> ke rekening tsb; baris yang sama persis tidak dobel.</div>` : ''}
+    <div class="tbl" style="max-height:230px"><table><thead><tr><th>Tgl</th><th>Uraian</th><th class="num">Debet</th><th class="num">Kredit</th><th class="num">Saldo</th></tr></thead><tbody>
+      ${h.tx.slice(0, 8).map(x => `<tr><td>${tglP(x.t)} ${esc(x.j)}</td><td class="k">${esc(x.k.slice(0, 90))}</td><td class="num">${rb(x.d) || ''}</td><td class="num">${rb(x.c) || ''}</td><td class="num">${x.s != null ? rb(x.s) : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="acts"><button class="btn gold" id="pOk" type="button"${h.tx.length ? '' : ' disabled'}>Impor ${h.tx.length} transaksi</button><button class="btn" id="pBatal" type="button">Batal</button></div>`;
+  $('pBatal').onclick = () => { tutup(); lanjutAntre(); };
+  $('pOk').onclick = () => {
+    const dok = { file: namaFile.slice(0, 80), jenis: 'PDF', periode: h.periode, cek: h.cek, meta: h.meta, total: h.total, n: h.tx.length };
+    const n = tambahRekening({ bank: $('pBank').value, nama: $('pNama').value.trim(), no: $('pNo').value.replace(/\D/g, ''), tx: h.tx, dok });
+    tutup(); setKotor(true); tab = 'ringkas'; render(); toast(n + ' transaksi ' + $('pBank').value + ' diimpor.'); lanjutAntre();
+  };
+  buka();
+}
+// tambah rekening baru, atau gabung ke rekening dengan nomor sama (periode berbeda)
+function tambahRekening({ bank, nama, no, tx, dok }) {
+  const bersih = tx.map(x => ({ t: x.t, j: x.j || '', k: x.k, d: x.d, c: x.c, s: x.s == null ? null : x.s }));
+  const ada = no ? D.rek.find(r => r.no === no) : null;
+  if (!ada) {
+    const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    D.rek.push({ id, bank, nama, no, file: dok.file, dok: [dok], tx: bersih.map((x, i) => Object.assign(x, { _o: i })).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a._o - b._o).map(x => { delete x._o; return x; }) });
+    if (!D.nama && nama) { D.nama = nama; $('aNama').value = nama; }
+    return bersih.length;
+  }
+  const kunci = x => x.t + '|' + x.d + '|' + x.c + '|' + x.k;
+  const lama = new Set(ada.tx.map(kunci));
+  const baru = bersih.filter(x => !lama.has(kunci(x)));
+  if (!baru.length) return 0;
+  const gab = ada.tx.map((x, i) => Object.assign(x, { _o: i, _l: 1 })).concat(baru.map((x, i) => Object.assign(x, { _o: 1e6 + i })));
+  gab.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a._o - b._o);
+  const peta = {}; gab.forEach((x, i) => { if (x._l) peta[x._o] = i; });
+  const ubah = {}; Object.entries(D.ubah).forEach(([k, v]) => { const [rid, ix] = k.split(':'); if (rid === ada.id) { if (peta[ix] != null) ubah[rid + ':' + peta[ix]] = v; } else ubah[k] = v; });
+  D.ubah = ubah;
+  ada.tx = gab.map(x => { delete x._o; delete x._l; return x; });
+  (ada.dok = ada.dok || []).push(dok);
+  return baru.length;
 }
 const buka = () => $('ov').classList.add('on');
 const tutup = () => $('ov').classList.remove('on');
@@ -331,13 +404,13 @@ $('fKairos').addEventListener('change', async e => {
   try {
     const sheets = await bacaBuku(f);
     const det = sheets.find(s => /detail fasilitas/i.test(s.nama)), hist = sheets.find(s => /riwayat kol/i.test(s.nama));
-    if (!det) throw new Error('sheet "Detail Fasilitas" tidak ditemukan. Pastikan ini file ekspor analisa SLIK dari Kairos.');
+    if (!det) throw new Error('sheet "Detail Fasilitas" tidak ditemukan. Pastikan file Excel analisa SLIK berisi sheet Detail Fasilitas.');
     const s = A.dariKairos(det.rows, hist && hist.rows);
     if (!s || !s.fas.length) throw new Error('tidak ada fasilitas terbaca.');
     if (D.slik.fas.length && !confirm('Ganti ' + D.slik.fas.length + ' fasilitas SLIK yang sudah ada dengan isi file ini?')) return;
     const peranLama = Object.fromEntries((D.slik.entitas || []).map(x => [x.nama, x.peran]));
     s.entitas.forEach(x => { x.peran = peranLama[x.nama] || (A.sebutNama(x.nama, D.nama) ? 'Debitur' : ''); });
-    D.slik = { sumber: 'Ekspor Kairos · ' + f.name.slice(0, 60), entitas: s.entitas, fas: s.fas };
+    D.slik = { sumber: 'Excel · ' + f.name.slice(0, 60), entitas: s.entitas, fas: s.fas };
     setKotor(true); tab = 'slik'; render(); toast(s.fas.length + ' fasilitas SLIK diimpor dari ' + s.entitas.length + ' entitas.');
   } catch (err) { toast('Gagal impor SLIK: ' + err.message); }
 });
@@ -378,7 +451,7 @@ function formFas(i) {
 
 // ---------- panel: ringkasan ----------
 function paneRingkas() {
-  if (!D.rek.length && !D.slik.fas.length) { $('pane').innerHTML = `<div class="card"><div class="empty" style="padding:30px">Unggah mutasi rekening dan/atau impor SLIK untuk mulai.<br><br><span class="hint">Format yang didukung sekarang: Excel/CSV mutasi (dari internet banking atau hasil olahan), dan file ekspor analisa SLIK Kairos. PDF rekening koran & iDeb menyusul.</span></div></div>`; return; }
+  if (!D.rek.length && !D.slik.fas.length) { $('pane').innerHTML = `<div class="card"><div class="empty" style="padding:30px">Unggah mutasi rekening dan/atau impor SLIK untuk mulai.<br><br><span class="hint">Format yang didukung sekarang: Excel/CSV mutasi (dari internet banking atau hasil olahan), PDF rekening koran BCA/BRI, dan Excel analisa SLIK. PDF iDeb menyusul.</span></div></div>`; return; }
   const s = H.slikA, angs = s ? s.totalAngs : 0, laba = H.omzet * H.margin;
   const rasio = laba > 0 && angs ? angs / laba : null;
   const flags = H.kls.tx.filter(x => x.flag.some(f => ['judi', 'pass'].includes(f))).length;
@@ -408,12 +481,20 @@ function paneRingkas() {
   const bedaHtml = beda.length ? `<div class="note warn"><b>Saldo tidak nyambung</b> di ${beda.map(p => esc(p.rek.bank) + ' (' + p.beda.length + ' titik, pertama ' + tglP(p.beda[0].t) + ': tercetak ' + rp(p.beda[0].tercetak) + ', hitungan ' + rp(p.beda[0].hitung) + ')').join('; ')}. Bisa karena ada baris yang tidak terbaca, atau rekening koran diedit. Cocokkan dengan aslinya.</div>` : (D.rek.length && H.rek.perRek.every(p => p.saldoAda) ? '<div class="note">✓ Saldo berjalan cocok dengan saldo tercetak di semua rekening (tidak ada lompatan saldo).</div>' : '');
   $('pane').innerHTML = `<div class="kpis">${k.join('')}</div>${bedaHtml}
     <div class="card"><h3>Temuan otomatis <span class="tag">indikatif; keputusan tetap di analis & komite</span></h3><ul class="tm">${H.tm.map(t => `<li class="${t.lvl}">${esc(t.teks)}</li>`).join('') || '<li class="info">Belum ada temuan.</li>'}</ul></div>
-    ${tabel}${kodeHtml}`;
+    ${tabel}${kodeHtml}${dokHtml()}`;
   $('pane').querySelectorAll('[data-kode]').forEach(b => b.onclick = () => {
     const [rek, kode] = b.dataset.kode.split('|');
     H.kls.tx.filter(t => t.rek === rek && t.c && (t.katAuto === 'cek' || t.kat === 'cek' || D.ubah[t.key] === 'usaha') && t.cat.some(c => c.includes('kode ' + kode))).forEach(t => { if (b.dataset.v) D.ubah[t.key] = b.dataset.v; else delete D.ubah[t.key]; });
     setKotor(true); render();
   });
+}
+
+function dokHtml() {
+  const rows = D.rek.flatMap(r => (r.dok || []).map(d => ({ r, d })));
+  if (!rows.length) return '';
+  return `<div class="card"><h3>Keaslian & kelengkapan dokumen <span class="tag">per file yang diunggah</span></h3>${rows.map(({ r, d }) => `<div style="margin-bottom:10px"><b style="font-size:13px">${esc(r.bank)} · ${esc(d.file)}</b> <span class="hint">${esc(d.jenis || '')}${d.periode ? ' · ' + esc(d.periode) : ''} · ${d.n || 0} transaksi${d.meta && d.meta.dibuat ? ' · file dibuat ' + esc(d.meta.dibuat) : ''}</span>
+    <ul class="tm" style="margin-top:6px">${(d.cek || []).map(c => `<li class="${c.lvl}">${esc(c.teks)}</li>`).join('')}</ul></div>`).join('')}
+    <p class="hint" style="margin:0">Cek otomatis: total & saldo dicocokkan dengan ringkasan di PDF, saldo per baris, dan aplikasi pembuat file. Lolos semua bukan jaminan 100% asli; tetap cocokkan dengan rekening koran dari bank bila ragu.</p></div>`;
 }
 
 // ---------- panel: mutasi ----------
@@ -460,7 +541,7 @@ function paneMutasi() {
 const kolC = v => `<span class="kol kol${v || 0}">${v || '·'}</span>`;
 function paneSlik() {
   const s = H.slikA;
-  if (!s) { $('pane').innerHTML = '<div class="card"><div class="empty">Belum ada data SLIK. Impor file ekspor Kairos atau tambah fasilitas manual.</div></div>'; return; }
+  if (!s) { $('pane').innerHTML = '<div class="card"><div class="empty">Belum ada data SLIK. Impor Excel SLIK atau tambah fasilitas manual.</div></div>'; return; }
   const ents = s.entitas.map(e => `<div class="ent"><h4>${esc(e.nama)} <span class="pill ${e.peran === 'Debitur' ? 'gold' : ''}">${esc(e.peran || 'peran belum diisi')}</span></h4><div class="kv">
     <span>Fasilitas aktif / tutup</span><b>${e.aktif} / ${e.lunas}</b>
     <span>Baki debet</span><b>${rp(e.baki)}</b>
@@ -476,7 +557,7 @@ function paneSlik() {
   const fasTbl = `<div class="card"><h3>Fasilitas <span class="tag">klik baris untuk ubah</span></h3><div class="tbl tall"><table><thead><tr><th>Entitas</th><th>Kreditur</th><th>Jenis</th><th class="num">Plafon awal</th><th class="num">Baki debet</th><th class="num">Bunga</th><th class="num">Angsuran/bln</th><th>Mulai – JT</th><th>Kol</th><th class="num">DPD</th><th>Kondisi</th></tr></thead><tbody>
     ${fasRows.map(({ f, i }) => `<tr data-fas="${i}" style="cursor:pointer;${f.aktif ? '' : 'color:var(--faint)'}"><td>${esc(f.ent)}</td><td>${esc(f.kreditur)}${f.akad ? '<span class="why">' + esc(f.akad) + '</span>' : ''}</td><td>${esc(f.jenis || '')}<span class="why">${esc(f.kat || '')}</span></td>
       <td class="num">${rb(f.plafonAwal)}</td><td class="num">${rb(f.baki)}</td><td class="num">${f.bunga ? (+f.bunga).toLocaleString('id-ID') + '%' : '-'}</td>
-      <td class="num">${rb(f.angs)}${f.angsEst ? '<span class="why">estimasi' + (f.angsSumber === 'kairos' ? ' Kairos' : '') + '</span>' : ''}</td>
+      <td class="num">${rb(f.angs)}${f.angsEst ? '<span class="why">estimasi</span>' : ''}</td>
       <td style="white-space:nowrap">${f.mulai ? tglP(f.mulai) : '-'} – ${f.jt ? tglP(f.jt) : '-'}</td><td>${kolC(+f.kol)}</td><td class="num">${f.dpd || 0}</td>
       <td><span class="pill ${/hapus|alih/i.test(f.kondisi) ? 'bad' : f.aktif ? 'ok' : ''}">${esc(f.kondisi || (f.aktif ? 'Aktif' : 'Tutup'))}</span></td></tr>`).join('')}
     </tbody></table></div></div>`;
