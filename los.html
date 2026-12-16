@@ -472,6 +472,7 @@ function actionCard(d) {
     selesaiBtn = `<button class="btn gold" data-aksi="selesai">Kirim ke Adm Kredit untuk SLIK →</button>`; simpan = false;
   } else if (t === 'slik') {
     body = `<div class="info">Adm Kredit ajukan ke IT/SLIK lewat Buku Register, hasil maks <b>1 hari kerja</b>. Cukup catat hasilnya di sini: file iDeb <b>tidak</b> diunggah (POJK 18/POJK.03/2017, BK-004-2). PE Bisnis yang memutuskan terima/tolak dan menentukan survey.</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/analisa?los=${esc(x.id)}">📊 ${x.analisaAt ? 'Buka' : 'Buat'} analisa SLIK & rekening koran</a>${x.analisaRingkas ? '<span class="hint">Angsuran SLIK ' + rp(x.analisaRingkas.angs) + '/bln · omzet ' + rp(x.analisaRingkas.omzet) + '/bln</span>' : ''}</div>
       <div class="row2">${F.d('tgl', 'Tanggal cek SLIK', o.tgl || today(), 1)}${F.s('kol', 'Kolektibilitas terburuk', KOL, o.kol, 1)}</div>
       <div class="row2">${F.n('fasilitas', 'Jumlah fasilitas aktif', o.fasilitas)}${F.m('baki', 'Total baki debet (Rp)', o.baki)}</div>
       ${F.a('catatan', 'Catatan SLIK', o.catatan, 'mis. 2 fasilitas di bank umum lancar, 1 kartu kredit kol 2 tahun lalu')}
@@ -488,7 +489,7 @@ function actionCard(d) {
       <p class="hint">Unggah foto di kotak Dokumen dengan jenis "Foto survey" (wajib) / "Foto agunan".</p>`;
   } else if (t === 'analisa') {
     body = `<div class="info">CA membuat analisa (laporan maks <b>3 hari kerja</b> dari tanggal survey) dan verifikasi hasil survey lewat telepon; PE Bisnis membuat appraisal agunan & memo usulan. Tahap ini <b>selesai otomatis</b> waktu MAK di-generate di kalkulator.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a>${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a><a class="btn" href="/analisa?los=${esc(x.id)}">📊 Analisa rekening & SLIK</a>${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
       <div class="ck">${cb('verifTelp', 'Hasil survey sudah diverifikasi lewat telepon (OTS bila perlu)', o.verifTelp)}</div>
       ${F.a('usulan', 'Memo usulan PE Bisnis (resume & perkiraan kemampuan nasabah)', o.usulan)}
       <details><summary class="hint" style="cursor:pointer">Selesaikan manual (MAK dibuat di luar sistem)</summary><div style="margin-top:10px">${F.m('rk', 'Plafon rekomendasi CA (Rp)', o.rk, 1)}${F.a('catatan', 'Catatan', o.catatan)}</div></details>`;

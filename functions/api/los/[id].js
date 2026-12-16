@@ -49,6 +49,7 @@ export async function onRequestDelete({ env, params, data }) {
   const x = await getLos(env, params.id); if (!x) return json({ error: 'Pengajuan tidak ditemukan.' }, 404);
   for (const d of x.docs) await env.PENGAJUAN.delete('d:' + x.id + ':' + d.id);
   await env.PENGAJUAN.delete('lb:' + x.id);
+  await env.PENGAJUAN.delete('an:' + x.id);
   await env.PENGAJUAN.delete('los:' + x.id);
   await log(env, data.user, 'LOS hapus', `${x.no} ${x.pemohon.nama}`);
   return json({ ok: true });

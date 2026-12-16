@@ -5467,7 +5467,7 @@ function losBanner(){
   const x=losItem;
   const info=x?('<b>'+esc(x.no)+'</b> · '+esc(x.pemohon.nama)+' · tahap <b>'+esc(LOS_TAHAP[x.tahap]||x.tahap)+'</b>'):'';
   if(losMsg){ b.className='bad'; b.innerHTML='<span>⚠ '+esc(losMsg)+'</span><a href="/los">Pipeline Kredit</a>'; return; }
-  if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><button type="button" id="losDl">⬇ Unduh file cadangan</button>'; $id('losDl').onclick=()=>berkasDownload('file'); }
+  if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><a href="/analisa?los='+encodeURIComponent(state.mak.losId)+'">📊 Analisa rekening & SLIK</a>'+(x&&x.analisaAt?'<button type="button" id="losAn">⇩ Ambil hasil analisa rekening & SLIK</button>':'')+'<button type="button" id="losDl">⬇ Unduh file cadangan</button>'; $id('losDl').onclick=()=>berkasDownload('file'); if($id('losAn')) $id('losAn').onclick=losAmbilAnalisa; }
   else { b.className='warn'; b.innerHTML='<span>⚠ Berkas yang terbuka <b>bukan</b> milik pengajuan '+info+'. Simpan berkas akan mengunduh file, tidak tersimpan ke pipeline.</span><button type="button" id="losLink">Sambungkan berkas ini ke pengajuan tsb</button><a href="/los#'+encodeURIComponent(LOS_ID)+'">← Kembali</a>'; $id('losLink').onclick=()=>{ if(!confirm('Sambungkan isian kalkulator yang terbuka ke '+(x?x.no+' ('+x.pemohon.nama+')':'pengajuan LOS ini')+'?\nBerkas di server untuk pengajuan itu akan ditimpa saat disimpan.')) return; state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID; berkasDirty=true; losBanner(); }; }
 }
 const LOS_TAHAP={masuk:'Permohonan & berkas',slik:'SLIK & screening',survey:'Survey',analisa:'Analisa & usulan',mr:'Opini MR & Kepatuhan',komite:'Komite kredit',sppk:'SPPK',akad:'Akad',cair:'Pencairan'};
@@ -5481,6 +5481,41 @@ function losPrefill(x){
   set('plafonDiajukan', k.plafon ? Number(k.plafon).toLocaleString('id-ID') : ''); set('tenor', k.tenor); set('tujuanDana', k.tujuan);
   if(x.ao) set('mak_namaAO', x.ao.nama); if(x.ca) set('namaAnalis', x.ca.nama);
   if(p.jenis==='Badan usaha' && !makV('namaDebitur')) set('namaDebitur', p.nama);
+}
+async function losAmbilAnalisa(){
+  if(isLocked()){ alert('Berkas sedang terkunci. Buka kunci dulu untuk mengubah isian.'); return; }
+  const btn=$id('losAn'); if(btn){ btn.disabled=true; btn.textContent='Memuat…'; }
+  try{
+    const r=await fetch('/api/los/'+encodeURIComponent(state.mak.losId)+'/analisa',{credentials:'same-origin'});
+    if(!r.ok) throw new Error(r.status===404?'belum ada analisa tersimpan':'HTTP '+r.status);
+    const D=await r.json(); const A=await import('/lib/analisa-core.js');
+    const now=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+    const slikA=D.slik&&D.slik.fas&&D.slik.fas.length?A.analisaSlik(D.slik,now):null;
+    const kls=A.klasifikasi(D.rek||[],{nama:D.nama,slik:slikA,ubah:D.ubah||{}});
+    const rek=A.rekap(D.rek||[],kls.tx);
+    const tepat=slikA&&kls.tx.length?A.ketepatanBayar(slikA.fas,kls.tx,rek.tMin,rek.tMax):[];
+    const peran=n=>((D.slik.entitas||[]).find(e=>e.nama===n)||{}).peran||'';
+    const debt=slikA?slikA.fas.filter(f=>f.aktif).map(f=>{
+      const fi=slikA.fas.indexOf(f), tp=tepat.find(t=>t.fi===fi);
+      const riil=f.angsEst&&tp&&tp.rataBayar&&tp.rinci.length>=2?tp.rataBayar:null;
+      const sisa=f.jt?Math.max(0,A.selisihBulan(now.slice(0,7),f.jt.slice(0,7))):'';
+      const pr=peran(f.ent);
+      return {kreditur:f.kreditur+(pr&&pr!=='Debitur'?' ('+pr+')':''),angsuran:Math.round(riil||f.angs||0),sisaPokok:Math.round(Number(f.baki)||0),sisaTenor:sisa,kol:String(f.kol||''),
+        ket:[f.jenis,f.kat,riil?'angsuran dari mutasi':(f.angsEst?'angsuran estimasi':'')].filter(Boolean).join(' · ').slice(0,120),lunasi:false,nilaiPelunasan:0};
+    }):[];
+    const bln=rek.gab.filter(g=>!g.parsial&&g.omzet>0).map(g=>({bulan:A.labelBulan(g.ym),dana:Math.round(g.omzet)}));
+    const tot=debt.reduce((s,d)=>s+d.angsuran,0);
+    const pesan=[];
+    if(debt.length) pesan.push('• Kartu #3 Kewajiban: '+debt.length+' fasilitas aktif SLIK, total angsuran '+fmtRp(tot)+'/bln');
+    if(bln.length) pesan.push('• Dana masuk per bulan (mutasi): omzet usaha '+bln.length+' bulan penuh');
+    if(!pesan.length) throw new Error('analisa belum berisi fasilitas aktif atau omzet bulanan');
+    if(!confirm('Isi kalkulator dari Analisa Rekening & SLIK?\n\n'+pesan.join('\n')+'\n\nIsian lama di bagian tersebut akan diganti. Cek lagi sebelum simpan.')) return;
+    if(debt.length){ state.debtRows=debt; buildDebtRows(); }
+    if(bln.length){ state.mutasiRows=bln; buildMutasiRows(); if(state.product==='modal_kerja') switchIncomeMode('mutasi'); }
+    recalc(); berkasDirty=true;
+    const st=$id('berkasStatus'); if(st) st.textContent='Diisi dari Analisa Rekening & SLIK. Jangan lupa Simpan berkas.';
+  }catch(e){ alert('Gagal mengambil analisa: '+e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='⇩ Ambil hasil analisa rekening & SLIK'; } }
 }
 async function losInit(){
   if(!LOS_ID || !DASH_ONLINE) return;

@@ -174,7 +174,7 @@ if($('slaSave')){
   $('slaDef').onclick=()=>{ renderSla(Object.fromEntries(TAHAP_LOS.map(([k,,d])=>[k,d]))); setMsg('mSla','Nilai SOP dimuat. Klik Simpan SLA untuk menerapkan.',true); };
 }
 /* ---------- Backup / pulihkan ---------- */
-const BK_PREFIX=['u:','cfg:','p:','los:','d:','lb:','k:','km:','l:'];
+const BK_PREFIX=['u:','cfg:','p:','los:','d:','lb:','an:','k:','km:','l:'];
 if($('bkExp')) $('bkExp').onclick=async()=>{
   const btn=$('bkExp'); btn.disabled=true; const parts=[JSON.stringify({app:'karinamas-backup',versi:1,dibuat:new Date().toISOString()})+'\n']; let n=0;
   try{

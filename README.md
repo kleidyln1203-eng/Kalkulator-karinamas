@@ -32,3 +32,10 @@ Catatan regulasi: penempatan sistem elektronik & data nasabah wajib memenuhi POJ
 
 ## Update
 Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
+
+## Analisa Rekening & SLIK (`/analisa`)
+
+- Buka dari menu utama (mode lepas, tidak tersimpan) atau dari detail pengajuan di Pipeline (`/analisa?los=<id>`, tersimpan di KV `an:<id>`, ikut backup).
+- Impor mutasi Excel/CSV (kolom dideteksi otomatis, bisa beberapa rekening) dan SLIK dari file ekspor Kairos atau input manual. File iDeb tidak disimpan.
+- Mesin di `lib/analisa-core.js`: klasifikasi transaksi (omzet QR/EDC, transfer ke rekening sendiri, pencairan pinjaman, angsuran, dana numpang lewat, kata kunci pinjol/judi), cek saldo berjalan, indikator risiko SLIK, estimasi angsuran (multifinance flat, bank anuitas), pencocokan angsuran SLIK ↔ mutasi (nomor akad / nominal di sekitar jatuh tempo).
+- Kalkulator (`?los=`) punya tombol "Ambil hasil analisa rekening & SLIK" untuk mengisi Kartu #3 Kewajiban dan dana masuk per bulan.

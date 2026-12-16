@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisa Rekening & SLIK — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--line2:#F1F2F4;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;--night2:#181B22;
+    --ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#DBEAFE}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+  button,input,select,textarea{font:inherit}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20}
+  .top .in{max-width:1400px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}
+  .top .sub{color:#C9CDD4;font-size:12.5px;margin-top:2px}
+  .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav a,.nav button{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px;background:transparent;cursor:pointer}
+  .nav a:hover,.nav button:hover{border-color:var(--gold);color:var(--gold)}
+  .nav .new{background:var(--gold);color:#111;border-color:var(--gold)}.nav .new:hover{background:#E5BC4A;color:#111}
+  .nav .new:disabled{opacity:.55;cursor:default}
+  main{max-width:1400px;margin:0 auto;padding:18px 24px 50px}
+  .grid3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);gap:14px}
+  @media (max-width:1000px){.grid3{grid-template-columns:minmax(0,1fr)}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;min-width:0}
+  .card h3{margin:0 0 10px;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h3 .tag{font-size:11.5px;font-weight:500;color:var(--soft)}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .btn:hover{border-color:var(--gold)}.btn.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn.pri:hover{background:#1F2937}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#111}.btn.gold:hover{background:#E5BC4A}
+  .btn.bad{color:var(--bad)}.btn.sm{padding:5px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .hint{color:var(--soft);font-size:12px;line-height:1.5}
+  .src{border:1px solid var(--line2);border-radius:10px;padding:9px 11px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px}
+  .src b{font-size:13px}.src small{display:block;color:var(--soft);margin-top:2px}
+  .src select{font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+  .empty{padding:14px 8px;text-align:center;color:var(--faint);font-size:12.5px}
+  .fl{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:10px}
+  .fl input,.fl select,.fl textarea{display:block;margin-top:4px;font-size:13.5px;font-weight:400;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+  .fl input:focus,.fl select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:640px){.row2,.row3,.row4{grid-template-columns:1fr 1fr}}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 14px;overflow-x:auto}
+  .tabs button{border:0;background:transparent;padding:10px 14px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+  .tabs .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#E9EBEF;font-size:11px;margin-left:5px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .kpi span{display:block;font-size:11.5px;color:var(--soft);font-weight:500}
+  .kpi strong{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+  .kpi small{font-size:11.5px;color:var(--faint)}
+  .kpi.bad{background:#FFF7F7;border-color:#FECACA}.kpi.bad strong{color:var(--bad)}
+  .kpi.warn{background:#FFFBEB;border-color:#FDE68A}.kpi.warn strong{color:var(--warn)}
+  .kpi.dark{background:var(--night);border-color:var(--night);color:#fff}.kpi.dark span{color:#C9CDD4}.kpi.dark strong{color:var(--gold)}.kpi.dark small{color:#9CA3AF}
+  .tm{list-style:none;margin:0;padding:0}
+  .tm li{padding:9px 12px 9px 36px;border-radius:9px;margin-bottom:6px;position:relative;font-size:13px;line-height:1.5;background:#F8FAFC;border:1px solid var(--line2)}
+  .tm li::before{position:absolute;left:12px;top:9px;font-weight:700}
+  .tm li.bad{background:#FFF5F5;border-color:#FECACA}.tm li.bad::before{content:"✕";color:var(--bad)}
+  .tm li.warn{background:#FFFBEB;border-color:#FDE68A}.tm li.warn::before{content:"!";color:var(--warn);left:15px}
+  .tm li.ok{background:#F0FDF4;border-color:#BBF7D0}.tm li.ok::before{content:"✓";color:var(--ok)}
+  .tm li.info::before{content:"i";color:var(--blue);left:15px;font-family:'IBM Plex Mono',monospace}
+  .tbl{border:1px solid var(--line);border-radius:12px;overflow:auto;background:#fff;max-width:100%}
+  .tbl.tall{max-height:70vh}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);background:#FAFAFB;white-space:nowrap;position:sticky;top:0;z-index:1}
+  td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+  tr.tot td{font-weight:700;background:#FAFAFB}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.k{max-width:420px;min-width:220px;word-break:break-word}
+  td select{font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;max-width:190px}
+  tr.ubah td select{border-color:var(--gold);background:var(--gold-bg)}
+  .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;margin:1px 2px 1px 0;background:#F3F4F6;color:var(--soft)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.blue{background:var(--blue-bg);color:var(--blue)}.pill.gold{background:var(--gold-bg);color:var(--gold-d)}
+  .why{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+  .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .tools input[type=search],.tools select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px}
+  .tools input[type=search]{width:220px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer}
+  .ents{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+  .ent{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .ent h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12.5px}
+  .kv span{color:var(--soft)}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+  .kol{display:inline-block;width:22px;text-align:center;border-radius:4px;font-size:11px;font-weight:700;padding:2px 0}
+  .kol1{background:var(--ok-bg);color:var(--ok)}.kol2{background:var(--warn-bg);color:var(--warn)}.kol3,.kol4,.kol5{background:var(--bad);color:#fff}.kol0{background:#F3F4F6;color:var(--faint)}
+  .ov{position:fixed;inset:0;background:rgba(15,17,21,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+  .ov.on{display:flex}
+  .modal{background:#fff;border-radius:14px;width:min(860px,100%);padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal h2{margin:0 0 4px;font-size:18px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:60;max-width:90vw}
+  .note{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--soft);line-height:1.5;margin-bottom:12px}
+  .note.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+  .bar{height:8px;border-radius:4px;background:var(--gold);display:inline-block;vertical-align:middle}
+  .drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--soft);font-size:12.5px;cursor:pointer}
+  .drop:hover,.drop.on{border-color:var(--gold);background:#FFFDF6}
+  @media (max-width:640px){main{padding:14px 12px 40px}.top .in{padding:10px 12px}.tools input[type=search]{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><p class="eb">PT BPR Karinamas Permai</p><h1>Analisa Rekening & SLIK</h1><div class="sub" id="sub">Mode lepas: data hanya di browser ini dan tidak tersimpan.</div></div>
+  <nav class="nav">
+    <a href="/">Menu</a><a href="/los">▦ Pipeline</a><a href="/kalkulator" id="lnkKalk">Kalkulator</a>
+    <button id="bXls" type="button">⇩ Excel hasil</button>
+    <button class="new" id="bSimpan" type="button" style="display:none">Simpan</button>
+  </nav>
+</div></header>
+<main>
+  <div class="grid3">
+    <section class="card">
+      <h3>Rekening koran <span class="tag" id="rekTag"></span></h3>
+      <div id="rekList"></div>
+      <label class="drop" id="dropRek">⬆ Unggah mutasi rekening (Excel / CSV)<br><span class="hint">Boleh lebih dari satu rekening. Transfer antar rekening sendiri otomatis dieliminasi.</span><input type="file" id="fRek" accept=".xlsx,.xls,.csv,.pdf" multiple hidden></label>
+    </section>
+    <section class="card">
+      <h3>SLIK <span class="tag" id="slikTag"></span></h3>
+      <div id="entList"></div>
+      <div class="acts">
+        <label class="btn sm">⬆ Impor ekspor Kairos (.xlsx)<input type="file" id="fKairos" accept=".xlsx,.xls" hidden></label>
+        <button class="btn sm" id="bFasBaru" type="button">+ Fasilitas manual</button>
+        <button class="btn sm bad" id="bSlikHapus" type="button">Kosongkan</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Pembacaan PDF iDeb langsung menyusul. Kalau angsuran tidak tercetak di SLIK, sistem mengestimasi: multifinance bunga flat, bank anuitas.</p>
+    </section>
+    <section class="card">
+      <h3>Asumsi</h3>
+      <label class="fl">Nama pemohon (untuk deteksi transfer ke diri sendiri)<input id="aNama" autocomplete="off"></label>
+      <label class="fl">Margin laba usaha (%)<input id="aMargin" type="number" min="1" max="100" step="1" value="35"></label>
+      <p class="hint" style="margin:0">Dipakai untuk membandingkan angsuran SLIK dengan perkiraan laba dari omzet.</p>
+    </section>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="ringkas" class="on">Ringkasan</button>
+    <button data-t="mutasi">Mutasi <span class="n" id="nMut">0</span></button>
+    <button data-t="slik">SLIK <span class="n" id="nFas">0</span></button>
+    <button data-t="cocok">Pencocokan mutasi ↔ SLIK</button>
+  </div>
+  <div id="pane"></div>
+</main>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as A from '/lib/analisa-core.js';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => (n || n === 0) && isFinite(n) ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-';
+const rb = n => (n || n === 0) && isFinite(n) ? Math.round(n).toLocaleString('id-ID') : '';
+const jt = n => { n = n || 0; const a = Math.abs(n); if (a >= 1e9) return 'Rp' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M'; if (a >= 1e6) return 'Rp' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt'; return 'Rp' + Math.round(n).toLocaleString('id-ID'); };
+const tglP = iso => { if (!iso) return '-'; const [y, m, d] = iso.split('-'); return +d + ' ' + ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m - 1] + ' ' + y.slice(2); };
+const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
+async function api(p, o) {
+  const r = await fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) location.href = '/';
+  return { ok: r.ok, status: r.status, d };
+}
+const BANK = ['BCA', 'BRI', 'Mandiri', 'BNI', 'BSI', 'BTN', 'CIMB Niaga', 'Danamon', 'Permata', 'OCBC', 'Bank Jago', 'SeaBank', 'BPR', 'Lainnya'];
+const PERAN = ['Debitur', 'Pasangan', 'Penjamin', 'Pengurus / pemegang saham', 'Lainnya'];
+const KONDISI = ['Fasilitas Aktif', 'Lunas', 'Hapus Buku', 'Diambil Alih', 'Dihapus Tagih'];
+
+// ---------- state ----------
+const qs = new URLSearchParams(location.search);
+const losId = /^[a-z0-9-]{6,64}$/i.test(qs.get('los') || '') ? qs.get('los') : '';
+let D = { app: 'analisa-rekening-slik', v: 1, rek: [], slik: { sumber: '', entitas: [], fas: [] }, ubah: {}, nama: '', margin: 35 };
+let los = null, kotor = false, tab = 'ringkas', H = null; // H = hasil hitung
+let filt = { rek: '', kat: '', flag: '', q: '', ubah: false, n: 300 };
+const setKotor = v => { kotor = v; const b = $('bSimpan'); if (b) { b.textContent = v ? 'Simpan perubahan' : 'Tersimpan ✓'; b.disabled = !v; } };
+window.addEventListener('beforeunload', e => { if (kotor && (losId || D.rek.length || D.slik.fas.length)) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- hitung ----------
+function hitung() {
+  const slikA = D.slik.fas.length ? A.analisaSlik(D.slik, today()) : null;
+  const kls = A.klasifikasi(D.rek, { nama: D.nama, slik: slikA, ubah: D.ubah });
+  const rek = A.rekap(D.rek, kls.tx);
+  const tepat = slikA && kls.tx.length ? A.ketepatanBayar(slikA.fas, kls.tx, rek.tMin, rek.tMax) : [];
+  const margin = Math.min(1, Math.max(0.01, (Number(D.margin) || 35) / 100));
+  const tm = (kls.tx.length || slikA) ? A.temuan({ rek, kls, slikA, tepat, margin }) : [];
+  const penuh = rek.gab.filter(g => !g.parsial), basis = penuh.length ? penuh : rek.gab;
+  const avg = k => basis.length ? basis.reduce((s, g) => s + (g[k] || 0), 0) / basis.length : 0;
+  H = { slikA, kls, rek, tepat, tm, margin, omzet: avg('omzet'), crBersih: avg('crBersih'), rata: basis.every(g => g.rata != null) ? avg('rata') : null, nPenuh: basis.length };
+}
+function render() {
+  hitung();
+  renderSumber();
+  $('nMut').textContent = H.kls.tx.length; $('nFas').textContent = D.slik.fas.length;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  ({ ringkas: paneRingkas, mutasi: paneMutasi, slik: paneSlik, cocok: paneCocok })[tab]();
+}
+
+// ---------- panel sumber ----------
+function renderSumber() {
+  $('rekTag').textContent = D.rek.length ? D.rek.length + ' rekening' : '';
+  $('rekList').innerHTML = D.rek.map((r, i) => {
+    const ts = r.tx.map(x => x.t).sort();
+    return `<div class="src"><div><b>${esc(r.bank)}</b> ${r.no ? '· ' + esc(String(r.no).replace(/.(?=.{4})/g, '•')) : ''}<small>${esc(r.nama || '-')} · ${r.tx.length} transaksi · ${ts.length ? tglP(ts[0]) + ' – ' + tglP(ts[ts.length - 1]) : ''}</small></div><button class="btn sm bad" data-hapusrek="${i}" type="button">Hapus</button></div>`;
+  }).join('') || '<div class="empty">Belum ada rekening.</div>';
+  $('slikTag').textContent = D.slik.fas.length ? D.slik.fas.length + ' fasilitas' + (D.slik.sumber ? ' · ' + D.slik.sumber : '') : '';
+  const ents = H.slikA ? H.slikA.entitas : [];
+  $('entList').innerHTML = ents.map(e => `<div class="src"><div><b>${esc(e.nama)}</b><small>${e.aktif} aktif · ${e.lunas} lunas/tutup · angsuran ${jt(e.angs)}/bln</small></div>
+    <select data-peran="${esc(e.nama)}">${PERAN.map(p => `<option${(e.peran || '') === p ? ' selected' : ''}>${p}</option>`).join('')}<option value=""${!e.peran ? ' selected' : ''}>— peran —</option></select></div>`).join('') || '<div class="empty">Belum ada data SLIK.</div>';
+}
+$('rekList').addEventListener('click', e => {
+  const b = e.target.closest('[data-hapusrek]'); if (!b) return;
+  const r = D.rek[+b.dataset.hapusrek];
+  if (!confirm('Hapus rekening ' + r.bank + ' (' + r.tx.length + ' transaksi)?')) return;
+  D.rek.splice(+b.dataset.hapusrek, 1);
+  Object.keys(D.ubah).forEach(k => { if (k.startsWith(r.id + ':')) delete D.ubah[k]; });
+  setKotor(true); render();
+});
+$('entList').addEventListener('change', e => {
+  const s = e.target.closest('[data-peran]'); if (!s) return;
+  let en = D.slik.entitas.find(x => x.nama === s.dataset.peran);
+  if (!en) { en = { nama: s.dataset.peran }; D.slik.entitas.push(en); }
+  en.peran = s.value; setKotor(true); render();
+});
+$('aNama').addEventListener('change', e => { D.nama = e.target.value.trim(); setKotor(true); render(); });
+$('aMargin').addEventListener('change', e => { D.margin = Number(e.target.value) || 35; setKotor(true); render(); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; tab = b.dataset.t; render(); });
+
+// ---------- SheetJS ----------
+let xlsxP = null;
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxP) xlsxP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = () => ok(window.XLSX); s.onerror = () => { xlsxP = null; no(new Error('Gagal memuat pembaca Excel. Cek koneksi internet.')); }; document.head.appendChild(s); });
+  return xlsxP;
+}
+async function bacaBuku(file) {
+  const X = await loadXlsx();
+  const buf = await file.arrayBuffer();
+  const wb = X.read(buf, { type: 'array', cellDates: true });
+  return wb.SheetNames.map(n => ({ nama: n, rows: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) }));
+}
+
+// ---------- impor rekening ----------
+const dropRek = $('dropRek');
+['dragover', 'dragenter'].forEach(ev => dropRek.addEventListener(ev, e => { e.preventDefault(); dropRek.classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => dropRek.addEventListener(ev, e => { e.preventDefault(); dropRek.classList.remove('on'); }));
+dropRek.addEventListener('drop', e => antreFile([...e.dataTransfer.files]));
+$('fRek').addEventListener('change', e => { antreFile([...e.target.files]); e.target.value = ''; });
+let antre = [];
+function antreFile(fs) { antre.push(...fs); if (!$('ov').classList.contains('on')) lanjutAntre(); }
+async function lanjutAntre() {
+  const f = antre.shift(); if (!f) return;
+  if (/\.pdf$/i.test(f.name)) { toast('PDF rekening koran belum bisa dibaca langsung — sedang disiapkan. Sementara pakai Excel/CSV.'); return lanjutAntre(); }
+  try { const sheets = await bacaBuku(f); bukaImpor(f.name, sheets); }
+  catch (e) { toast('Gagal membaca ' + f.name + ': ' + e.message); lanjutAntre(); }
+}
+function tebakBank(nama, rows) {
+  const t = (nama + ' ' + rows.slice(0, 8).flat().join(' ')).toUpperCase();
+  if (/\bBCA\b|KR OTOMATIS|TRSF E-BANKING|MYBCA/.test(t)) return 'BCA';
+  if (/\bBRI\b|BRIMO|BRITAMA/.test(t)) return 'BRI';
+  if (/MANDIRI|LIVIN/.test(t)) return 'Mandiri';
+  if (/\bBNI\b/.test(t)) return 'BNI'; if (/\bBSI\b|SYARIAH INDONESIA/.test(t)) return 'BSI';
+  const all = rows.slice(0, 200).flat().join(' ').toUpperCase();
+  if (/KR OTOMATIS|TRSF E-BANKING|BI-FAST CR BIF/.test(all)) return 'BCA';
+  if (/BRIMO|ESB:/.test(all)) return 'BRI';
+  return 'Lainnya';
+}
+function bukaImpor(namaFile, sheets) {
+  const kand = sheets.map(s => ({ s, d: A.deteksiKolom(s.rows) })).filter(x => x.d);
+  let pilih = kand.sort((a, b) => (b.s.rows.length - a.s.rows.length))[0] || { s: sheets[0], d: null };
+  const st = { sheet: pilih.s, map: pilih.d ? pilih.d.map : { ket: [] }, baris: pilih.d ? pilih.d.baris : 0 };
+  const hdr = () => (st.sheet.rows[st.baris] || []).map((c, i) => ({ i, l: String(c == null ? '' : c).slice(0, 30) || ('Kolom ' + (i + 1)) }));
+  const opt = (v, multi) => '<option value="">—</option>' + hdr().map(h => `<option value="${h.i}"${(multi ? (st.map.ket || []).includes(h.i) : v === h.i) ? ' selected' : ''}>${esc(h.l)}</option>`).join('');
+  const bank = tebakBank(namaFile, st.sheet.rows);
+  const draw = () => {
+    const tx = A.barisKeTransaksi(st.sheet.rows, st.map, st.baris + 1);
+    $('modal').innerHTML = `<h2>Impor mutasi: ${esc(namaFile)}</h2>
+      <p class="hint" style="margin:0 0 12px">Cek pemetaan kolom. Sistem menebak otomatis dari baris judul tabel.</p>
+      <div class="row3">
+        <label class="fl">Sheet<select id="iSheet">${sheets.map((s, i) => `<option value="${i}"${s === st.sheet ? ' selected' : ''}>${esc(s.nama)} (${s.rows.length} baris)</option>`).join('')}</select></label>
+        <label class="fl">Baris judul (ke-)<input id="iBaris" type="number" min="1" value="${st.baris + 1}"></label>
+        <label class="fl">Bank<select id="iBank">${BANK.map(b => `<option${b === (st.bank || bank) ? ' selected' : ''}>${b}</option>`).join('')}</select></label>
+      </div>
+      <div class="row2">
+        <label class="fl">Nama pemilik rekening<input id="iNama" value="${esc(st.nama != null ? st.nama : (D.nama || ''))}"></label>
+        <label class="fl">No. rekening (opsional, untuk deteksi transfer antar rekening sendiri)<input id="iNo" inputmode="numeric" value="${esc(st.no || '')}"></label>
+      </div>
+      <div class="row4">
+        <label class="fl">Tanggal<select data-m="tgl">${opt(st.map.tgl)}</select></label>
+        <label class="fl">Jam (opsional)<select data-m="jam">${opt(st.map.jam)}</select></label>
+        <label class="fl">Debet<select data-m="db">${opt(st.map.db)}</select></label>
+        <label class="fl">Kredit<select data-m="cr">${opt(st.map.cr)}</select></label>
+        <label class="fl">Saldo<select data-m="saldo">${opt(st.map.saldo)}</select></label>
+        <label class="fl">Nominal 1 kolom (bila tak ada Debet/Kredit)<select data-m="amt">${opt(st.map.amt)}</select></label>
+        <label class="fl">Penanda DB/CR<select data-m="dk">${opt(st.map.dk)}</select></label>
+        <label class="fl">Uraian (bisa >1, Ctrl+klik)<select data-m="ket" multiple size="3">${opt(null, true)}</select></label>
+      </div>
+      <div class="note${tx.length ? '' : ' warn'}">${tx.length ? '<b>' + tx.length + ' transaksi</b> terbaca, ' + tglP(tx[0].t) + ' s/d ' + tglP(tx[tx.length - 1].t) + '. Total debet ' + rp(tx.reduce((s, x) => s + x.d, 0)) + ', kredit ' + rp(tx.reduce((s, x) => s + x.c, 0)) + '.' : 'Belum ada transaksi terbaca. Pastikan kolom Tanggal dan Debet/Kredit benar.'}</div>
+      <div class="tbl" style="max-height:220px"><table><thead><tr><th>Tgl</th><th>Uraian</th><th class="num">Debet</th><th class="num">Kredit</th><th class="num">Saldo</th></tr></thead><tbody>
+        ${tx.slice(0, 8).map(x => `<tr><td>${tglP(x.t)} ${esc(x.j)}</td><td class="k">${esc(x.k.slice(0, 90))}</td><td class="num">${rb(x.d) || ''}</td><td class="num">${rb(x.c) || ''}</td><td class="num">${x.s != null ? rb(x.s) : ''}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="acts"><button class="btn gold" id="iOk" type="button"${tx.length ? '' : ' disabled'}>Impor ${tx.length} transaksi</button><button class="btn" id="iBatal" type="button">Batal</button></div>`;
+    const keep = () => { st.bank = $('iBank').value; st.nama = $('iNama').value; st.no = $('iNo').value; };
+    $('iSheet').onchange = e => { keep(); st.sheet = sheets[+e.target.value]; const d = A.deteksiKolom(st.sheet.rows); st.map = d ? d.map : { ket: [] }; st.baris = d ? d.baris : 0; draw(); };
+    $('iBaris').onchange = e => { keep(); st.baris = Math.max(0, (+e.target.value || 1) - 1); draw(); };
+    $('modal').querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
+      keep(); const k = s.dataset.m;
+      if (k === 'ket') st.map.ket = [...s.selectedOptions].map(o => o.value).filter(v => v !== '').map(Number);
+      else st.map[k] = s.value === '' ? undefined : +s.value;
+      draw();
+    });
+    $('iBatal').onclick = () => { tutup(); lanjutAntre(); };
+    $('iOk').onclick = () => {
+      keep();
+      const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      D.rek.push({ id, bank: st.bank, nama: st.nama.trim(), no: String(st.no || '').replace(/\D/g, ''), file: namaFile.slice(0, 80), tx: tx.map(x => ({ t: x.t, j: x.j, k: x.k, d: x.d, c: x.c, s: x.s })) });
+      if (!D.nama && st.nama.trim()) { D.nama = st.nama.trim(); $('aNama').value = D.nama; }
+      tutup(); setKotor(true); tab = 'ringkas'; render(); toast(tx.length + ' transaksi ' + st.bank + ' diimpor.'); lanjutAntre();
+    };
+  };
+  draw(); buka();
+}
+const buka = () => $('ov').classList.add('on');
+const tutup = () => $('ov').classList.remove('on');
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) { tutup(); lanjutAntre(); } });
+
+// ---------- impor SLIK ----------
+$('fKairos').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const sheets = await bacaBuku(f);
+    const det = sheets.find(s => /detail fasilitas/i.test(s.nama)), hist = sheets.find(s => /riwayat kol/i.test(s.nama));
+    if (!det) throw new Error('sheet "Detail Fasilitas" tidak ditemukan. Pastikan ini file ekspor analisa SLIK dari Kairos.');
+    const s = A.dariKairos(det.rows, hist && hist.rows);
+    if (!s || !s.fas.length) throw new Error('tidak ada fasilitas terbaca.');
+    if (D.slik.fas.length && !confirm('Ganti ' + D.slik.fas.length + ' fasilitas SLIK yang sudah ada dengan isi file ini?')) return;
+    const peranLama = Object.fromEntries((D.slik.entitas || []).map(x => [x.nama, x.peran]));
+    s.entitas.forEach(x => { x.peran = peranLama[x.nama] || (A.sebutNama(x.nama, D.nama) ? 'Debitur' : ''); });
+    D.slik = { sumber: 'Ekspor Kairos · ' + f.name.slice(0, 60), entitas: s.entitas, fas: s.fas };
+    setKotor(true); tab = 'slik'; render(); toast(s.fas.length + ' fasilitas SLIK diimpor dari ' + s.entitas.length + ' entitas.');
+  } catch (err) { toast('Gagal impor SLIK: ' + err.message); }
+});
+$('bSlikHapus').onclick = () => { if (!D.slik.fas.length || !confirm('Kosongkan semua data SLIK?')) return; D.slik = { sumber: '', entitas: [], fas: [] }; setKotor(true); render(); };
+$('bFasBaru').onclick = () => formFas(-1);
+function formFas(i) {
+  const f = i >= 0 ? D.slik.fas[i] : { ent: (D.slik.entitas.find(e => e.peran === 'Debitur') || {}).nama || D.nama || '', kondisi: 'Fasilitas Aktif', kol: 1, kat: 'Konsumsi' };
+  const ents = [...new Set([...D.slik.entitas.map(e => e.nama), D.nama].filter(Boolean))];
+  const inp = (k, l, t, extra) => `<label class="fl">${l}<input data-f="${k}" ${t === 'n' ? 'inputmode="decimal"' : t === 'd' ? 'type="date"' : ''} value="${esc(t === 'n' ? (f[k] ? Number(f[k]).toLocaleString('id-ID') : '') : (f[k] || ''))}" ${extra || ''}></label>`;
+  $('modal').innerHTML = `<h2>${i >= 0 ? 'Ubah' : 'Tambah'} fasilitas SLIK</h2><p class="hint" style="margin:0 0 12px">Isi dari iDeb. Angsuran boleh dikosongkan; sistem akan mengestimasi.</p>
+    <div class="row3"><label class="fl">Entitas (nama di SLIK)<input data-f="ent" list="dlEnt" value="${esc(f.ent || '')}"><datalist id="dlEnt">${ents.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      ${inp('kreditur', 'Kreditur / pelapor')}${inp('jenis', 'Jenis kredit')}</div>
+    <div class="row4"><label class="fl">Kategori<select data-f="kat">${['Konsumsi', 'Modal Kerja', 'Investasi'].map(x => `<option${f.kat === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${inp('akad', 'No. akad')}${inp('plafonAwal', 'Plafon awal', 'n')}${inp('baki', 'Baki debet', 'n')}
+      ${inp('bunga', 'Bunga % p.a.', 'n')}${inp('angs', 'Angsuran/bln (opsional)', 'n')}${inp('mulai', 'Tgl mulai', 'd')}${inp('jt', 'Jatuh tempo', 'd')}
+      <label class="fl">Kol<select data-f="kol">${[1, 2, 3, 4, 5].map(x => `<option${+f.kol === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${inp('dpd', 'Hari tunggakan', 'n')}${inp('tPokok', 'Tunggakan pokok', 'n')}${inp('denda', 'Denda', 'n')}
+      <label class="fl">Kondisi<select data-f="kondisi">${KONDISI.map(x => `<option${f.kondisi === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${inp('restru', 'Restrukturisasi (isi bila ada)')}</div>
+    <div class="acts"><button class="btn gold" id="fOk" type="button">Simpan</button>${i >= 0 ? '<button class="btn bad" id="fDel" type="button">Hapus fasilitas</button>' : ''}<button class="btn" id="fBatal" type="button">Batal</button></div>`;
+  $('modal').querySelectorAll('input[inputmode=decimal]').forEach(el => el.addEventListener('blur', () => { const v = A.angka(el.value); el.value = v ? v.toLocaleString('id-ID') : ''; }));
+  $('fBatal').onclick = tutup;
+  if ($('fDel')) $('fDel').onclick = () => { if (!confirm('Hapus fasilitas ini?')) return; D.slik.fas.splice(i, 1); setKotor(true); tutup(); render(); };
+  $('fOk').onclick = () => {
+    const x = Object.assign({}, i >= 0 ? D.slik.fas[i] : {});
+    $('modal').querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; x[k] = el.inputMode === 'decimal' ? A.angka(el.value) : el.value.trim(); });
+    x.kol = +x.kol; x.aktif = x.kondisi === 'Fasilitas Aktif' ? 'Ya' : 'Tidak';
+    if (!x.plafon) x.plafon = x.plafonAwal;
+    if (!(x.angs > 0)) { delete x.angs; x.angsSumber = 'estimasi'; } else if (i < 0 || x.angs !== (D.slik.fas[i] || {}).angs) x.angsSumber = 'manual';
+    if (!x.ent || !x.kreditur) { toast('Entitas dan kreditur wajib diisi.'); return; }
+    if (i >= 0) D.slik.fas[i] = x; else D.slik.fas.push(x);
+    if (!D.slik.entitas.some(e => e.nama === x.ent)) D.slik.entitas.push({ nama: x.ent, peran: A.sebutNama(x.ent, D.nama) ? 'Debitur' : '' });
+    if (!D.slik.sumber) D.slik.sumber = 'Input manual';
+    setKotor(true); tutup(); tab = 'slik'; render();
+  };
+  buka();
+}
+
+// ---------- panel: ringkasan ----------
+function paneRingkas() {
+  if (!D.rek.length && !D.slik.fas.length) { $('pane').innerHTML = `<div class="card"><div class="empty" style="padding:30px">Unggah mutasi rekening dan/atau impor SLIK untuk mulai.<br><br><span class="hint">Format yang didukung sekarang: Excel/CSV mutasi (dari internet banking atau hasil olahan), dan file ekspor analisa SLIK Kairos. PDF rekening koran & iDeb menyusul.</span></div></div>`; return; }
+  const s = H.slikA, angs = s ? s.totalAngs : 0, laba = H.omzet * H.margin;
+  const rasio = laba > 0 && angs ? angs / laba : null;
+  const flags = H.kls.tx.filter(x => x.flag.some(f => ['judi', 'pass'].includes(f))).length;
+  const debitur = s ? s.entitas.filter(e => !e.peran || e.peran === 'Debitur') : [];
+  const kolT = s && s.entitas.length ? Math.max(...s.entitas.map(e => e.kolTerburuk || 0)) : null;
+  const k = [];
+  k.push(`<div class="kpi dark"><span>Omzet usaha / bln</span><strong>${jt(H.omzet)}</strong><small>${H.nPenuh ? 'rata-rata ' + H.nPenuh + ' bln penuh' : 'belum ada mutasi'}</small></div>`);
+  k.push(`<div class="kpi"><span>Dana masuk bersih / bln</span><strong>${jt(H.crBersih)}</strong><small>di luar transfer sendiri, pinjaman, numpang lewat</small></div>`);
+  k.push(`<div class="kpi${angs ? ' warn' : ''}"><span>Angsuran berjalan (SLIK)</span><strong>${s ? jt(angs) : '-'}</strong><small>${s ? s.fas.filter(f => f.aktif).length + ' fasilitas aktif, semua entitas' : 'SLIK belum diisi'}</small></div>`);
+  k.push(`<div class="kpi${rasio == null ? '' : rasio >= 1 ? ' bad' : rasio >= 0.6 ? ' warn' : ''}"><span>Angsuran ÷ perkiraan laba</span><strong>${rasio == null ? '-' : Math.round(rasio * 100) + '%'}</strong><small>margin ${Math.round(H.margin * 100)}% × omzet</small></div>`);
+  k.push(`<div class="kpi"><span>Saldo rata-rata / bln</span><strong>${H.rata != null ? jt(H.rata) : '-'}</strong><small>semua rekening digabung</small></div>`);
+  k.push(`<div class="kpi${kolT >= 3 ? ' bad' : kolT === 2 ? ' warn' : ''}"><span>Kol terburuk 24 bln</span><strong>${kolT != null ? 'KOL ' + kolT : '-'}</strong><small>${s ? s.entitas.reduce((a, e) => a + e.menyala, 0) + ' indikator risiko menyala' : ''}</small></div>`);
+  const g = H.rek.gab;
+  const maxO = Math.max(1, ...g.map(x => x.omzet));
+  const tabel = g.length ? `<div class="card"><h3>Rekap bulanan gabungan <span class="tag">semua rekening, sesudah eliminasi</span></h3><div class="tbl"><table><thead><tr><th>Bulan</th><th class="num">Kredit masuk</th><th class="num">− Antar rek. sendiri</th><th class="num">− Pencairan pinjaman</th><th class="num">− Numpang lewat</th><th class="num">Dana masuk bersih</th><th class="num">Omzet usaha</th><th class="num">Perlu konfirmasi</th><th class="num">Angsuran terbayar</th><th class="num">Saldo rata-rata</th></tr></thead><tbody>
+    ${g.map(x => `<tr><td>${A.labelBulan(x.ym)}${x.parsial ? ' <span class="pill warn">s/d tgl ' + x.hariData + '</span>' : ''}</td><td class="num">${rb(x.cr)}</td><td class="num">${rb(x.sendiri) || '-'}</td><td class="num">${rb(x.pinjaman) || '-'}</td><td class="num">${rb(x.pass) || '-'}</td><td class="num"><b>${rb(x.crBersih)}</b></td><td class="num"><span class="bar" style="width:${Math.round(x.omzet / maxO * 60)}px"></span> <b>${rb(x.omzet)}</b></td><td class="num">${rb(x.cek) || '-'}</td><td class="num">${rb(x.angsuran) || '-'}</td><td class="num">${x.rata != null ? rb(x.rata) : '-'}</td></tr>`).join('')}
+    </tbody></table></div><p class="hint" style="margin:8px 0 0">Omzet usaha = settlement QR/EDC/merchant + transaksi yang Anda tandai sebagai omzet. "Perlu konfirmasi" belum dihitung sebagai omzet.</p></div>` : '';
+  const kode = H.kls.kodeRutin.filter(x => x.kecil);
+  const kodeHtml = kode.length ? `<div class="card"><h3>Kredit rutin berkode sama <span class="tag">kemungkinan settlement QRIS/merchant dari bank lain</span></h3>${kode.map(x => {
+    const rk = D.rek.find(r => r.id === x.rek) || {};
+    const keys = H.kls.tx.filter(t => t.rek === x.rek && t.c && t.cat.some(c => c.includes('kode ' + x.kode))).map(t => t.key);
+    const sudah = keys.length && keys.every(k => D.ubah[k] === 'usaha');
+    return `<div class="src"><div><b>${esc(x.kode)}</b> · ${esc(rk.bank || '')}<small>${x.hari} hari (${tglP(x.dari)} – ${tglP(x.sampai)})${x.jam ? ', selalu sekitar jam ' + x.jam : ''} · total ${jt(x.total)} · median ${rp(x.median)}</small></div>
+      <button class="btn sm${sudah ? '' : ' gold'}" data-kode="${esc(x.rek + '|' + x.kode)}" data-v="${sudah ? '' : 'usaha'}" type="button">${sudah ? 'Batalkan (bukan omzet)' : 'Jadikan omzet usaha'}</button></div>`;
+  }).join('')}<p class="hint" style="margin:6px 0 0">Jadikan omzet hanya bila ada bukti (screenshot dashboard merchant / QRIS atas nama usaha pemohon).</p></div>` : '';
+  const beda = H.rek.perRek.filter(p => p.beda.length);
+  const bedaHtml = beda.length ? `<div class="note warn"><b>Saldo tidak nyambung</b> di ${beda.map(p => esc(p.rek.bank) + ' (' + p.beda.length + ' titik, pertama ' + tglP(p.beda[0].t) + ': tercetak ' + rp(p.beda[0].tercetak) + ', hitungan ' + rp(p.beda[0].hitung) + ')').join('; ')}. Bisa karena ada baris yang tidak terbaca, atau rekening koran diedit. Cocokkan dengan aslinya.</div>` : (D.rek.length && H.rek.perRek.every(p => p.saldoAda) ? '<div class="note">✓ Saldo berjalan cocok dengan saldo tercetak di semua rekening (tidak ada lompatan saldo).</div>' : '');
+  $('pane').innerHTML = `<div class="kpis">${k.join('')}</div>${bedaHtml}
+    <div class="card"><h3>Temuan otomatis <span class="tag">indikatif; keputusan tetap di analis & komite</span></h3><ul class="tm">${H.tm.map(t => `<li class="${t.lvl}">${esc(t.teks)}</li>`).join('') || '<li class="info">Belum ada temuan.</li>'}</ul></div>
+    ${tabel}${kodeHtml}`;
+  $('pane').querySelectorAll('[data-kode]').forEach(b => b.onclick = () => {
+    const [rek, kode] = b.dataset.kode.split('|');
+    H.kls.tx.filter(t => t.rek === rek && t.c && (t.katAuto === 'cek' || t.kat === 'cek' || D.ubah[t.key] === 'usaha') && t.cat.some(c => c.includes('kode ' + kode))).forEach(t => { if (b.dataset.v) D.ubah[t.key] = b.dataset.v; else delete D.ubah[t.key]; });
+    setKotor(true); render();
+  });
+}
+
+// ---------- panel: mutasi ----------
+function paneMutasi() {
+  if (!H.kls.tx.length) { $('pane').innerHTML = '<div class="card"><div class="empty">Belum ada mutasi.</div></div>'; return; }
+  const q = filt.q.toLowerCase();
+  const xs = H.kls.tx.filter(x => (!filt.rek || x.rek === filt.rek) && (!filt.kat || x.kat === filt.kat) && (!filt.flag || x.flag.includes(filt.flag)) && (!filt.ubah || x.diubah) && (!q || x.k.toLowerCase().includes(q) || String(x.c || x.d).includes(q)))
+    .sort((a, b) => a.dh - b.dh || (a.rek < b.rek ? -1 : a.rek > b.rek ? 1 : a.idx - b.idx));
+  const cnt = {}; H.kls.tx.forEach(x => cnt[x.kat] = (cnt[x.kat] || 0) + 1);
+  const fas = H.slikA ? H.slikA.fas : [];
+  const rekN = id => (D.rek.find(r => r.id === id) || {}).bank || '';
+  const sel = x => `<select data-k="${x.key}">${Object.entries(A.KAT).filter(([k, v]) => !v.arah || v.arah === (x.c ? 'c' : 'd') || k === x.kat).map(([k, v]) => `<option value="${k}"${k === x.kat ? ' selected' : ''}>${v.l}</option>`).join('')}</select>`;
+  const flagCls = { judi: 'bad', pinjol: 'warn', leasing: 'blue', bulat: '', pass: 'warn', malam: '' };
+  $('pane').innerHTML = `<div class="tools">
+      <input type="search" id="mQ" placeholder="Cari uraian / nominal" value="${esc(filt.q)}">
+      <select id="mRek"><option value="">Semua rekening</option>${D.rek.map(r => `<option value="${r.id}"${filt.rek === r.id ? ' selected' : ''}>${esc(r.bank)}${r.no ? ' •' + esc(String(r.no).slice(-4)) : ''}</option>`).join('')}</select>
+      <select id="mKat"><option value="">Semua kategori</option>${Object.entries(A.KAT).map(([k, v]) => `<option value="${k}"${filt.kat === k ? ' selected' : ''}>${v.l} (${cnt[k] || 0})</option>`).join('')}</select>
+      <select id="mFlag"><option value="">Semua tanda</option>${Object.entries(A.FLAG).map(([k, v]) => `<option value="${k}"${filt.flag === k ? ' selected' : ''}>${v} (${H.kls.tx.filter(x => x.flag.includes(k)).length})</option>`).join('')}</select>
+      <label class="chip"><input type="checkbox" id="mUbah"${filt.ubah ? ' checked' : ''}> Hanya yang dikoreksi (${Object.keys(D.ubah).length})</label>
+      <span class="hint">${xs.length} baris</span></div>
+    <div class="tbl tall"><table><thead><tr><th>Tanggal</th><th>Rek</th><th>Uraian</th><th class="num">Debet</th><th class="num">Kredit</th><th class="num">Saldo</th><th>Kategori</th><th>Tanda</th></tr></thead><tbody>
+    ${xs.slice(0, filt.n).map(x => `<tr class="${x.diubah ? 'ubah' : ''}"><td style="white-space:nowrap">${tglP(x.t)}${x.j ? '<span class="why">' + esc(x.j) + '</span>' : ''}</td><td>${esc(rekN(x.rek))}</td>
+      <td class="k">${esc(x.k)}${x.cat.length ? '<span class="why">' + esc(x.cat.join(' · ')) + '</span>' : ''}${x.fas != null && fas[x.fas] ? '<span class="why">↔ SLIK: ' + esc(fas[x.fas].kreditur) + '</span>' : ''}</td>
+      <td class="num">${x.d ? rb(x.d) : ''}</td><td class="num">${x.c ? rb(x.c) : ''}</td><td class="num">${x.sr != null ? rb(x.sr) : ''}</td>
+      <td>${sel(x)}${x.diubah ? '<span class="why">otomatis: ' + esc(A.KAT[x.katAuto].l) + '</span>' : ''}</td>
+      <td>${x.flag.map(f => `<span class="pill ${flagCls[f] || ''}">${esc(A.FLAG[f])}</span>`).join('')}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${xs.length > filt.n ? `<div class="acts"><button class="btn" id="mMore" type="button">Tampilkan ${Math.min(300, xs.length - filt.n)} lagi</button></div>` : ''}`;
+  const re = () => { filt.n = 300; paneMutasi(); };
+  $('mQ').oninput = e => { filt.q = e.target.value; clearTimeout(paneMutasi.t); paneMutasi.t = setTimeout(() => { re(); const el = $('mQ'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); };
+  $('mRek').onchange = e => { filt.rek = e.target.value; re(); };
+  $('mKat').onchange = e => { filt.kat = e.target.value; re(); };
+  $('mFlag').onchange = e => { filt.flag = e.target.value; re(); };
+  $('mUbah').onchange = e => { filt.ubah = e.target.checked; re(); };
+  if ($('mMore')) $('mMore').onclick = () => { filt.n += 300; paneMutasi(); };
+  $('pane').querySelectorAll('select[data-k]').forEach(s => s.onchange = () => {
+    const x = H.kls.tx.find(t => t.key === s.dataset.k);
+    if (s.value === x.katAuto) delete D.ubah[x.key]; else D.ubah[x.key] = s.value;
+    setKotor(true); const y = scrollY; render(); scrollTo(0, y);
+  });
+}
+
+// ---------- panel: SLIK ----------
+const kolC = v => `<span class="kol kol${v || 0}">${v || '·'}</span>`;
+function paneSlik() {
+  const s = H.slikA;
+  if (!s) { $('pane').innerHTML = '<div class="card"><div class="empty">Belum ada data SLIK. Impor file ekspor Kairos atau tambah fasilitas manual.</div></div>'; return; }
+  const ents = s.entitas.map(e => `<div class="ent"><h4>${esc(e.nama)} <span class="pill ${e.peran === 'Debitur' ? 'gold' : ''}">${esc(e.peran || 'peran belum diisi')}</span></h4><div class="kv">
+    <span>Fasilitas aktif / tutup</span><b>${e.aktif} / ${e.lunas}</b>
+    <span>Baki debet</span><b>${rp(e.baki)}</b>
+    <span>Angsuran berjalan / bln</span><b>${rp(e.angs)}</b>
+    <span>Konsumtif / produktif (baki)</span><b>${jt(e.bakiKonsumtif)} / ${jt(e.bakiProduktif)}</b>
+    <span>Kol saat ini / terburuk 24 bln</span><b>${e.kolKini ? kolC(e.kolKini) : '—'} / ${e.kolTerburuk ? kolC(e.kolTerburuk) : '—'}</b>
+    <span>Hari tunggakan berjalan</span><b>${e.dpd || 0}</b>
+    <span>Jumlah kreditur</span><b>${e.kreditur}</b>
+    <span>Hapus buku</span><b style="${e.hapusBuku ? 'color:var(--bad)' : ''}">${e.hapusBuku}${e.hapusBuku ? ' (sisa ' + jt(e.tunggakan) + ')' : ''}</b>
+    <span>Pendapatan min. agar DSR ≤ 40%</span><b>${rp(e.pendMinDsr40)}</b>
+    <span>Indikator risiko menyala</span><b style="${e.menyala ? 'color:var(--warn)' : ''}">${e.menyala}</b></div></div>`).join('');
+  const fasRows = s.fas.map((f, i) => ({ f, i })).sort((a, b) => (b.f.aktif - a.f.aktif) || String(a.f.ent).localeCompare(String(b.f.ent)) || String(b.f.mulai || '').localeCompare(String(a.f.mulai || '')));
+  const fasTbl = `<div class="card"><h3>Fasilitas <span class="tag">klik baris untuk ubah</span></h3><div class="tbl tall"><table><thead><tr><th>Entitas</th><th>Kreditur</th><th>Jenis</th><th class="num">Plafon awal</th><th class="num">Baki debet</th><th class="num">Bunga</th><th class="num">Angsuran/bln</th><th>Mulai – JT</th><th>Kol</th><th class="num">DPD</th><th>Kondisi</th></tr></thead><tbody>
+    ${fasRows.map(({ f, i }) => `<tr data-fas="${i}" style="cursor:pointer;${f.aktif ? '' : 'color:var(--faint)'}"><td>${esc(f.ent)}</td><td>${esc(f.kreditur)}${f.akad ? '<span class="why">' + esc(f.akad) + '</span>' : ''}</td><td>${esc(f.jenis || '')}<span class="why">${esc(f.kat || '')}</span></td>
+      <td class="num">${rb(f.plafonAwal)}</td><td class="num">${rb(f.baki)}</td><td class="num">${f.bunga ? (+f.bunga).toLocaleString('id-ID') + '%' : '-'}</td>
+      <td class="num">${rb(f.angs)}${f.angsEst ? '<span class="why">estimasi' + (f.angsSumber === 'kairos' ? ' Kairos' : '') + '</span>' : ''}</td>
+      <td style="white-space:nowrap">${f.mulai ? tglP(f.mulai) : '-'} – ${f.jt ? tglP(f.jt) : '-'}</td><td>${kolC(+f.kol)}</td><td class="num">${f.dpd || 0}</td>
+      <td><span class="pill ${/hapus|alih/i.test(f.kondisi) ? 'bad' : f.aktif ? 'ok' : ''}">${esc(f.kondisi || (f.aktif ? 'Aktif' : 'Tutup'))}</span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  const ind = `<div class="card"><h3>Indikator risiko</h3><div class="tbl"><table><thead><tr><th>Entitas</th><th>Kategori</th><th>Indikator</th><th class="num">Jumlah</th><th>Tindak lanjut</th></tr></thead><tbody>
+    ${s.entitas.flatMap(e => e.indikator.filter(i => i.ya).map(i => `<tr><td>${esc(e.nama)}</td><td>${esc(i.kat)}</td><td><span class="pill ${i.berat >= 3 ? 'bad' : i.berat === 2 ? 'warn' : ''}">${esc(i.nama)}</span></td><td class="num">${i.n}</td><td>${esc(i.rek)}</td></tr>`)).join('') || '<tr><td colspan="5" class="empty">Tidak ada indikator yang menyala.</td></tr>'}
+    </tbody></table></div></div>`;
+  const bln = [...new Set(s.fas.flatMap(f => Object.keys(f.hist || {})))].sort().slice(-24);
+  const histF = s.fas.filter(f => f.hist && Object.keys(f.hist).length);
+  const hist = histF.length ? `<div class="card"><h3>Riwayat kolektibilitas <span class="tag">${bln.length ? A.labelBulan(bln[0]) + ' – ' + A.labelBulan(bln[bln.length - 1]) : ''}</span></h3><div class="tbl"><table><thead><tr><th>Entitas</th><th>Kreditur</th>${bln.map(b => `<th style="padding:9px 3px;text-align:center">${b.slice(5)}<br><small>${b.slice(2, 4)}</small></th>`).join('')}</tr></thead><tbody>
+    ${histF.map(f => `<tr><td>${esc(f.ent)}</td><td style="white-space:nowrap">${esc(f.kreditur)}</td>${bln.map(b => `<td style="padding:6px 3px;text-align:center">${kolC(f.hist[b] || 0)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div></div>` : '';
+  const pr = s.proyeksi.slice(0, 18), maxP = Math.max(1, ...pr.map(p => p.total));
+  const proy = `<div class="card"><h3>Proyeksi angsuran berjalan <span class="tag">berkurang saat fasilitas jatuh tempo</span></h3><div class="tbl"><table><thead><tr><th>Bulan</th><th class="num">Total angsuran</th><th class="num">Fasilitas</th><th></th></tr></thead><tbody>
+    ${pr.map(p => `<tr><td>${A.labelBulan(p.ym)}</td><td class="num">${rb(p.total)}</td><td class="num">${p.n}</td><td style="width:45%"><span class="bar" style="width:${Math.round(p.total / maxP * 100)}%"></span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  $('pane').innerHTML = `<div class="ents">${ents}</div>${ind}${fasTbl}${hist}${proy}`;
+  $('pane').querySelectorAll('tr[data-fas]').forEach(tr => tr.onclick = () => formFas(+tr.dataset.fas));
+}
+
+// ---------- panel: pencocokan ----------
+function paneCocok() {
+  if (!H.kls.tx.length || !H.slikA) { $('pane').innerHTML = '<div class="card"><div class="empty">Pencocokan butuh mutasi rekening dan data SLIK sekaligus.</div></div>'; return; }
+  const rows = H.tepat.map(p => {
+    const f = p.f, tel = p.rinci.filter(r => r.telat != null);
+    const status = !p.rinci.length ? (f.aktif ? '<span class="pill warn">Tidak terlihat</span>' : '<span class="pill">—</span>') : p.telatMaks > 0 ? `<span class="pill ${p.telatMaks > 30 ? 'bad' : 'warn'}">Telat s/d ${p.telatMaks} hari</span>` : p.terlewat.length ? `<span class="pill warn">${p.terlewat.length} JT tak terlihat</span>` : '<span class="pill ok">Tepat waktu</span>';
+    return `<tr><td>${esc(f.ent)}</td><td>${esc(f.kreditur)}<span class="why">${f.aktif ? 'aktif' : 'tutup'}${p.tglJt ? ' · JT tiap tgl ' + p.tglJt : ''}</span></td>
+      <td class="num">${rb(f.angs)}${f.angsEst ? '<span class="why">estimasi</span>' : ''}</td><td class="num">${p.rataBayar ? rb(p.rataBayar) : '-'}</td><td>${status}${p.terlewat.length ? '<span class="why">JT tanpa bayar: ' + p.terlewat.map(tglP).join(', ') + '</span>' : ''}</td>
+      <td style="min-width:260px">${p.rinci.map(r => `<span class="pill ${r.telat > 0 ? 'warn' : r.telat != null ? 'ok' : ''}">${tglP(r.t)} ${esc(r.rek)}${r.telat != null ? ' · ' + (r.telat > 0 ? '+' + r.telat + 'h' : r.telat < 0 ? r.telat + 'h' : 'tepat') : ''}</span>`).join('')}
+      ${p.cair.map(c => `<span class="pill bad">Cair ${tglP(c.t)} ${rb(c.c)}</span>`).join('')}</td></tr>`;
+  }).join('');
+  const pair = H.kls.tx.filter(x => x.kat === 'sendiri' && x.d && x.pair);
+  const rekN = id => (D.rek.find(r => r.id === id) || {}).bank || '';
+  $('pane').innerHTML = `<div class="card"><h3>Angsuran & pencairan per fasilitas SLIK</h3><p class="hint" style="margin:0 0 10px">Dicocokkan lewat nomor akad di uraian, atau nominal ±3% (±0,5% bila tak ada kata kunci leasing/pinjol) di sekitar tanggal jatuh tempo. +h = hari setelah jatuh tempo.</p><div class="tbl"><table><thead><tr><th>Entitas</th><th>Kreditur</th><th class="num">Angsuran SLIK</th><th class="num">Rata-rata terbayar</th><th>Status</th><th>Pembayaran terlihat</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">Tidak ada fasilitas yang bisa dicocokkan.</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h3>Transfer antar rekening sendiri <span class="tag">${pair.length} pasangan</span></h3>${pair.length ? `<div class="tbl"><table><thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th class="num">Nominal</th><th>Uraian</th></tr></thead><tbody>${pair.map(x => { const y = H.kls.tx.find(t => t.key === x.pair); return `<tr><td>${tglP(x.t)}</td><td>${esc(rekN(x.rek))}</td><td>${esc(rekN(y.rek))} (${tglP(y.t)})</td><td class="num">${rb(x.d)}</td><td class="k">${esc(x.k.slice(0, 80))}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">Tidak ada pasangan transfer antar rekening yang diunggah.</div>'}</div>`;
+}
+
+// ---------- Excel hasil ----------
+$('bXls').onclick = async () => {
+  if (!D.rek.length && !D.slik.fas.length) { toast('Belum ada data.'); return; }
+  try {
+    const X = await loadXlsx(); const wb = X.utils.book_new();
+    const add = (nama, aoa) => X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), nama);
+    add('Ringkasan', [['ANALISA REKENING & SLIK'], [los ? (los.no + ' · ' + los.n) : 'Tanpa pengajuan'], ['Dibuat', new Date().toLocaleString('id-ID')], [], ['Omzet usaha / bln', Math.round(H.omzet)], ['Dana masuk bersih / bln', Math.round(H.crBersih)], ['Angsuran berjalan SLIK / bln', H.slikA ? Math.round(H.slikA.totalAngs) : ''], ['Margin laba asumsi', H.margin], [], ['TEMUAN'], ...H.tm.map(t => [t.lvl.toUpperCase(), t.teks])]);
+    if (H.rek.gab.length) add('Rekap Bulanan', [['Bulan', 'Kredit masuk', 'Antar rek. sendiri', 'Pencairan pinjaman', 'Numpang lewat', 'Dana masuk bersih', 'Omzet usaha', 'Perlu konfirmasi', 'Angsuran terbayar', 'Saldo rata-rata', 'Catatan'], ...H.rek.gab.map(g => [A.labelBulan(g.ym), g.cr, g.sendiri, g.pinjaman, g.pass, g.crBersih, g.omzet, g.cek, g.angsuran, g.rata != null ? Math.round(g.rata) : '', g.parsial ? 'data s/d tgl ' + g.hariData : ''])]);
+    if (H.kls.tx.length) add('Mutasi', [['Tanggal', 'Jam', 'Rekening', 'Uraian', 'Debet', 'Kredit', 'Saldo', 'Kategori', 'Dikoreksi analis', 'Tanda', 'Alasan'], ...H.kls.tx.slice().sort((a, b) => a.dh - b.dh).map(x => [x.t, x.j, (D.rek.find(r => r.id === x.rek) || {}).bank, x.k, x.d || '', x.c || '', x.sr != null ? x.sr : '', A.KAT[x.kat].l, x.diubah ? 'Ya' : '', x.flag.map(f => A.FLAG[f]).join(', '), x.cat.join(' · ')])]);
+    if (H.slikA) {
+      add('SLIK Fasilitas', [['Entitas', 'Kreditur', 'Jenis', 'Kategori', 'No akad', 'Plafon awal', 'Baki debet', 'Bunga %', 'Tenor', 'Angsuran/bln', 'Angsuran estimasi?', 'Mulai', 'Jatuh tempo', 'Kol', 'DPD', 'Kondisi', 'Aktif'], ...H.slikA.fas.map(f => [f.ent, f.kreditur, f.jenis, f.kat, f.akad, f.plafonAwal, f.baki, f.bunga, f.tenor, Math.round(f.angs || 0), f.angsEst ? 'Ya' : '', f.mulai, f.jt, f.kol, f.dpd, f.kondisi, f.aktif ? 'Ya' : 'Tidak'])]);
+      add('SLIK Indikator', [['Entitas', 'Kategori', 'Indikator', 'Jumlah', 'Menyala', 'Tindak lanjut'], ...H.slikA.entitas.flatMap(e => e.indikator.map(i => [e.nama, i.kat, i.nama, i.n, i.ya ? 'YA' : 'tidak', i.rek]))]);
+    }
+    if (H.tepat.length) add('Pencocokan', [['Entitas', 'Kreditur', 'Angsuran SLIK', 'Rata-rata terbayar', 'Telat maks (hari)', 'JT tanpa bayar', 'Pembayaran'], ...H.tepat.map(p => [p.f.ent, p.f.kreditur, Math.round(p.f.angs || 0), p.rataBayar ? Math.round(p.rataBayar) : '', p.telatMaks != null ? p.telatMaks : '', p.terlewat.join(', '), p.rinci.map(r => r.t + ' ' + r.rek + (r.telat != null ? ' (' + r.telat + 'h)' : '')).join('; ')])]);
+    X.writeFile(wb, 'Analisa_Rekening_SLIK' + (los ? '_' + los.no : '') + '.xlsx');
+  } catch (e) { toast('Gagal membuat Excel: ' + e.message); }
+};
+
+// ---------- simpan / muat ----------
+function ringkas() { return { omzet: Math.round(H.omzet), angs: H.slikA ? Math.round(H.slikA.totalAngs) : 0, temuan: H.tm.filter(t => t.lvl === 'bad' || t.lvl === 'warn').length, bulan: H.rek.gab.filter(g => !g.parsial).map(g => ({ ym: g.ym, omzet: Math.round(g.omzet) })) }; }
+async function simpan() {
+  if (!losId) return;
+  const b = $('bSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
+  const body = Object.assign({}, D, { ringkas: ringkas() });
+  const r = await api('/api/los/' + losId + '/analisa', { method: 'PUT', body: JSON.stringify(body) });
+  if (r.ok) { setKotor(false); toast('Analisa tersimpan di pengajuan ' + (los ? los.no : '') + '.'); }
+  else { b.disabled = false; b.textContent = 'Simpan perubahan'; toast('Gagal menyimpan: ' + (r.d.error || r.status)); }
+}
+$('bSimpan').onclick = simpan;
+async function init() {
+  if (losId) {
+    $('bSimpan').style.display = ''; setKotor(false);
+    $('lnkKalk').href = '/kalkulator?los=' + encodeURIComponent(losId);
+    const [r1, r2] = await Promise.all([api('/api/los/' + losId), api('/api/los/' + losId + '/analisa')]);
+    if (!r1.ok) { $('sub').textContent = 'Pengajuan tidak ditemukan: ' + (r1.d.error || r1.status); $('bSimpan').style.display = 'none'; }
+    else {
+      los = r1.d.item;
+      $('sub').innerHTML = esc(los.no) + ' · ' + esc((los.pemohon || {}).nama || '') + ' · ' + esc(({ modal_kerja: 'Modal Kerja', multiguna: 'Multiguna', bedah_hutang: 'Bedah Hutang', tanpa_jaminan: 'KTA', korporat: 'Korporat' })[(los.kredit || {}).produk] || (los.kredit || {}).produk || '') + ' ' + (los.kredit && los.kredit.plafon ? jt(los.kredit.plafon) : '') + ' · <a href="/los#' + esc(los.id) + '" style="color:var(--gold)">buka di Pipeline</a>';
+      document.title = 'Analisa ' + los.no + ' — BPR Karinamas Permai';
+      D.nama = (los.pemohon || {}).nama || '';
+    }
+    if (r2.ok && r2.d && r2.d.app === 'analisa-rekening-slik') {
+      D = Object.assign(D, r2.d); D.ubah = D.ubah || {}; D.slik = D.slik || { entitas: [], fas: [] };
+      if (r2.d.at) $('sub').innerHTML += ' · tersimpan ' + new Date(r2.d.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (r2.d.byN ? ' oleh ' + esc(r2.d.byN) : '');
+    }
+  }
+  $('aNama').value = D.nama || ''; $('aMargin').value = D.margin || 35;
+  render();
+}
+init();
+</script>
+</body>
+</html>
