@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env, params, data }) {
     const mak = await env.PENGAJUAN.get('km:' + k.id);
     if (mak) await env.PENGAJUAN.put('km:' + k.id, mak, { expirationTtl: 60 * 60 * 24 * RETENSI_MAK_HARI });
   }
-  await putKasus(env, k); await syncPengajuan(env, k);
+  await putKasus(env, k); await syncPengajuan(env, k, data.user);
   await log(env, data.user, aksi, `${k.n || k.u}: ${b.keputusan}${k.hasil && aksi === 'komite diputus' ? ' → ' + k.hasil.label : ''}`);
   return json({ ok: true, item: k });
 }

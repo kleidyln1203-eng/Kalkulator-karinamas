@@ -76,6 +76,18 @@
     <p class="hint">Aturan keputusan: semua Setuju → disetujui bulat; lebih dari separuh Tolak → tidak disetujui; tanpa Tolak tapi ada syarat → disetujui dengan syarat; mayoritas mendukung dengan sebagian Tolak → disetujui dengan syarat (mayoritas); selain itu → perlu rapat lanjutan. Plafon final = plafon terendah dari anggota yang mendukung.</p>
   </section>
   <section class="card">
+    <h2>SLA Pipeline Kredit</h2><p class="sub">Batas waktu tiap tahap dalam <b>hari kerja</b> (Senin–Jumat). Default mengikuti SOP BK-002-1 (SLA 20 Mei 2026): survey s/d SPPK maks 11 hari kerja. Libur nasional belum dihitung.</p>
+    <div id="slaBox" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px"></div>
+    <div class="acts" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pri" id="slaSave">Simpan SLA</button><button type="button" id="slaDef">Kembalikan ke SOP</button></div>
+    <p class="msg" id="mSla"></p>
+  </section>
+  <section class="card">
+    <h2>Backup & pindah server</h2><p class="sub">Unduh <b>semua</b> data (user, pipeline, dokumen, berkas kalkulator, komite, log) jadi satu file. Pakai untuk backup rutin dan waktu pindah ke server sendiri: di server baru login pakai kunci darurat, lalu Pulihkan dari file ini.</p>
+    <div class="note" style="margin-bottom:10px">⚠️ File backup berisi data pribadi nasabah dan hash password staf. Simpan di tempat terkunci (bukan grup chat / email pribadi). Pulihkan akan <b>menimpa</b> data dengan key yang sama.</div>
+    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="pri" id="bkExp">⬇ Unduh backup semua data</button><button type="button" id="bkImpBtn">⬆ Pulihkan dari file backup…</button><input type="file" id="bkImp" accept=".kbak,.jsonl,application/json" style="display:none"></div>
+    <p class="msg" id="mBk"></p>
+  </section>
+  <section class="card">
     <h2>Log aktivitas</h2><p class="sub">300 kejadian terakhir: login, ganti status, hapus data, perubahan user. Disimpan ±13 bulan.</p>
     <div class="wrap" style="max-height:460px"><table class="log"><thead><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>Keterangan</th></tr></thead><tbody id="lb"></tbody></table></div>
   </section>
@@ -84,7 +96,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tgl=iso=>{ if(!iso) return '-'; try{ return new Date(iso).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return '-'; } };
-let me=null, JAB=['CA','AO','PE Bisnis','Direksi','Lainnya'];
+let me=null, JAB=['CA','AO','PE Bisnis','Direksi','Admin Kredit & Legal','MR & Kepatuhan','PE Operasional','Teller / CS','Lainnya'];
 async function api(path,opt){ const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'content-type':'application/json'}},opt||{})); let d={}; try{ d=await r.json(); }catch(e){} if(r.status===401){ location.href='/'; } return {ok:r.ok, status:r.status, d}; }
 function setMsg(id,t,ok){ const m=$(id); m.textContent=t||''; m.className='msg '+(t?(ok?'ok':'bad'):''); }
 async function load(){
@@ -153,7 +165,46 @@ $('fAdd').addEventListener('submit',async e=>{
   setMsg('mAdd', r.ok?'User '+b.u+' dibuat. Kasih username & password awalnya langsung ke yang bersangkutan.':(r.d.error||'Gagal menambah user.'), r.ok);
   if(r.ok){ e.target.reset(); load(); loadLog(); }
 });
-api('/api/me').then(async r=>{ me=r.d.user||null; await load(); loadTiers(); loadLog(); });
+/* ---------- SLA LOS ---------- */
+const TAHAP_LOS=[['masuk','Permohonan & berkas',3],['slik','SLIK & screening',1],['survey','Survey',3],['analisa','Analisa & usulan',3],['mr','Opini MR & Kepatuhan',2],['komite','Komite kredit',1],['sppk','SPPK',2],['akad','Akad',5],['cair','Pencairan',1]];
+async function loadSla(){ if(!$('slaBox')) return; const r=await api('/api/los-config'); const sla=(r.d&&r.d.sla)||{}; renderSla(sla); }
+function renderSla(sla){ $('slaBox').innerHTML=TAHAP_LOS.map(([k,l,d])=>`<label>${esc(l)}<input type="number" min="0.5" max="60" step="0.5" data-sla="${k}" value="${esc(sla[k]||d)}"></label>`).join(''); }
+if($('slaSave')){
+  $('slaSave').onclick=async()=>{ const sla={}; document.querySelectorAll('[data-sla]').forEach(i=>sla[i.dataset.sla]=Number(i.value)); const r=await api('/api/los-config',{method:'PUT',body:JSON.stringify({sla})}); setMsg('mSla', r.ok?'SLA tersimpan.':(r.d.error||'Gagal menyimpan.'), r.ok); if(r.ok) loadLog(); };
+  $('slaDef').onclick=()=>{ renderSla(Object.fromEntries(TAHAP_LOS.map(([k,,d])=>[k,d]))); setMsg('mSla','Nilai SOP dimuat. Klik Simpan SLA untuk menerapkan.',true); };
+}
+/* ---------- Backup / pulihkan ---------- */
+const BK_PREFIX=['u:','cfg:','p:','los:','d:','lb:','k:','km:','l:'];
+if($('bkExp')) $('bkExp').onclick=async()=>{
+  const btn=$('bkExp'); btn.disabled=true; const parts=[JSON.stringify({app:'karinamas-backup',versi:1,dibuat:new Date().toISOString()})+'\n']; let n=0;
+  try{
+    for(const pf of BK_PREFIX){ let c='';
+      do{ setMsg('mBk','Mengambil data '+pf+' … ('+n+' item)',true);
+        const r=await api('/api/backup?prefix='+encodeURIComponent(pf)+(c?'&cursor='+encodeURIComponent(c):''));
+        if(!r.ok) throw new Error(r.d.error||('HTTP '+r.status));
+        r.d.items.forEach(it=>{ parts.push(JSON.stringify(it)+'\n'); n++; }); c=r.d.cursor;
+      }while(c);
+    }
+    const blob=new Blob(parts,{type:'application/octet-stream'}), d=new Date();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Backup_Karinamas_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.kbak'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    setMsg('mBk','Backup selesai: '+n+' item, '+(blob.size/1048576).toFixed(1)+' MB.',true); loadLog();
+  }catch(e){ setMsg('mBk','Backup gagal: '+e.message,false); }
+  btn.disabled=false;
+};
+if($('bkImpBtn')){ $('bkImpBtn').onclick=()=>$('bkImp').click(); $('bkImp').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!confirm('Pulihkan data dari "'+f.name+'"?\n\nData dengan key yang sama akan DITIMPA. Lanjutkan hanya di server baru / kalau memang mau mengembalikan backup.')) return;
+  let batch=[], size=0, total=0, ditulis=0, head=null, buf='';
+  const kirim=async akhir=>{ if(!batch.length && !akhir) return; const r=await api('/api/backup',{method:'POST',body:JSON.stringify({items:batch,akhir:!!akhir})}); if(!r.ok) throw new Error(r.d.error||('HTTP '+r.status)); ditulis+=r.d.ditulis; batch=[]; size=0; setMsg('mBk','Memulihkan… '+ditulis+' / '+total+' item',true); };
+  try{
+    const reader=f.stream().pipeThrough(new TextDecoderStream()).getReader();
+    const baris=async ln=>{ if(!ln.trim()) return; const o=JSON.parse(ln); if(!head){ head=o; if(o.app!=='karinamas-backup') throw new Error('Bukan file backup Karinamas.'); return; } batch.push(o); total++; size+=ln.length; if(size>6e6 || batch.length>=200) await kirim(false); };
+    for(;;){ const {value,done}=await reader.read(); if(done) break; buf+=value; let i; while((i=buf.indexOf('\n'))>=0){ const ln=buf.slice(0,i); buf=buf.slice(i+1); await baris(ln); } }
+    await baris(buf); await kirim(true);
+    setMsg('mBk','Pemulihan selesai: '+ditulis+' item ditulis. Muat ulang halaman.',true); load(); loadTiers(); loadSla();
+  }catch(err){ setMsg('mBk','Pemulihan berhenti: '+err.message+' ('+ditulis+' item sudah ditulis).',false); }
+}; }
+api('/api/me').then(async r=>{ me=r.d.user||null; await load(); loadTiers(); loadSla(); loadLog(); });
 </script>
 </body>
 </html>

@@ -13,7 +13,7 @@ export async function onRequestDelete({ env, params, data }) {
   if (k.status !== 'menunggu') return json({ error: 'Hanya pengajuan yang masih menunggu yang bisa ditarik.' }, 400);
   if (!(isAdmin(data) || (k.by === data.user.u && !Object.keys(k.votes).length))) return json({ error: 'Hanya pengaju (sebelum ada suara) atau Admin yang bisa menarik.' }, 403);
   k.status = 'ditarik'; k.putusAt = new Date().toISOString(); k.ditarikOleh = data.user.u;
-  await putKasus(env, k); await syncPengajuan(env, k);
+  await putKasus(env, k); await syncPengajuan(env, k, data.user);
   await env.PENGAJUAN.delete('km:' + k.id);
   await log(env, data.user, 'tarik komite', k.n || k.u);
   return json({ ok: true, item: k });

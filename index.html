@@ -36,6 +36,8 @@
   .tile p{margin:0;color:var(--soft);font-size:13.5px;line-height:1.55;flex:1}
   .cta{font-size:13px;font-weight:700;color:var(--gold-d);display:flex;align-items:center;gap:6px}
   a.tile:hover .cta{color:var(--ink)}
+  .tile.feat{grid-column:1/-1;background:linear-gradient(135deg,#fff 60%,#FBF3DC);border-color:#EAD9A6}
+  .mini{display:flex;gap:8px;flex-wrap:wrap}.mini span{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:#fff;border:1px solid var(--line);color:var(--soft)}.mini span.r{background:#FEE2E2;border-color:#FECACA;color:#B91C1C}
   .tile.soon{background:#FAFAFB;cursor:default}
   .tile.soon .ico{background:#EEF0F3;color:var(--faint)}
   .tile.soon .cta{color:var(--faint)}
@@ -64,6 +66,14 @@
 </div></section>
 <main>
   <div class="grid">
+    <a class="tile feat" href="/los">
+      <span class="badge gold" id="losBadge" style="display:none"></span>
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg></div>
+      <h2>Pipeline Kredit (LOS)</h2>
+      <p>Dari permohonan sampai pencairan: AO input & unggah dokumen, SLIK, survey, analisa, opini MR, komite, SPPK, akad, cair. Ada timeline, SLA sesuai SOP BK-002-1, dan peringatan kalau lewat batas.</p>
+      <div class="mini" id="losMini"></div>
+      <span class="cta">Buka pipeline →</span>
+    </a>
     <a class="tile" href="/kalkulator">
       <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></div>
       <h2>Kalkulator Analisa Kredit</h2>
@@ -102,7 +112,7 @@
     <div class="stat"><span>Berkas lewat 14 hari</span><strong>…</strong></div>
   </div>
 </main>
-<footer>Data di server hanya ringkasan pengajuan. NIK, telepon, alamat, foto dan dokumen tetap di file berkas masing-masing.</footer>
+<footer>Data pemohon & dokumen di Pipeline Kredit hanya bisa dibuka staf yang login. Jangan bagikan ulang lewat chat pribadi (UU PDP).</footer>
 <script>
 (function(){
   const h = new Date(Date.now()+7*3600e3).getUTCHours();
@@ -114,6 +124,12 @@
     document.getElementById('salam').textContent = sapa+', '+u.nama.split(' ')[0];
     document.getElementById('who').innerHTML = '<b>'+esc(u.nama)+'</b><span class="role">'+esc(u.role==='admin'?'Admin':u.jab)+'</span>';
     if(u.role==='admin') document.getElementById('adm').style.display='flex';
+    fetch('/api/los',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(L=>{ if(!L) return; import('/lib/los-core.js').then(C=>{
+      const xs=(L.items||[]).filter(x=>x.status==='proses'), sla=(L.cfg&&L.cfg.sla)||{};
+      const lewat=xs.filter(x=>C.slaInfo(x.mulai, sla[x.tahap]||1).lewat).length, saya=xs.filter(x=>x.ao===u.u||x.ca===u.u).length;
+      document.getElementById('losMini').innerHTML='<span>'+xs.length+' dalam proses</span>'+(saya?'<span>'+saya+' pegangan Anda</span>':'')+(lewat?'<span class="r">'+lewat+' lewat SLA</span>':'');
+      if(lewat){ const b=document.getElementById('losBadge'); b.textContent=lewat+' lewat SLA'; b.style.display=''; }
+    }).catch(()=>{}); }).catch(()=>{});
     fetch('/api/komite',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(k=>{ if(!k) return; const n=(k.items||[]).filter(x=>x.status==='menunggu'&&x.need.includes(u.u)&&!x.voted.includes(u.u)).length; if(n){ const b=document.getElementById('kmBadge'); b.textContent=n+' menunggu suara Anda'; b.style.display=''; } }).catch(()=>{});
   }).catch(()=>{});
   const jt = n => { n=n||0; if(n>=1e9) return 'Rp'+(n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M'; if(n>=1e6) return 'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt'; return 'Rp'+Math.round(n).toLocaleString('id-ID'); };

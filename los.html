@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Kredit (LOS) — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--line2:#F1F2F4;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;--night2:#181B22;
+    --ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#DBEAFE}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+  button,input,select,textarea{font:inherit}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20}
+  .top .in{max-width:1500px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}
+  .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav a,.nav button{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px;background:transparent;cursor:pointer}
+  .nav a:hover,.nav button:hover{border-color:var(--gold);color:var(--gold)}
+  .nav .new{background:var(--gold);color:#111;border-color:var(--gold)}.nav .new:hover{background:#E5BC4A;color:#111}
+  .who{font-size:12.5px;color:#C9CDD4;margin-right:4px}
+  main{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;cursor:pointer}
+  .kpi:hover{border-color:var(--gold)}
+  .kpi span{display:block;font-size:11.5px;color:var(--soft);font-weight:500}
+  .kpi strong{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+  .kpi small{font-size:11.5px;color:var(--faint)}
+  .kpi.bad{background:#FFF7F7;border-color:#FECACA}.kpi.bad strong{color:var(--bad)}
+  .kpi.dark{background:var(--night);border-color:var(--night);color:#fff}.kpi.dark span{color:#C9CDD4}.kpi.dark small{color:#9CA3AF}.kpi.dark strong{color:var(--gold)}
+  .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
+  .seg{display:inline-flex;background:#E9EBEF;border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--night);color:#fff}
+  .seg .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11px;margin-left:4px}.seg button.on .n{background:var(--gold);color:#111}
+  .tools input[type=search],.tools select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px}
+  .tools input[type=search]{width:220px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--soft);cursor:pointer;user-select:none}
+  .chip input{accent-color:var(--gold-d);margin:0}
+  .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .btn:hover{border-color:var(--gold)}.btn.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn.pri:hover{background:#1F2937}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#111}.btn.gold:hover{background:#E5BC4A}
+  .btn.bad{color:var(--bad)}.btn.bad:hover{border-color:var(--bad)}
+  .btn.sm{padding:5px 9px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  /* papan */
+  .board{display:grid;grid-template-columns:repeat(9,minmax(182px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+  .col{background:#ECEEF2;border-radius:12px;display:flex;flex-direction:column;min-height:300px}
+  .col-h{padding:10px 12px 8px;border-bottom:1px solid #DFE2E7}
+  .col-h b{font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .col-h b .n{font-size:11px;background:#fff;border-radius:9px;padding:1px 7px;color:var(--soft)}
+  .col-h small{display:block;font-size:11px;color:var(--soft);margin-top:3px}
+  .col-h small .r{color:var(--bad);font-weight:700}
+  .col-b{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:calc(100vh - 330px)}
+  .cd{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:3px solid #C7CBD3;border-radius:10px;padding:10px 11px;cursor:pointer}
+  .cd:hover{box-shadow:0 6px 16px rgba(16,24,40,.10);border-color:#D5D8DE}
+  .cd.ok{border-left-color:var(--ok)}.cd.dekat{border-left-color:#F59E0B}.cd.lewat{border-left-color:var(--bad)}
+  .cd-t{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+  .cd-t b{font-size:13.5px;line-height:1.3}
+  .cd small{display:block;color:var(--soft);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cd-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px}
+  .cd-f .amt{font-weight:700}.cd-f .ao{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+  .sla{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+  .sla.ok{background:var(--ok-bg);color:var(--ok)}.sla.dekat{background:var(--warn-bg);color:var(--warn)}.sla.lewat{background:var(--bad-bg);color:var(--bad)}
+  .empty{padding:20px 8px;text-align:center;color:var(--faint);font-size:12px}
+  /* tabel */
+  .tbl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);background:#FAFAFB;white-space:nowrap;position:sticky;top:0}
+  td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  tbody tr{cursor:pointer}tbody tr:hover{background:#FFFDF6}
+  .num{text-align:right;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .pill.proses{background:var(--blue-bg);color:var(--blue)}.pill.cair{background:var(--ok-bg);color:var(--ok)}.pill.tolak{background:var(--bad-bg);color:var(--bad)}.pill.batal{background:#F3F4F6;color:var(--soft)}
+  .pill.gold{background:var(--gold-bg);color:var(--gold-d)}
+  /* overlay */
+  .ov{position:fixed;inset:0;background:rgba(15,17,21,.55);z-index:50;display:none;justify-content:flex-end}
+  .ov.on{display:flex}
+  .drawer{background:var(--bg);width:min(1120px,100%);height:100%;overflow:auto;box-shadow:-20px 0 50px rgba(0,0,0,.25)}
+  .dh{background:var(--night);color:#fff;padding:16px 22px;position:sticky;top:0;z-index:3;border-bottom:2px solid var(--gold)}
+  .dh-r{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .dh h2{margin:4px 0 2px;font-size:21px}
+  .dh .sub{color:#C9CDD4;font-size:13px}
+  .x{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer;flex:none}
+  .x:hover{border-color:var(--gold);color:var(--gold)}
+  .assign{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:#C9CDD4;align-items:center}
+  .assign select{background:var(--night2);color:#fff;border:1px solid #2A2F3A;border-radius:7px;padding:4px 8px;font-size:12.5px}
+  .steps{display:grid;grid-template-columns:repeat(9,1fr);gap:0;background:#fff;border-bottom:1px solid var(--line);padding:16px 18px 14px}
+  @media (max-width:900px){.steps{grid-template-columns:repeat(5,1fr);row-gap:14px}}
+  .st{position:relative;text-align:center;padding:0 4px}
+  .st::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+  .st:first-child::before{display:none}
+  .st.done::before,.st.cur::before{background:var(--gold)}
+  .st .dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--faint)}
+  .st.done .dot{background:var(--gold);border-color:var(--gold);color:#111}
+  .st.cur .dot{background:var(--night);border-color:var(--night);color:var(--gold);box-shadow:0 0 0 4px var(--gold-bg)}
+  .st.cur.lewat .dot{box-shadow:0 0 0 4px var(--bad-bg);border-color:var(--bad)}
+  .st.stop .dot{background:var(--bad);border-color:var(--bad);color:#fff}
+  .st b{display:block;font-size:12px;margin-top:6px}
+  .st small{display:block;font-size:11px;color:var(--soft);margin-top:2px;line-height:1.35}
+  .dg{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:16px 22px 30px}
+  @media (max-width:900px){.dg{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .card h3{margin:0 0 10px;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card h3 .tag{font-size:11px;font-weight:600;color:var(--soft)}
+  .act{border:2px solid var(--gold);background:#FFFDF6}
+  .fl{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:10px}
+  .fl input,.fl select,.fl textarea{display:block;margin-top:4px;font-size:13.5px;font-weight:400;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+  .fl textarea{min-height:70px;resize:vertical}
+  .fl input:focus,.fl select:focus,.fl textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:560px){.row2,.row3{grid-template-columns:1fr}}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .msg{font-size:12.5px;margin-top:8px;min-height:1em}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+  .hint{color:var(--soft);font-size:12px;line-height:1.5}
+  .info{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--soft);line-height:1.5;margin-bottom:10px}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;font-size:13px}
+  .kv span{color:var(--soft)}.kv b{font-weight:600;word-break:break-word}
+  .sum{display:grid;gap:8px}
+  .sum div{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12.5px}
+  .sum div b{display:block;font-size:12px;color:var(--gold-d);margin-bottom:2px}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{position:relative;padding:0 0 14px 20px;font-size:12.5px}
+  .tl li::before{content:"";position:absolute;left:4px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .tl li::after{content:"";position:absolute;left:7.5px;top:15px;bottom:0;width:1px;background:var(--line)}
+  .tl li:last-child::after{display:none}
+  .tl b{font-size:13px}.tl time{color:var(--faint);font-size:11.5px;margin-left:4px}
+  .tl p{margin:2px 0 0;color:var(--soft);white-space:pre-wrap;word-break:break-word}
+  .docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+  .doc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;font-size:11.5px;display:flex;flex-direction:column}
+  .doc a.th{display:block;height:90px;background:#F3F4F6 center/cover no-repeat;text-decoration:none;color:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .doc div{padding:6px 8px}
+  .doc b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc small{color:var(--faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc .del{border:0;background:transparent;color:var(--bad);cursor:pointer;font-size:11px;padding:0;margin-top:2px}
+  .ceklist{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+  .ceklist span{font-size:11.5px;border-radius:999px;padding:3px 9px;background:#F3F4F6;color:var(--soft)}
+  .ceklist span.y{background:var(--ok-bg);color:var(--ok);font-weight:600}
+  .upl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .upl select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+  .warn{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:12.5px;color:#78350F}
+  .warn b{display:block;font-size:13px;margin-bottom:4px}.warn ul{margin:0;padding-left:18px}.warn li{margin:2px 0}.warn code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--warn)}
+  .ck{display:flex;flex-direction:column;gap:6px;margin:2px 0 12px}.ck label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.ck input{accent-color:var(--gold-d);margin-top:3px}
+  .wb{font-size:11px;margin-left:4px}
+  .closed{border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  .closed.cair{background:var(--ok-bg);color:#14532D}.closed.tolak{background:var(--bad-bg);color:#7F1D1D}.closed.batal{background:#F3F4F6;color:var(--soft)}
+  .closed b{font-size:16px;display:block}
+  /* modal form */
+  .modal{background:#fff;width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:16px;margin:auto;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+  #fm{justify-content:center;align-items:center;padding:12px}
+  .mh{background:var(--night);color:#fff;padding:16px 20px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+  .mh h2{margin:0;font-size:18px}
+  .mb{padding:18px 20px}
+  .mb h4{margin:6px 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+  .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:#fff}
+  .req{color:var(--bad)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:90;display:none;border:1px solid var(--gold)}
+  .loading{padding:60px;text-align:center;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div><p class="eb">PT BPR Karinamas Permai · Loan Origination System</p><h1>Pipeline Kredit</h1></div>
+  <div class="nav"><span class="who" id="who"></span><button class="new" id="btnBaru">＋ Pengajuan baru</button><a href="/kalkulator#dashboard">📊 Dashboard</a><a href="/komite">⚖ Komite</a><a href="/">⌂ Menu utama</a></div>
+</div></div>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="tools">
+    <div class="seg" id="tabs">
+      <button data-t="aktif" class="on">Dalam proses<span class="n" id="nAktif">0</span></button>
+      <button data-t="cair">Dicairkan<span class="n" id="nCair">0</span></button>
+      <button data-t="tutup">Ditolak / batal<span class="n" id="nTutup">0</span></button>
+      <button data-t="semua">Semua<span class="n" id="nSemua">0</span></button>
+    </div>
+    <input type="search" id="q" placeholder="Cari nama, usaha, no. LOS…">
+    <select id="fAo"><option value="">Semua AO</option></select>
+    <label class="chip"><input type="checkbox" id="fSaya"> Pegangan saya</label>
+    <label class="chip"><input type="checkbox" id="fLewat"> Lewat SLA</label>
+    <span class="sp"></span>
+    <div class="seg" id="view"><button data-v="papan" class="on">▦ Papan</button><button data-v="tabel">☰ Tabel</button></div>
+    <button class="btn sm" id="btnCsv">⬇ CSV</button>
+  </div>
+  <div id="papan" class="board"></div>
+  <div id="tabel" class="tbl" style="display:none"></div>
+</main>
+
+<div class="ov" id="ov"><div class="drawer" id="drawer"></div></div>
+<div class="ov" id="fm"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => n ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-';
+const jt = n => { n = n || 0; if (n >= 1e9) return 'Rp' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M'; if (n >= 1e6) return 'Rp' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt'; return n ? 'Rp' + Math.round(n).toLocaleString('id-ID') : 'Rp0'; };
+const tgl = iso => { if (!iso) return '-'; try { return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '-'; } };
+const tglP = iso => { if (!iso) return '-'; try { return iso.length === 10 ? new Date(iso + 'T12:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return '-'; } };
+const today = () => { const d = new Date(Date.now() + 7 * 3600e3); return d.toISOString().slice(0, 10); };
+const mk = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+const moneyIn = el => { const v = el.value.replace(/\D/g, ''); el.value = v ? Number(v).toLocaleString('id-ID') : ''; };
+const moneyVal = v => Number(String(v || '').replace(/\D/g, '')) || 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); }
+async function api(p, o) {
+  const r = await fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) { location.href = '/'; }
+  return { ok: r.ok, status: r.status, d };
+}
+
+let me = null, items = [], cfg = { sla: {} }, staf = [], tab = 'aktif', view = 'papan', cur = null;
+const slaOf = x => slaInfo(x.mulai, cfg.sla[x.tahap] || 1);
+const isAdmin = () => me && me.role === 'admin';
+
+/* ---------- daftar ---------- */
+async function load() {
+  const r = await api('/api/los');
+  if (!r.ok) { $('papan').innerHTML = '<div class="empty">Gagal memuat: ' + esc(r.d.error || r.status) + '</div>'; return; }
+  items = r.d.items || []; cfg = r.d.cfg || cfg;
+  const aos = [...new Map(items.filter(x => x.ao).map(x => [x.ao, x.aoN])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  const fa = $('fAo'), keep = fa.value;
+  fa.innerHTML = '<option value="">Semua AO</option>' + aos.map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join('');
+  fa.value = keep;
+  render();
+}
+function filtered(forTab = tab) {
+  const q = $('q').value.trim().toLowerCase(), ao = $('fAo').value, saya = $('fSaya').checked, lewat = $('fLewat').checked;
+  return items.filter(x => {
+    if (forTab === 'aktif' && x.status !== 'proses') return false;
+    if (forTab === 'cair' && x.status !== 'cair') return false;
+    if (forTab === 'tutup' && !['tolak', 'batal'].includes(x.status)) return false;
+    if (q && ![x.n, x.us, x.no, x.aoN, x.caN].join(' ').toLowerCase().includes(q)) return false;
+    if (ao && x.ao !== ao) return false;
+    if (saya && me && x.ao !== me.u && x.ca !== me.u) return false;
+    if (lewat && !(x.status === 'proses' && slaOf(x).lewat)) return false;
+    return true;
+  });
+}
+function stageDur(x, i) { // lama tahap ke-i (hari kerja) bila sudah selesai
+  const end = x.j && x.j[i]; if (!end) return null;
+  const start = i === 0 ? x.dibuat : (x.j[i - 1] || x.dibuat);
+  return hariKerja(start, new Date(end + (end.length === 16 ? ':00Z' : '')).getTime());
+}
+function renderKpi() {
+  const nowM = mk(new Date().toISOString());
+  const aktif = items.filter(x => x.status === 'proses');
+  const lewat = aktif.filter(x => slaOf(x).lewat);
+  const saya = me ? aktif.filter(x => x.ao === me.u || x.ca === me.u) : [];
+  const cair = items.filter(x => x.status === 'cair' && x.sel && mk(x.sel) === nowM);
+  const tutup = items.filter(x => ['tolak', 'batal'].includes(x.status) && x.sel && mk(x.sel) === nowM);
+  // SOP BK-002-1: survey s/d SPPK maks 11 hari kerja
+  const iS = TAHAP_KEYS.indexOf('slik'), iP = TAHAP_KEYS.indexOf(SOP_TARGET.sampai), tz = v => new Date(v + (v.length === 16 ? ':00Z' : '')).getTime();
+  const c90 = items.filter(x => x.j && x.j[iS] && x.j[iP] && Date.now() - tz(x.j[iP]) < 90 * 86400e3).map(x => hariKerja(new Date(tz(x.j[iS])).toISOString(), tz(x.j[iP])));
+  const avg = c90.length ? c90.reduce((a, b) => a + b, 0) / c90.length : 0, tepat = c90.filter(h => h <= SOP_TARGET.hari).length;
+  const k = [
+    ['aktif', 'Dalam proses', aktif.length + ' berkas', jt(aktif.reduce((s, x) => s + (x.pl || 0), 0)) + ' diajukan', 'dark'],
+    ['lewat', 'Lewat SLA', lewat.length + ' berkas', lewat.length ? 'klik untuk lihat' : 'semua tepat waktu', lewat.length ? 'bad' : ''],
+    ['saya', 'Pegangan saya', saya.length + ' berkas', 'AO / CA atas nama Anda', ''],
+    ['cair', 'Dicairkan bulan ini', jt(cair.reduce((s, x) => s + (x.fin || x.pl || 0), 0)), cair.length + ' debitur', ''],
+    ['tutup', 'Ditolak / batal bln ini', tutup.length + ' berkas', items.filter(x => x.status !== 'proses' && x.sel && mk(x.sel) === nowM).length ? Math.round(tutup.length / Math.max(1, cair.length + tutup.length) * 100) + '% dari yang diputus' : '-', ''],
+    ['tat', 'Survey → SPPK (SOP ' + SOP_TARGET.hari + ' hk)', c90.length ? fmtHari(avg) : '-', c90.length ? Math.round(tepat / c90.length * 100) + '% tepat waktu · ' + c90.length + ' berkas/90 hr' : 'belum ada data', c90.length && avg > SOP_TARGET.hari ? 'bad' : ''],
+  ];
+  $('kpis').innerHTML = k.map(a => `<button class="kpi ${a[4]}" data-k="${a[0]}"><span>${a[1]}</span><strong>${a[2]}</strong><small>${esc(a[3])}</small></button>`).join('');
+  $('kpis').querySelectorAll('.kpi').forEach(b => b.onclick = () => {
+    const kk = b.dataset.k;
+    $('fLewat').checked = kk === 'lewat'; $('fSaya').checked = kk === 'saya';
+    setTab(kk === 'cair' ? 'cair' : kk === 'tutup' ? 'tutup' : kk === 'tat' ? 'semua' : 'aktif');
+  });
+}
+function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); }
+function slaChip(x) {
+  if (x.status !== 'proses') return `<span class="pill ${x.status}">${esc(STATUS[x.status])}</span>`;
+  const s = slaOf(x); return `<span class="sla ${s.kode}" title="Sudah ${fmtHari(s.hari)} di tahap ini, SLA ${s.sla} hari kerja">${fmtHari(s.hari)}/${s.sla}</span>`;
+}
+function render() {
+  renderKpi();
+  $('nAktif').textContent = filtered('aktif').length; $('nCair').textContent = filtered('cair').length; $('nTutup').textContent = filtered('tutup').length; $('nSemua').textContent = filtered('semua').length;
+  const xs = filtered();
+  $('papan').style.display = view === 'papan' ? '' : 'none'; $('tabel').style.display = view === 'tabel' ? '' : 'none';
+  if (view === 'papan') {
+    const cols = TAHAP.map(t => ({ t, xs: [] }));
+    const extra = [];
+    xs.forEach(x => { const c = cols.find(c => c.t.k === x.tahap); if (x.status === 'proses' && c) c.xs.push(x); else extra.push(x); });
+    // rata-rata lama tiap tahap (dari pengajuan yang tahap itu sudah selesai, 90 hari terakhir)
+    const avg = TAHAP.map((t, i) => { const d = items.filter(x => Date.now() - new Date(x.dibuat).getTime() < 90 * 86400e3).map(x => stageDur(x, i)).filter(v => v != null); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : null; });
+    let html = cols.map((c, i) => {
+      c.xs.sort((a, b) => slaOf(b).hari / slaOf(b).sla - slaOf(a).hari / slaOf(a).sla);
+      const lw = c.xs.filter(x => slaOf(x).lewat).length;
+      return `<section class="col"><div class="col-h"><b>${i + 1}. ${esc(c.t.label)} <span class="n">${c.xs.length}</span></b>
+        <small>${jt(c.xs.reduce((s, x) => s + (x.pl || 0), 0))} · SLA ${cfg.sla[c.t.k] || c.t.sla} hk${avg[i] != null ? ' · rata² ' + fmtHari(avg[i]) : ''}${lw ? ' · <span class="r">' + lw + ' lewat</span>' : ''}</small></div>
+        <div class="col-b">${c.xs.map(card).join('') || '<div class="empty">Kosong</div>'}</div></section>`;
+    }).join('');
+    if (tab !== 'aktif') {
+      // tab selesai: tampilkan sebagai satu daftar kartu
+      html = `<section class="col" style="grid-column:1/-1"><div class="col-h"><b>${esc({ cair: 'Dicairkan', tutup: 'Ditolak / batal', semua: 'Semua (selesai & ditutup)' }[tab])} <span class="n">${extra.length}</span></b><small>${jt(extra.reduce((s, x) => s + (x.fin || x.pl || 0), 0))}</small></div>
+        <div class="col-b" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));max-height:none">${extra.map(card).join('') || '<div class="empty">Kosong</div>'}</div></section>` + (tab === 'semua' ? html : '');
+    }
+    $('papan').innerHTML = html;
+  } else {
+    const rows = xs.slice().sort((a, b) => String(b.up).localeCompare(String(a.up)));
+    $('tabel').innerHTML = `<table><thead><tr><th>No. LOS</th><th>Pemohon</th><th>Produk</th><th class="num">Plafon</th><th>AO</th><th>CA</th><th>Tahap</th><th>Di tahap / SLA</th><th>Umur</th><th>Update</th></tr></thead><tbody>${rows.map(x => `<tr data-id="${esc(x.id)}">
+      <td class="mono">${esc(x.no)}</td><td><b>${esc(x.n)}</b>${x.us ? '<br><small class="hint">' + esc(x.us) + '</small>' : ''}</td><td>${esc(PRODUK[x.p] || x.p)}</td>
+      <td class="num">${rp(x.pl)}${x.fin && x.fin !== x.pl ? '<br><small class="hint">' + (x.status === 'cair' ? 'cair ' : 'setuju ') + rp(x.fin) + '</small>' : ''}</td>
+      <td>${esc(x.aoN)}</td><td>${esc(x.caN || '-')}</td><td>${esc(tahapLabel(x.tahap))}</td><td>${slaChip(x)}</td>
+      <td>${fmtHari(hariKerja(x.dibuat, x.sel ? new Date(x.sel).getTime() : Date.now()))}</td><td><small class="hint">${tgl(x.up)}</small></td></tr>`).join('') || '<tr><td colspan="10" class="empty">Tidak ada data.</td></tr>'}</tbody></table>`;
+  }
+  document.querySelectorAll('[data-id]').forEach(e => e.onclick = () => { location.hash = e.dataset.id; });
+}
+function card(x) {
+  const s = x.status === 'proses' ? slaOf(x).kode : '';
+  return `<button class="cd ${s}" data-id="${esc(x.id)}"><div class="cd-t"><b>${esc(x.n)}${x.w ? `<span class="wb" title="${x.w} catatan SOP">⚠️</span>` : ''}${x.jp && x.jp !== 'Baru' ? ` <span class="pill gold" style="font-size:10px">${esc(x.jp)}</span>` : ''}</b>${slaChip(x)}</div>
+    <small>${esc([x.us, PRODUK[x.p] || x.p].filter(Boolean).join(' · '))}</small>
+    <div class="cd-f"><span class="amt">${jt(x.status === 'proses' ? x.pl : (x.fin || x.pl))}</span><span class="ao">AO ${esc((x.aoN || '-').split(' ')[0])}${x.caN ? ' · CA ' + esc(x.caN.split(' ')[0]) : ''}</span></div>
+    ${x.status !== 'proses' && x.al ? `<small style="margin-top:6px">${esc(x.al)}</small>` : ''}</button>`;
+}
+function csv() {
+  const xs = filtered(); const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['No LOS', 'Pemohon', 'Usaha', 'Produk', 'Plafon diajukan', 'Plafon setuju/cair', 'Tenor', 'AO', 'CA', 'Tahap', 'Status', 'Hari kerja di tahap', 'SLA', 'Dibuat', 'Selesai', 'Alasan'];
+  const rows = xs.map(x => { const s = slaOf(x); return [x.no, x.n, x.us, PRODUK[x.p] || x.p, x.pl, x.fin || '', x.tn, x.aoN, x.caN, tahapLabel(x.tahap), STATUS[x.status], x.status === 'proses' ? s.hari.toFixed(1).replace('.', ',') : '', s.sla, (x.dibuat || '').slice(0, 10), (x.sel || '').slice(0, 10), x.al]; });
+  const blob = new Blob(['﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Pipeline_LOS_' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- form pengajuan baru / ubah ---------- */
+function stafOpts(sel, jab, kosong) {
+  const xs = staf.slice().sort((a, b) => (b.jab === jab) - (a.jab === jab) || String(a.nama).localeCompare(String(b.nama)));
+  return (kosong ? `<option value="">${kosong}</option>` : '') + xs.map(s => `<option value="${esc(s.u)}" ${s.u === sel ? 'selected' : ''}>${esc(s.nama)}${s.jab ? ' (' + esc(s.jab) + ')' : ''}</option>`).join('');
+}
+function openForm(x) {
+  const p = x ? x.pemohon : { jenis: 'Perorangan' }, k = x ? x.kredit : {};
+  const edit = !!x;
+  $('modal').innerHTML = `<div class="mh"><h2>${edit ? 'Ubah data pengajuan' : 'Pengajuan kredit baru'}</h2><button class="x" id="fmX">×</button></div>
+  <form class="mb" id="frm" autocomplete="off">
+    <div class="info">🔒 Data pribadi nasabah tersimpan di server sistem kredit (khusus staf yang login) dan hanya dipakai untuk proses kredit (UU PDP). Jangan kirim ulang lewat WhatsApp pribadi.</div>
+    <h4>Pemohon</h4>
+    <div class="row2"><label class="fl">Jenis pemohon<select name="jenis"><option ${p.jenis !== 'Badan usaha' ? 'selected' : ''}>Perorangan</option><option ${p.jenis === 'Badan usaha' ? 'selected' : ''}>Badan usaha</option></select></label>
+      <label class="fl">Nama pemohon / perusahaan <span class="req">*</span><input name="nama" value="${esc(p.nama)}" maxlength="80" required></label></div>
+    <div class="row3"><label class="fl">NIK (16 digit)<input name="nik" value="${esc(p.nik)}" inputmode="numeric" maxlength="16"></label>
+      <label class="fl">Tanggal lahir<input name="tglLahir" type="date" value="${esc(p.tglLahir || '')}"></label>
+      <label class="fl">No. HP<input name="hp" value="${esc(p.hp)}" inputmode="tel" maxlength="20"></label></div>
+    <label class="fl">Alamat domisili<input name="alamat" value="${esc(p.alamat)}" maxlength="200"></label>
+    <div class="row3"><label class="fl">Sumber penghasilan<select name="tipe"><option value="Pengusaha" ${p.tipe !== 'Karyawan' ? 'selected' : ''}>Pengusaha / wiraswasta</option><option value="Karyawan" ${p.tipe === 'Karyawan' ? 'selected' : ''}>Karyawan</option></select></label>
+      <label class="fl">Nama usaha / perusahaan tempat kerja<input name="usaha" value="${esc(p.usaha)}" maxlength="80"></label>
+      <label class="fl">Bidang usaha / jabatan<input name="bidang" value="${esc(p.bidang)}" maxlength="80"></label></div>
+    <div class="row3"><label class="fl">Lama usaha / bekerja<input name="lamaUsaha" value="${esc(p.lamaUsaha)}" maxlength="30" placeholder="mis. 5 tahun"></label></div>
+    <h4>Permohonan kredit</h4>
+    <div class="row3"><label class="fl">Jenis permohonan<select name="jenisPermohonan">${JENIS_PERMOHONAN.map(j => `<option ${(k.jenisPermohonan || 'Baru') === j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
+      <label class="fl">Produk <span class="req">*</span><select name="produk" required><option value="">— pilih —</option>${Object.entries(PRODUK).map(([v, l]) => `<option value="${v}" ${k.produk === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="fl">Tujuan penggunaan<input name="tujuan" value="${esc(k.tujuan)}" maxlength="200"></label></div>
+    <div class="row2"><label class="fl">Plafon diajukan (Rp) <span class="req">*</span><input name="plafon" class="money" value="${k.plafon ? Number(k.plafon).toLocaleString('id-ID') : ''}" inputmode="numeric" required></label>
+      <label class="fl">Tenor (bulan) <span class="req">*</span><input name="tenor" type="number" min="1" max="360" value="${esc(k.tenor || '')}" required></label></div>
+    <div class="row3"><label class="fl">Jenis agunan <span class="req">*</span><select name="jenisAgunan"><option value="">— pilih —</option>${JENIS_AGUNAN.map(j => `<option ${k.jenisAgunan === j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
+      <label class="fl">Uraian & lokasi agunan<input name="agunan" value="${esc(k.agunan)}" maxlength="200" placeholder="mis. SHM 120 m², Cikarang Utara"></label>
+      <label class="fl">Taksiran nilai agunan (Rp)<input name="taksiran" class="money" value="${k.taksiran ? Number(k.taksiran).toLocaleString('id-ID') : ''}" inputmode="numeric"></label></div>
+    <div id="fmWarn"></div>
+    ${edit ? '' : `<h4>Penugasan</h4><div class="row2"><label class="fl">AO pemilik data <span class="req">*</span><select name="ao" required>${stafOpts(me && me.jab === 'AO' ? me.u : '', 'AO', '— pilih AO —')}</select></label>
+      <label class="fl">CA yang menganalisa<select name="ca">${stafOpts('', 'CA', '— belum ditentukan —')}</select></label></div>
+      <p class="hint">Setelah tersimpan, unggah dokumen minimal KTP + KK (badan usaha: KTP pengurus + legalitas) sebelum minta SLIK (BK-004-2).</p>`}
+    <div class="msg" id="fmMsg"></div>
+  </form>
+  <div class="mf"><button class="btn" id="fmBatal">Batal</button>${edit ? '<button class="btn pri" id="fmSimpan">Simpan perubahan</button>' : '<button class="btn gold" id="fmDraft">Simpan & unggah dokumen →</button>'}</div>`;
+  $('fm').classList.add('on');
+  const f = $('frm');
+  f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => moneyIn(el)));
+  f.nik.addEventListener('input', () => { f.nik.value = f.nik.value.replace(/\D/g, '').slice(0, 16); });
+  const close = () => { $('fm').classList.remove('on'); if (location.hash === '#baru') history.replaceState(null, '', location.pathname); };
+  $('fmX').onclick = close; $('fmBatal').onclick = close;
+  const body = () => ({
+    pemohon: { jenis: f.jenis.value, nama: f.nama.value, nik: f.nik.value, tglLahir: f.tglLahir.value, hp: f.hp.value, alamat: f.alamat.value, tipe: f.tipe.value, usaha: f.usaha.value, bidang: f.bidang.value, lamaUsaha: f.lamaUsaha.value },
+    kredit: { jenisPermohonan: f.jenisPermohonan.value, produk: f.produk.value, plafon: moneyVal(f.plafon.value), tenor: Number(f.tenor.value) || 0, tujuan: f.tujuan.value, jenisAgunan: f.jenisAgunan.value, agunan: f.agunan.value, taksiran: moneyVal(f.taksiran.value) },
+  });
+  const go = async (kirim, btn) => {
+    const m = $('fmMsg'); m.className = 'msg'; m.textContent = 'Menyimpan…'; btn.disabled = true;
+    const b = body(); let r;
+    if (edit) r = await api('/api/los/' + x.id, { method: 'PATCH', body: JSON.stringify(b) });
+    else { b.ao = f.ao.value; b.ca = f.ca.value; r = await api('/api/los', { method: 'POST', body: JSON.stringify(b) }); }
+    btn.disabled = false;
+    if (!r.ok) { m.className = 'msg bad'; m.textContent = r.d.error || 'Gagal menyimpan.'; return; }
+    close(); await load();
+    toast(edit ? 'Perubahan tersimpan.' : 'Pengajuan ' + r.d.item.no + ' dibuat.');
+    if (edit) openDetail(x.id); else location.hash = r.d.item.id;
+  };
+  if (edit) $('fmSimpan').onclick = e => go(false, e.target);
+  else $('fmDraft').onclick = e => go(false, e.target);
+  const warn = () => { const w = cekSop(body()); $('fmWarn').innerHTML = w.length ? `<div class="warn"><b>⚠️ Perlu perhatian (cek SOP)</b><ul>${w.map(a => `<li>${esc(a.t)} <code>${esc(a.ref)}</code></li>`).join('')}</ul></div>` : ''; };
+  f.addEventListener('input', warn); f.addEventListener('change', warn); warn();
+  setTimeout(() => f.nama.focus(), 50);
+}
+
+/* ---------- detail ---------- */
+async function openDetail(id) {
+  $('ov').classList.add('on'); document.body.style.overflow = 'hidden';
+  if (!cur || cur.item.id !== id) $('drawer').innerHTML = '<div class="loading">Memuat…</div>';
+  const r = await api('/api/los/' + id);
+  if (!r.ok) { $('drawer').innerHTML = `<div class="dh"><div class="dh-r"><h2>Tidak ditemukan</h2><button class="x" id="dX">×</button></div></div><div class="loading">${esc(r.d.error || '')}</div>`; $('dX').onclick = closeDetail; return; }
+  cur = r.d; cfg = r.d.cfg || cfg; renderDetail();
+}
+function closeDetail() { $('ov').classList.remove('on'); document.body.style.overflow = ''; cur = null; if (location.hash) history.replaceState(null, '', location.pathname); }
+function stepper(x) {
+  const ci = TAHAP_KEYS.indexOf(x.tahap);
+  return TAHAP.map((t, i) => {
+    const j = x.jalur[t.k] || {};
+    let cls = '', sub = '';
+    if (j.selesai) { cls = 'done'; sub = tglP(j.selesai) + '<br>' + fmtHari(hariKerja(j.mulai, new Date(j.selesai).getTime())); }
+    else if (i === ci) {
+      if (x.status === 'proses') { const s = slaInfo(j.mulai || x.dibuat, cfg.sla[t.k] || t.sla); cls = 'cur' + (s.lewat ? ' lewat' : ''); sub = `<span class="sla ${s.kode}">${fmtHari(s.hari)} / SLA ${s.sla}</span>`; }
+      else if (x.status !== 'cair') { cls = 'stop'; sub = esc(STATUS[x.status]); }
+    } else sub = 'SLA ' + (cfg.sla[t.k] || t.sla) + ' hk';
+    return `<div class="st ${cls}"><div class="dot">${cls === 'done' ? '✓' : cls === 'stop' ? '✕' : i + 1}</div><b>${esc(t.label)}</b><small>${sub}</small></div>`;
+  }).join('');
+}
+const F = {
+  d: (n, l, v, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<input type="date" name="${n}" value="${esc(v || '')}"></label>`,
+  t: (n, l, v, ph, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<input name="${n}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"></label>`,
+  m: (n, l, v, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<input name="${n}" class="money" inputmode="numeric" value="${v ? Number(v).toLocaleString('id-ID') : ''}"></label>`,
+  n: (n, l, v, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<input name="${n}" type="number" min="0" value="${esc(v || '')}"></label>`,
+  a: (n, l, v, ph, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<textarea name="${n}" placeholder="${esc(ph || '')}">${esc(v || '')}</textarea></label>`,
+  s: (n, l, opts, v, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<select name="${n}"><option value="">— pilih —</option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`,
+};
+function actionCard(d) {
+  const x = d.item, t = x.tahap, o = x.isi[t] || {}, next = TAHAP_KEYS[TAHAP_KEYS.indexOf(t) + 1];
+  const nextL = next ? tahapLabel(next) : 'selesai', T = TAHAP.find(a => a.k === t) || {};
+  const ja = x.kredit.jenisAgunan || '', adaAgunan = !/Tanpa agunan|Deposito/.test(ja), kendaraan = /BPKB/.test(ja);
+  const cb = (n, l, v, show = true) => show ? `<label><input type="checkbox" name="${n}" ${v ? 'checked' : ''}> <span>${l}</span></label>` : '';
+  let body = '', selesaiBtn = `<button class="btn gold" data-aksi="selesai">✓ Selesai → ${esc(nextL)}</button>`, simpan = true, kunci = '';
+  if (t === 'masuk') {
+    const ada = new Set(x.docs.map(a => a.jenis)), wajib = dokWajibSlik(x);
+    const daftar = [...wajib, 'Surat nikah / cerai', 'NPWP', ...(/Sertipikat/.test(ja) ? ['PBB + bukti bayar (STTS)', 'Dokumen agunan (SHM/BPKB/dll)'] : /BPKB/.test(ja) ? ['Dokumen agunan (SHM/BPKB/dll)'] : []), 'Keterangan penghasilan / slip gaji'];
+    body = `<div class="info">AO / CS: catat kelengkapan berkas (Form Checklist BK-002-1F02), wawancara singkat, jelaskan plafon, tenor, bunga, biaya provisi/administrasi/notaris, denda & pembatalan. Berkas data primer lengkap maks <b>3 hari kerja</b>.</div>
+      <div class="ceklist">${[...new Set(daftar)].map(j => `<span class="${ada.has(j) ? 'y' : ''}">${ada.has(j) ? '✓ ' : ''}${esc(j)}${wajib.includes(j) ? ' *' : ''}</span>`).join('')}</div><p class="hint">* wajib sebelum minta SLIK (BK-004-2). Unggah di kotak Dokumen.</p>`;
+    selesaiBtn = `<button class="btn gold" data-aksi="selesai">Kirim ke Adm Kredit untuk SLIK →</button>`; simpan = false;
+  } else if (t === 'slik') {
+    body = `<div class="info">Adm Kredit ajukan ke IT/SLIK lewat Buku Register, hasil maks <b>1 hari kerja</b>. Cukup catat hasilnya di sini: file iDeb <b>tidak</b> diunggah (POJK 18/POJK.03/2017, BK-004-2). PE Bisnis yang memutuskan terima/tolak dan menentukan survey.</div>
+      <div class="row2">${F.d('tgl', 'Tanggal cek SLIK', o.tgl || today(), 1)}${F.s('kol', 'Kolektibilitas terburuk', KOL, o.kol, 1)}</div>
+      <div class="row2">${F.n('fasilitas', 'Jumlah fasilitas aktif', o.fasilitas)}${F.m('baki', 'Total baki debet (Rp)', o.baki)}</div>
+      ${F.a('catatan', 'Catatan SLIK', o.catatan, 'mis. 2 fasilitas di bank umum lancar, 1 kartu kredit kol 2 tahun lalu')}
+      ${F.t('petugasSurvey', 'Petugas survey (ditentukan PE Bisnis)', o.petugasSurvey, pelaksanaSurvey(x.kredit.plafon), 1)}
+      <p class="hint">Ketentuan BK-002-4 untuk ${rp(x.kredit.plafon)}: <b>${esc(pelaksanaSurvey(x.kredit.plafon))}</b>.</p>`;
+    selesaiBtn = boleh(me, 'slik') ? '<button class="btn gold" data-aksi="selesai">✓ Terima permohonan → Survey</button>' : '';
+    if (!boleh(me, 'slik')) kunci = 'Keputusan terima / tolak oleh PE Bisnis atau Direksi. Anda bisa simpan hasil SLIK.';
+  } else if (t === 'survey') {
+    body = `<div class="info">Survey maks <b>3 hari kerja</b> setelah data primer lengkap. Pelaksana: ${esc((x.isi.slik && x.isi.slik.petugasSurvey) || pelaksanaSurvey(x.kredit.plafon))}.</div>
+      <div class="row3">${F.d('jadwal', 'Jadwal survey', o.jadwal)}${F.d('tgl', 'Tanggal survey', o.tgl, 1)}${F.t('petugas', 'Petugas', o.petugas || (x.isi.slik && x.isi.slik.petugasSurvey), 'mis. Rina (CA) + Andi (AO)')}</div>
+      <div class="ck">${cb('fotoRumah', 'Dokumentasi rumah nasabah & jalan lingkungan', o.fotoRumah)}${cb('fotoAgunan', 'Dokumentasi barang jaminan', o.fotoAgunan, adaAgunan)}
+        ${cb('cekFisik', 'Cek fisik kendaraan, gesek nomor rangka & mesin, cocokkan dengan BPKB/STNK (BK-002-3)', o.cekFisik, kendaraan)}${cb('cekBpkb', 'Cek keabsahan BPKB online (offline ke POLDA bila meragukan)', o.cekBpkb, kendaraan)}</div>
+      ${F.a('catatan', 'Ringkasan hasil survey', o.catatan, 'Kondisi usaha & keuangan, karakter, cek lingkungan, verifikasi agunan…', 1)}
+      <p class="hint">Unggah foto di kotak Dokumen dengan jenis "Foto survey" (wajib) / "Foto agunan".</p>`;
+  } else if (t === 'analisa') {
+    body = `<div class="info">CA membuat analisa (laporan maks <b>3 hari kerja</b> dari tanggal survey) dan verifikasi hasil survey lewat telepon; PE Bisnis membuat appraisal agunan & memo usulan. Tahap ini <b>selesai otomatis</b> waktu MAK di-generate di kalkulator.</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a>${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
+      <div class="ck">${cb('verifTelp', 'Hasil survey sudah diverifikasi lewat telepon (OTS bila perlu)', o.verifTelp)}</div>
+      ${F.a('usulan', 'Memo usulan PE Bisnis (resume & perkiraan kemampuan nasabah)', o.usulan)}
+      <details><summary class="hint" style="cursor:pointer">Selesaikan manual (MAK dibuat di luar sistem)</summary><div style="margin-top:10px">${F.m('rk', 'Plafon rekomendasi CA (Rp)', o.rk, 1)}${F.a('catatan', 'Catatan', o.catatan)}</div></details>`;
+  } else if (t === 'mr') {
+    const an = x.isi.analisa || {};
+    body = `<div class="info">PE MR & Kepatuhan memberi opini maks <b>2 hari kerja</b>. Rekomendasi CA: <b>${rp(an.rk)}</b>${d.adaBerkas ? ` · <a href="/kalkulator?los=${esc(x.id)}">buka analisa & MAK</a>` : ''}.</div>
+      <div class="row2">${F.s('opini', 'Opini', OPINI_MR, o.opini, 1)}${F.d('tgl', 'Tanggal opini', o.tgl || today(), 1)}</div>
+      ${F.a('catatan', 'Catatan risiko & kepatuhan', o.catatan, 'mis. kepatuhan BMPK, APU-PPT, risiko konsentrasi, catatan agunan')}`;
+    if (!boleh(me, 'mr')) { selesaiBtn = ''; kunci = 'Opini diisi oleh MR & Kepatuhan atau Direksi.'; }
+  } else if (t === 'komite') {
+    const k = d.komite;
+    const bisa = boleh(me, 'komite');
+    body = `<div class="info">Komite maks <b>1 hari kerja</b> dari opini MR. ${k ? `Komite Online: <b>${esc({ menunggu: 'menunggu suara (' + k.voted + '/' + k.need + ')', rapat: 'perlu rapat lanjutan', ditarik: 'ditarik', setuju: 'disetujui', syarat: 'disetujui dengan syarat', tolak: 'ditolak' }[k.status] || k.status)}</b>. ` : 'Belum diajukan ke Komite Online. '}Hasil Komite Online masuk otomatis; kalau diputus lewat rapat tatap muka, isi hasilnya di bawah.</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/komite#${esc(x.id)}">⚖ Buka di Komite Online</a>${!k || k.status === 'ditarik' ? `<a class="btn" href="/kalkulator?los=${esc(x.id)}">🧮 Ajukan dari kalkulator</a>` : ''}</div>
+      ${bisa && !(k && k.status === 'menunggu') ? `<details ${k && k.status === 'rapat' ? 'open' : ''}><summary class="hint" style="cursor:pointer">Isi hasil rapat komite (Direksi / PE Bisnis / Admin)</summary><div style="margin-top:10px">
+        <div class="row2">${F.s('keputusan', 'Keputusan', ['Disetujui', 'Disetujui dengan syarat'], o.keputusan, 1)}${F.d('tgl', 'Tanggal rapat', o.tgl || today(), 1)}</div>
+        <div class="row2">${F.m('plafon', 'Plafon disetujui (Rp)', o.plafon || (x.isi.analisa && x.isi.analisa.rk) || x.kredit.plafon, 1)}${F.n('tenor', 'Tenor disetujui (bulan)', o.tenor || x.kredit.tenor, 1)}</div>
+        ${F.a('catatan', 'Syarat / catatan komite', o.catatan)}<p class="hint">Kalau komite menolak, pakai tombol Tolak di bawah.</p></div></details>` : ''}`;
+    if (!bisa || (k && k.status === 'menunggu')) { selesaiBtn = ''; simpan = false; }
+  } else if (t === 'sppk') {
+    const km = x.isi.komite || {};
+    body = `<div class="info">Adm Kredit & Legal kirim SPPK maks <b>2 hari kerja</b> dari hasil komite. Keputusan: <b>${esc(km.keputusan || '-')}</b> · ${rp(x.fin)}${km.tenor ? ' / ' + km.tenor + ' bln' : ''}. Kalau nasabah setuju, nasabah menyerahkan jaminan asli ke Adm Kredit (BK-002-5).</div>
+      <div class="row3">${F.t('noSppk', 'No. SPPK', o.noSppk)}${F.d('tgl', 'Tanggal SPPK dikirim', o.tgl || today(), 1)}${F.d('tglKembali', 'Tanggal disetujui nasabah', o.tglKembali, 1)}</div>
+      <div class="ck">${cb('jaminanAsli', 'Jaminan asli sudah diterima Adm Kredit dan diregister ke petugas brankas agunan', o.jaminanAsli, adaAgunan)}</div>${F.a('catatan', 'Catatan', o.catatan)}`;
+  } else if (t === 'akad') {
+    const saran = saranPengikatan(ja, x.fin || x.kredit.plafon);
+    body = `${x.fin ? `<div class="info">Plafon disetujui <b>${rp(x.fin)}</b>${x.isi.komite && x.isi.komite.tenor ? ' · ' + x.isi.komite.tenor + ' bulan' : ''}.${saran ? ' Pengikatan sesuai kebijakan: <b>' + esc(saran) + '</b> (BK-001-5).' : ''} Akad sertipikat menunggu jadwal notaris ± 1 minggu (BK-002-6).</div>` : ''}
+      <div class="row3">${F.d('tgl', 'Tanggal akad', o.tgl, 1)}${F.t('noPK', 'No. Perjanjian Kredit', o.noPK, '', 1)}${F.s('pengikatan', 'Jenis pengikatan', PENGIKATAN, o.pengikatan, adaAgunan)}</div>
+      ${F.t('notaris', 'Notaris / PPAT', o.notaris)}
+      <div class="ck">${cb('verifDok', 'Direksi/PIC sudah verifikasi KTP, KK, surat nikah asli & membacakan PK (hak, kewajiban, sanksi/denda)', o.verifDok)}${cb('dokumentasi', 'Foto / video penandatanganan sudah diambil & disimpan', o.dokumentasi)}</div>
+      ${F.a('catatan', 'Catatan (cover note, asuransi, dll)', o.catatan)}`;
+  } else if (t === 'cair') {
+    body = `<div class="info">Adm Kredit serahkan berkas akad lengkap + tanda terima jaminan ke PE Operasional; PE Operasional verifikasi & tanda tangan perintah bayar ke Teller (BK-002-7). Dana dibukukan dulu ke rekening tabungan debitur di BPR Karinamas (BK-002-1).</div>
+      <div class="row3">${F.d('tgl', 'Tanggal cair', o.tgl || today(), 1)}${F.m('nominal', 'Nominal dicairkan (Rp)', o.nominal || x.fin, 1)}${F.t('noRek', 'No. rekening pinjaman / tabungan', o.noRek)}</div>
+      <div class="ck">${cb('verifPEO', 'Berkas akad & tanda terima jaminan sudah diverifikasi PE Operasional', o.verifPEO)}</div>${F.a('catatan', 'Catatan', o.catatan)}`;
+    selesaiBtn = boleh(me, 'cair') ? '<button class="btn gold" data-aksi="selesai">✓ Tandai sudah cair</button>' : '';
+    if (!boleh(me, 'cair')) kunci = 'Konfirmasi pencairan oleh PE Operasional / Direksi. Anda bisa simpan isian.';
+  }
+  const tolakBtn = boleh(me, 'tolak') || (t === 'komite' && boleh(me, 'komite')) ? '<button class="btn bad sm" data-aksi="tolak">✕ Tolak</button>' : '';
+  return `<div class="card act"><h3>Tindakan: ${esc(T.label)} <span class="tag">oleh ${esc(T.oleh || '')} · SLA ${cfg.sla[t] || T.sla} hk</span></h3>
+    <form id="actF" autocomplete="off">${body}</form>
+    ${kunci ? `<p class="hint" style="margin:0 0 8px">🔒 ${esc(kunci)}</p>` : ''}
+    <div class="acts">${selesaiBtn}${simpan ? '<button class="btn" data-aksi="simpan">Simpan isian</button>' : ''}<span class="sp" style="flex:1"></span>
+      ${tolakBtn}<button class="btn sm" data-aksi="batal">Batal / mundur</button></div>
+    <div class="msg" id="actMsg"></div></div>`;
+}
+function closedCard(x) {
+  const lbl = { cair: '✓ Sudah dicairkan', tolak: '✕ Ditolak', batal: 'Batal / nasabah mundur' }[x.status];
+  const c = x.isi.cair || {};
+  return `<div class="closed ${x.status}"><b>${lbl}</b>${x.status === 'cair' ? `${rp(c.nominal || x.fin)} pada ${tglP(c.tgl)} · total proses ${fmtHari(hariKerja(x.dibuat, new Date(x.selesaiAt).getTime()))}` : `di tahap ${esc(tahapLabel(x.tahap))}: ${esc(x.alasan)}`}
+    ${isAdmin() ? '<div class="acts" style="margin-top:10px"><button class="btn sm" data-aksi="mundur">↺ Buka kembali (Admin)</button></div>' : ''}<div class="msg" id="actMsg"></div></div>`;
+}
+function ringkasTahap(x) {
+  const o = x.isi, out = [];
+  const add = (k, s) => { if (s) out.push(`<div><b>${esc(tahapLabel(k))}</b>${s}</div>`); };
+  if (o.slik) add('slik', esc([o.slik.tgl && tglP(o.slik.tgl), o.slik.kol && 'Kol ' + o.slik.kol, o.slik.fasilitas ? o.slik.fasilitas + ' fasilitas' : '', o.slik.baki ? 'baki ' + rp(o.slik.baki) : ''].filter(Boolean).join(' · ')) + (o.slik.catatan ? '<br>' + esc(o.slik.catatan) : ''));
+  if (o.survey) add('survey', esc([o.survey.jadwal && 'jadwal ' + tglP(o.survey.jadwal), o.survey.tgl && 'survey ' + tglP(o.survey.tgl), o.survey.petugas].filter(Boolean).join(' · ')) + (o.survey.catatan ? '<br>' + esc(o.survey.catatan) : ''));
+  if (o.analisa && (o.analisa.rk || o.analisa.usulan)) add('analisa', (o.analisa.rk ? 'Rekomendasi CA ' + rp(o.analisa.rk) + (o.analisa.otomatis ? ' (dari MAK)' : '') : '') + (o.analisa.verifTelp ? ' · verifikasi telepon ✓' : '') + (o.analisa.usulan ? '<br>Usulan PE: ' + esc(o.analisa.usulan) : '') + (o.analisa.catatan ? '<br>' + esc(o.analisa.catatan) : ''));
+  if (o.mr && o.mr.opini) add('mr', esc(o.mr.opini) + (o.mr.tgl ? ' · ' + tglP(o.mr.tgl) : '') + (o.mr.catatan ? '<br>' + esc(o.mr.catatan) : ''));
+  if (o.komite && o.komite.keputusan) add('komite', esc(o.komite.keputusan) + ' · ' + rp(o.komite.plafon) + ' / ' + (o.komite.tenor || '-') + ' bln' + (o.komite.online ? ' · Komite Online' : ' · rapat ' + tglP(o.komite.tgl)) + (o.komite.catatan ? '<br>' + esc(o.komite.catatan) : ''));
+  if (o.sppk && o.sppk.tgl) add('sppk', esc([o.sppk.noSppk && 'No ' + o.sppk.noSppk, 'dikirim ' + tglP(o.sppk.tgl), o.sppk.tglKembali && 'disetujui ' + tglP(o.sppk.tglKembali), o.sppk.jaminanAsli && 'jaminan asli diterima'].filter(Boolean).join(' · ')));
+  if (o.akad && o.akad.tgl) add('akad', esc([tglP(o.akad.tgl), o.akad.noPK && 'PK ' + o.akad.noPK, o.akad.pengikatan, o.akad.notaris].filter(Boolean).join(' · ')));
+  if (o.cair && o.cair.tgl) add('cair', esc([tglP(o.cair.tgl), rp(o.cair.nominal), o.cair.noRek && 'rek ' + o.cair.noRek].filter(Boolean).join(' · ')));
+  return out.join('') || '<p class="hint" style="margin:0">Belum ada isian tahap.</p>';
+}
+function renderDetail() {
+  const d = cur, x = d.item, p = x.pemohon, k = x.kredit;
+  const bisaUbah = x.status === 'proses' && (isAdmin() || TAHAP_KEYS.indexOf(x.tahap) < TAHAP_KEYS.indexOf('komite'));
+  const bisaAssign = x.status === 'proses';
+  const nikM = p.nik ? p.nik.slice(0, 6) + '••••••' + p.nik.slice(-4) : '-';
+  $('drawer').innerHTML = `<div class="dh"><div class="dh-r"><div><p class="eb">${esc(x.no)} · <span class="pill ${x.status}" style="vertical-align:1px">${esc(x.status === 'proses' ? tahapLabel(x.tahap) : STATUS[x.status])}</span></p>
+    <h2>${esc(p.nama)}</h2><div class="sub">${esc([p.usaha, PRODUK[k.produk]].filter(Boolean).join(' · '))} · ${rp(k.plafon)} / ${k.tenor} bln${x.fin ? ' · <b style="color:var(--gold)">' + (x.status === 'cair' ? 'cair ' : 'disetujui ') + rp(x.fin) + '</b>' : ''}</div></div><button class="x" id="dX" title="Tutup">×</button></div>
+    <div class="assign"><span>AO: ${bisaAssign ? `<select id="asAo">${stafOpts(x.ao && x.ao.u, 'AO')}</select>` : '<b>' + esc(x.ao ? x.ao.nama : '-') + '</b>'}</span>
+      <span>CA: ${bisaAssign ? `<select id="asCa">${stafOpts(x.ca && x.ca.u, 'CA', '— belum ditentukan —')}</select>` : '<b>' + esc(x.ca ? x.ca.nama : '-') + '</b>'}</span>
+      <span>Dibuat ${tgl(x.dibuat)} oleh ${esc(x.byNama)}</span><span>Umur ${fmtHari(hariKerja(x.dibuat, x.selesaiAt ? new Date(x.selesaiAt).getTime() : Date.now()))}</span></div></div>
+  <div class="steps">${stepper(x)}</div>
+  <div class="dg"><div>
+    ${(() => { const w = cekSop(x); return w.length ? `<div class="warn"><b>⚠️ Catatan kesesuaian SOP (${w.length})</b><ul>${w.map(a => `<li>${esc(a.t)} <code>${esc(a.ref)}</code></li>`).join('')}</ul></div>` : ''; })()}
+    ${x.status === 'proses' ? actionCard(d) : closedCard(x)}
+    <div class="card"><h3>Dokumen <span class="tag">${x.docs.length} file · foto dikecilkan otomatis</span></h3>
+      ${x.status === 'proses' || isAdmin() ? `<div class="upl"><select id="docJenis">${JENIS_DOK.map(j => `<option>${esc(j)}</option>`).join('')}</select>
+        <input type="file" id="docFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple style="display:none"><button class="btn sm pri" id="docBtn">⬆ Unggah foto / PDF</button><span class="hint" id="docMsg"></span></div>` : ''}
+      <div class="docs">${x.docs.slice().reverse().map(a => `<div class="doc"><a class="th" href="/api/los/${esc(x.id)}/doc/${esc(a.id)}" target="_blank" rel="noopener" ${a.type.startsWith('image/') ? `style="background-image:url('/api/los/${esc(x.id)}/doc/${esc(a.id)}')"` : ''}>${a.type === 'application/pdf' ? 'PDF' : ''}</a>
+        <div><b title="${esc(a.nama)}">${esc(a.jenis)}</b><small title="${esc(a.nama)}">${esc(a.nama)}</small><small>${esc((a.byNama || a.by).split(' ')[0])} · ${tglP(a.at)} · ${Math.max(1, Math.round(a.size / 1024))} KB</small>
+        ${(isAdmin() || (a.by === me.u && x.status === 'proses')) ? `<button class="del" data-doc="${esc(a.id)}">Hapus</button>` : ''}</div></div>`).join('') || '<p class="hint">Belum ada dokumen.</p>'}</div></div>
+  </div><div>
+    <div class="card"><h3>Data pemohon & kredit ${bisaUbah ? '<button class="btn sm" id="btnUbah">✎ Ubah</button>' : ''}</h3>
+      <div class="kv"><span>Jenis</span><b>${esc(p.jenis)}${p.tipe ? ' · ' + esc(p.tipe) : ''} · permohonan ${esc(k.jenisPermohonan || 'Baru')}</b>${p.tglLahir ? `<span>Tgl lahir</span><b>${tglP(p.tglLahir)} (${Math.floor((Date.now() - new Date(p.tglLahir).getTime()) / (365.25 * 86400e3))} th)</b>` : ''}<span>NIK</span><b class="mono" id="nikV" title="Klik untuk tampilkan" style="cursor:pointer">${esc(nikM)}</b><span>No. HP</span><b>${esc(p.hp || '-')}</b>
+      <span>Alamat</span><b>${esc(p.alamat || '-')}</b><span>Usaha</span><b>${esc([p.usaha, p.bidang].filter(Boolean).join(' · ') || '-')}</b><span>Lama usaha</span><b>${esc(p.lamaUsaha || '-')}</b>
+      <span>Produk</span><b>${esc(PRODUK[k.produk] || '-')}</b><span>Plafon / tenor</span><b>${rp(k.plafon)} / ${k.tenor} bln</b><span>Tujuan</span><b>${esc(k.tujuan || '-')}</b>
+      <span>Agunan</span><b>${esc([k.jenisAgunan, k.agunan].filter(Boolean).join(' · ') || '-')}${k.taksiran ? ' · taksiran ' + rp(k.taksiran) + (k.plafon ? ' (plafon ' + Math.round(k.plafon / k.taksiran * 100) + '%)' : '') : ''}</b></div></div>
+    <div class="card"><h3>Hasil per tahap</h3><div class="sum">${ringkasTahap(x)}</div></div>
+    <div class="card"><h3>Timeline <span class="tag">${x.ev.length} catatan</span></h3>
+      ${x.status === 'proses' ? `<div class="upl" style="margin-bottom:12px"><input id="noteIn" placeholder="Tambah catatan (mis. nasabah minta tunda survey)…" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:180px"><button class="btn sm" id="noteBtn">Catat</button></div>` : ''}
+      <ul class="tl">${x.ev.slice().reverse().map(e => `<li><b>${esc(e.a)}</b><time>${tgl(e.t)} · ${esc(e.n)}</time>${e.k ? '<p>' + esc(e.k) + '</p>' : ''}</li>`).join('')}</ul></div>
+    ${isAdmin() ? `<div class="card"><h3>Admin</h3><div class="acts">${x.status === 'proses' && x.tahap !== 'masuk' ? '<button class="btn sm" data-aksi="mundur">↩ Mundur 1 tahap</button>' : ''}<button class="btn sm bad" id="btnHapus">🗑 Hapus pengajuan</button></div><p class="hint">Hapus = data, dokumen dan berkas kalkulator ikut terhapus permanen.</p></div>` : ''}
+  </div></div>`;
+  wireDetail();
+}
+function wireDetail() {
+  const x = cur.item;
+  $('dX').onclick = closeDetail;
+  const nv = $('nikV'); if (nv && x.pemohon.nik) nv.onclick = () => { nv.textContent = nv.textContent.includes('•') ? x.pemohon.nik : x.pemohon.nik.slice(0, 6) + '••••••' + x.pemohon.nik.slice(-4); };
+  document.querySelectorAll('#actF .money').forEach(el => el.addEventListener('input', () => moneyIn(el)));
+  if ($('btnUbah')) $('btnUbah').onclick = () => openForm(x);
+  ['asAo', 'asCa'].forEach(id => { const s = $(id); if (s) s.onchange = async () => {
+    const r = await api('/api/los/' + x.id, { method: 'PATCH', body: JSON.stringify({ [id === 'asAo' ? 'ao' : 'ca']: s.value }) });
+    if (!r.ok) { toast(r.d.error || 'Gagal'); return; } toast('Penugasan diperbarui.'); cur.item = r.d.item; renderDetail(); load();
+  }; });
+  document.querySelectorAll('[data-aksi]').forEach(b => b.onclick = () => aksi(b.dataset.aksi, b));
+  if ($('noteBtn')) { const go = async () => { const v = $('noteIn').value.trim(); if (!v) return; const r = await api('/api/los/' + x.id + '/tahap', { method: 'POST', body: JSON.stringify({ aksi: 'catat', catatan: v }) }); if (!r.ok) { toast(r.d.error || 'Gagal'); return; } cur.item = r.d.item; renderDetail(); };
+    $('noteBtn').onclick = go; $('noteIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+  if ($('docBtn')) { $('docBtn').onclick = () => $('docFile').click(); $('docFile').onchange = e => upload([...e.target.files]); }
+  document.querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => {
+    if (!confirm('Hapus dokumen ini?')) return;
+    const r = await api('/api/los/' + x.id + '/doc/' + b.dataset.doc, { method: 'DELETE' }); if (!r.ok) { toast(r.d.error || 'Gagal'); return; }
+    openDetail(x.id); load();
+  });
+  if ($('btnHapus')) $('btnHapus').onclick = async () => {
+    if (prompt('Ketik HAPUS untuk menghapus permanen pengajuan ' + x.no + ' (' + x.pemohon.nama + ') beserta dokumennya.') !== 'HAPUS') return;
+    const r = await api('/api/los/' + x.id, { method: 'DELETE' }); if (!r.ok) { toast(r.d.error || 'Gagal'); return; }
+    closeDetail(); toast('Pengajuan dihapus.'); load();
+  };
+}
+async function aksi(a, btn) {
+  const x = cur.item, m = $('actMsg'), f = $('actF');
+  const isi = {};
+  if (f) f.querySelectorAll('[name]').forEach(el => { isi[el.name] = el.type === 'checkbox' ? el.checked : el.classList.contains('money') ? moneyVal(el.value) : el.value; });
+  const body = { aksi: a, tahap: x.tahap, isi };
+  if (a === 'tolak' || a === 'batal') {
+    const iT = TAHAP_KEYS.indexOf(x.tahap);
+    const biaya = a === 'batal' ? (iT >= TAHAP_KEYS.indexOf('akad') ? '\n\nCatatan SOP: kalau PK sudah ditandatangani, nasabah wajib melunasi + biaya yang sudah terjadi.' : iT >= TAHAP_KEYS.indexOf('sppk') ? '\n\nCatatan SOP: batal di tahap SPPK setelah jaminan diserahkan dikenakan penggantian biaya & biaya notaris.' : '\n\nCatatan SOP: batal sebelum SPPK tidak dikenakan biaya.') : '';
+    const c = prompt((a === 'tolak' ? 'Alasan penolakan (wajib):' : 'Alasan batal / nasabah mundur (wajib):') + biaya); if (c == null) return; body.catatan = c;
+  }
+  if (a === 'mundur') {
+    const c = prompt(x.status === 'proses' ? 'Kembalikan ke tahap sebelumnya. Alasan:' : 'Buka kembali pengajuan ini. Alasan:'); if (c == null) return; body.catatan = c;
+  }
+  if (a === 'selesai' && x.tahap === 'cair' && !confirm('Tandai ' + x.pemohon.nama + ' sudah dicairkan ' + rp(isi.nominal) + '?')) return;
+  if (m) { m.className = 'msg'; m.textContent = 'Menyimpan…'; }
+  if (btn) btn.disabled = true;
+  const r = await api('/api/los/' + x.id + '/tahap', { method: 'POST', body: JSON.stringify(body) });
+  if (btn) btn.disabled = false;
+  if (!r.ok) { if (m) { m.className = 'msg bad'; m.textContent = r.d.error || 'Gagal.'; } else toast(r.d.error || 'Gagal'); if (r.status === 409) openDetail(x.id); return; }
+  cur.item = r.d.item; await openDetail(x.id); load();
+  toast(a === 'simpan' ? 'Isian tersimpan.' : a === 'selesai' ? (r.d.item.status === 'cair' ? 'Pencairan dicatat. 🎉' : 'Lanjut ke ' + tahapLabel(r.d.item.tahap) + '.') : 'Tersimpan.');
+}
+// foto dikecilkan dulu (maks 1600 px, JPEG) supaya hemat penyimpanan
+async function kecilkan(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 350 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file); const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { return file; }
+}
+async function upload(files) {
+  const x = cur.item, msg = $('docMsg'), jenis = $('docJenis').value; let n = 0, err = '';
+  for (const f0 of files) {
+    msg.textContent = 'Mengunggah ' + (n + 1) + '/' + files.length + '…';
+    const f = await kecilkan(f0);
+    if (f.size > 8 * 1024 * 1024) { err = f0.name + ' lebih dari 8 MB.'; continue; }
+    const r = await fetch('/api/los/' + x.id + '/doc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': f.type, 'x-nama': encodeURIComponent(f.name), 'x-jenis': jenis }, body: f });
+    if (r.ok) n++; else { try { err = (await r.json()).error; } catch (e) { err = 'Gagal (' + r.status + ')'; } }
+  }
+  await openDetail(x.id); load();
+  toast(n + ' dokumen terunggah.' + (err ? ' ' + err : ''));
+}
+
+/* ---------- init ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'baru') { if (staf.length) openForm(null); return; }
+  if (/^[a-z0-9-]{8,64}$/.test(h)) openDetail(h); else if ($('ov').classList.contains('on')) closeDetail();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+document.querySelectorAll('#view button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('#view button').forEach(c => c.classList.toggle('on', c === b)); try { localStorage.setItem('los_view', view); } catch (e) {} render(); });
+['q', 'fAo', 'fSaya', 'fLewat'].forEach(id => $(id).addEventListener('input', render));
+$('btnCsv').onclick = csv;
+$('btnBaru').onclick = () => { location.hash = 'baru'; if (location.hash === '#baru') openForm(null); };
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('fm').classList.contains('on')) $('fm').classList.remove('on'); else if ($('ov').classList.contains('on')) closeDetail(); } });
+window.addEventListener('hashchange', route);
+try { const v = localStorage.getItem('los_view'); if (v === 'tabel') { view = 'tabel'; document.querySelectorAll('#view button').forEach(c => c.classList.toggle('on', c.dataset.v === 'tabel')); } } catch (e) {}
+(async () => {
+  const [m, s] = await Promise.all([api('/api/me'), api('/api/staf')]);
+  me = m.d.user; staf = s.d.items || [];
+  if (me) $('who').textContent = me.nama + (me.role === 'admin' ? ' · Admin' : me.jab ? ' · ' + me.jab : '');
+  await load(); route();
+  setInterval(() => { if (!$('ov').classList.contains('on') && !$('fm').classList.contains('on')) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

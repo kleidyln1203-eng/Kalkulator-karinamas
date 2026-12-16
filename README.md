@@ -13,5 +13,22 @@ Login per user (username + password), dikelola Admin di `/admin` (tambah user, r
 Komite sirkuler tanpa tatap muka (`/komite`). CA klik "Ajukan ke Komite Online" setelah Generate MAK; anggota komite ditentukan dari Pengaturan Komite (BWMK) di `/admin` berdasarkan plafon rekomendasi. Keputusan final dihitung otomatis setelah semua anggota memberi suara, status di dashboard ikut berubah, dan hasilnya bisa diambil ke bagian Keputusan Rapat Komite di kalkulator.
 Dokumen MAK disimpan di KV hanya untuk komite: terhapus otomatis 14 hari setelah diputus (maks. 30 hari kalau belum diputus), atau langsung saat pengajuan ditarik.
 
+## Pipeline Kredit (LOS) — `/los`
+Alur mengikuti SOP BK-002-1 "Prosedur Pemberian Kredit" (SLA 20 Mei 2026):
+Permohonan & berkas (3 HK) → SLIK & screening (1) → Survey (3) → Analisa & usulan (3) → Opini MR & Kepatuhan (2) → Komite (1) → SPPK (2) → Akad (5) → Pencairan (1). SLA bisa diubah Admin di `/admin`.
+- Dokumen minimal sebelum SLIK: KTP + KK (badan usaha: KTP pengurus + legalitas) sesuai BK-004-2. File iDeb SLIK tidak diunggah.
+- Wewenang: terima/tolak di SLIK = PE Bisnis/Direksi; opini MR = MR & Kepatuhan/Direksi; hasil rapat komite manual = Direksi/PE Bisnis; konfirmasi cair = PE Operasional/Direksi. Admin selalu boleh.
+- Analisa: tombol di pipeline membuka `/kalkulator?los=<id>`. Simpan berkas tersimpan di server; Generate MAK otomatis menyelesaikan tahap Analisa.
+- Komite Online baru bisa diajukan setelah opini MR tercatat; hasilnya otomatis memindahkan pengajuan ke SPPK (atau Ditolak).
+- Peringatan SOP otomatis: tenor > 60 bln (BK-002-18), plafon > 70% taksiran (BK-001-7/BK-002-12), usia saat lunas (BK-002-2), wilayah black list & profesi kategori khusus (BK-002-12), emas maks 3 bln/Rp30 jt (BK-002-25), take over > Rp100 jt (BK-002-35).
+
+Penyimpanan (Workers KV `PENGAJUAN`): `los:` pengajuan, `d:` dokumen, `lb:` berkas kalkulator, `cfg:los` SLA.
+
+## Backup & pindah ke server sendiri
+1. `/admin` → **Unduh backup semua data** (file `.kbak`, isinya data pribadi: simpan di tempat terkunci).
+2. Di server baru: jalankan kode yang sama dengan `npx wrangler pages dev . --kv PENGAJUAN --binding KALK_PASS=<kunci darurat>` (atau workerd), login `admin` + kunci darurat.
+3. `/admin` → **Pulihkan dari file backup** → pilih file `.kbak`. Semua user, pipeline, dokumen, komite ikut pindah.
+Catatan regulasi: penempatan sistem elektronik & data nasabah wajib memenuhi POJK 75/POJK.03/2016 (TI BPR) dan UU 27/2022 (PDP). Cek versi terbaru.
+
 ## Update
 Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.

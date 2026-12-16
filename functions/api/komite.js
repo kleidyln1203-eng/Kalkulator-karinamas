@@ -1,5 +1,6 @@
 // Komite online: daftar kasus (GET) dan pengajuan ke komite (POST)
 import { json, log } from '../../lib/auth.js';
+import { getLos, TAHAP_KEYS, tahapLabel } from '../../lib/los.js';
 import { getCfg, tierFor, getKasus, putKasus, anggotaInfo, syncPengajuan, RETENSI_MAK_HARI, MAKS_TUNGGU_HARI } from '../../lib/komite.js';
 const ID_RE = /^[a-z0-9-]{8,64}$/;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -22,6 +23,10 @@ export async function onRequestPost({ request, env, data }) {
   const lama = await getKasus(env, b.id);
   if (lama && lama.status === 'menunggu' && Object.keys(lama.votes).length) return json({ error: 'Pengajuan ini sedang diproses komite dan sudah ada yang memberi suara. Minta Admin menarik pengajuan dulu kalau mau diajukan ulang.' }, 409);
   if (lama && ['setuju', 'syarat', 'tolak'].includes(lama.status)) return json({ error: 'Pengajuan ini sudah diputus komite.' }, 409);
+  const los = await getLos(env, b.id);
+  if (los && los.status === 'proses' && TAHAP_KEYS.indexOf(los.tahap) < TAHAP_KEYS.indexOf('komite'))
+    return json({ error: 'Di Pipeline Kredit pengajuan ini masih di tahap "' + tahapLabel(los.tahap) + '". Sesuai SOP BK-002-1, ajukan ke komite setelah Opini MR & Kepatuhan dicatat.' }, 409);
+  if (los && los.status !== 'proses') return json({ error: 'Pengajuan ini sudah ditutup di Pipeline Kredit (' + los.status + ').' }, 409);
   const rk = num(b.rk), pl = num(b.pl);
   const cfg = await getCfg(env), tier = tierFor(cfg, rk || pl);
   if (!tier || !tier.anggota || !tier.anggota.length) return json({ error: 'Admin belum mengatur anggota komite untuk plafon ini (menu Kelola User → Pengaturan Komite).' }, 400);
@@ -40,7 +45,7 @@ export async function onRequestPost({ request, env, data }) {
     k.adaMak = true; k.makFoto = !!b.makFoto;
   }
   await putKasus(env, k);
-  await syncPengajuan(env, k);
+  await syncPengajuan(env, k, data.user);
   await log(env, data.user, 'ajukan komite', `${k.n || k.u} · ${k.tier} · ${need.map(x => x.u).join(', ')}`);
   return json({ ok: true, item: k, retensiHari: RETENSI_MAK_HARI });
 }

@@ -1,4 +1,5 @@
 // Dashboard pengajuan: hanya DATA RINGKAS (tanpa NIK, telepon, alamat, foto, dokumen).
+import { dariKalkulator } from '../../lib/los.js';
 // Disimpan di Workers KV (binding: PENGAJUAN). Akses sudah dijaga login di _middleware.js.
 const ID_RE = /^[a-z0-9-]{8,64}$/;
 const STATUS_MANUAL = ['', 'Dicairkan', 'Ditolak', 'Batal / Mundur'];
@@ -20,7 +21,7 @@ export function clean(b, prev, by) {
   return {
     id: b.id,
     n: str(b.n, 'n'), u: str(b.u, 'u'), p: str(b.p, 'p'), ca: str(b.ca, 'ca'), ao: str(b.ao, 'ao'),
-    pl: num(b.pl), rk: num(b.rk), st: str(b.st, 'st'), no: str(b.no, 'no'),
+    pl: num(b.pl), rk: num(b.rk), st: str(b.st, 'st'), no: str(b.no, 'no') || (prev && prev.no) || '',
     sm: prev && STATUS_MANUAL.includes(prev.sm) ? prev.sm : '',
     smAt: prev && prev.smAt ? prev.smAt : '',
     a: activity(prev),
@@ -56,5 +57,6 @@ export async function onRequestPost({ request, env, data }) {
   while (size() > 940 && rec.a.length > 1) rec.a.shift();
   if (!rec.n && !rec.u) return json({ error: 'Nama pemohon kosong.' }, 400);
   await env.PENGAJUAN.put(key, JSON.stringify(rec), { metadata: rec });
+  try { await dariKalkulator(env, b.id, data && data.user, b); } catch (e) { /* LOS tidak boleh menggagalkan simpan */ }
   return json({ ok: true, item: rec });
 }

@@ -308,6 +308,9 @@
   .mak-preview th,.mak-preview td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap;}
   .mak-preview th{background:var(--paper-deep);text-align:left;}
   .mak-preview td.n{text-align:right;font-family:var(--font-mono);}
+  #losBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 16px;background:#FBF3DC;border-bottom:1px solid #E9D59A;color:#5B4307;font-size:13px}
+  #losBar.warn{background:#FEF3C7;color:#78350F}#losBar.bad{background:#FEE2E2;color:#7F1D1D}
+  #losBar span{flex:1;min-width:260px}#losBar a,#losBar button{font:inherit;font-size:12.5px;font-weight:700;color:#111827;background:#fff;border:1px solid #D9C27A;border-radius:7px;padding:5px 10px;text-decoration:none;cursor:pointer}
   #lockBanner{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#1F2A22;color:#fff;font-size:13px;font-family:var(--font-sans);transition:background .2s}
   #lockBanner.open{background:#7A5200}
   #lockBanner.flash{background:#9B1C14}
@@ -4962,7 +4965,7 @@ function berkasCek(data){
   return (h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
 let berkasTampered=false;
-const LOCK_ALLOW='#dashOverlay, #dashBtn, .komite-online-box, #guideOverlay, #saveNag, .dash-nav, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
+const LOCK_ALLOW='#losBar, #dashOverlay, #dashBtn, .komite-online-box, #guideOverlay, #saveNag, .dash-nav, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
 function isLocked(){ const k=state.mak&&state.mak.kunci; return !!(k && !k.terbuka); }
 function lockBlock(e){
   if(!isLocked()) return;
@@ -5035,6 +5038,7 @@ function dashStatusAuto(){
   return fv ? 'Draft · '+fv : 'Draft';
 }
 function dashEnsureId(){
+  if(state.mak && state.mak.losId){ state.mak.pengajuanId = state.mak.losId; return; }
   // id terikat ke nama debitur: kalau CA ganti ke debitur lain tanpa reload, buat entri baru (bukan menimpa)
   const norm = v => (v||'').toLowerCase().replace(/\s+/g,' ').trim();
   const key = norm(makV('namaDebitur')) ? 'd:'+norm(makV('namaDebitur')) : (norm(makV('namaUsaha')) ? 'u:'+norm(makV('namaUsaha')) : '');
@@ -5341,7 +5345,8 @@ function dashClose(){ if(location.hash==='#dashboard') history.replaceState(null
   if(!DASH_ONLINE){ btn.disabled=true; btn.title='Dashboard hanya tersedia di versi online (kalkulator-karinamas.pages.dev)'; }
   btn.addEventListener('click',dashOpen);
   const nav=document.createElement('div'); nav.className='dash-nav';
-  if(DASH_ONLINE){ const home=document.createElement('a'); home.href='/'; home.className='dash-btn dash-btn-ghost'; home.textContent='⌂ Menu utama'; nav.appendChild(home); }
+  if(DASH_ONLINE){ const home=document.createElement('a'); home.href='/'; home.className='dash-btn dash-btn-ghost'; home.textContent='⌂ Menu utama'; nav.appendChild(home);
+    const pl=document.createElement('a'); pl.href='/los'; pl.className='dash-btn dash-btn-ghost'; pl.textContent='▦ Pipeline'; nav.appendChild(pl); }
   nav.appendChild(btn); tb.appendChild(nav);
   const ov=document.createElement('div'); ov.id='dashOverlay'; ov.setAttribute('data-html2canvas-ignore','true'); ov.style.display='none';
   ov.innerHTML=`<header class="dash-top"><div class="dash-brand"><p class="brand-eyebrow">PT BPR Karinamas Permai</p><h2>Dashboard Pengajuan</h2></div>
@@ -5419,6 +5424,10 @@ function berkasApply(data){
 }
 function berkasSimpan(auto){
   if(typeof dashEnsureId==='function') dashEnsureId();
+  if(DASH_ONLINE && state.mak && state.mak.losId && auto!=='file') return losSimpanServer(auto);
+  return berkasDownload(auto);
+}
+function berkasDownload(auto){
   const data=berkasCollect(); data.cek=berkasCek(data);
   const nama=(makV('namaUsaha')||makV('namaDebitur')||'tanpa-nama').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'tanpa-nama';
   const d=new Date(), tgl=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -5429,6 +5438,66 @@ function berkasSimpan(auto){
   setTimeout(dashSync,0);
   $id('berkasStatus').textContent=(auto===true?'Tersimpan otomatis ':'Tersimpan ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'.';
 }
+/* ---------- LOS: sambung ke Pipeline Kredit (?los=<id>) ---------- */
+const LOS_ID=(()=>{ try{ const v=new URLSearchParams(location.search).get('los')||''; return /^[a-z0-9-]{8,64}$/.test(v)?v:''; }catch(e){ return ''; } })();
+let losItem=null, losMsg='';
+async function losSimpanServer(auto){
+  const data=berkasCollect(); data.cek=berkasCek(data);
+  const st=$id('berkasStatus'), d=new Date(), jam=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  st.textContent='Menyimpan ke server…';
+  try{
+    const r=await fetch('/api/los/'+encodeURIComponent(state.mak.losId)+'/berkas',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+    berkasDirty=false;
+    st.textContent=(auto===true?'Tersimpan otomatis ':'Tersimpan ')+'di server '+jam+'.';
+    setTimeout(dashSync,0); losBanner();
+  }catch(e){
+    st.textContent='Gagal simpan ke server ('+e.message+'). File cadangan diunduh.';
+    berkasDownload(auto);
+  }
+}
+function losBanner(){
+  if(!LOS_ID && !(state.mak && state.mak.losId)) return;
+  let b=$id('losBar');
+  if(!b){ b=document.createElement('div'); b.id='losBar'; b.setAttribute('data-html2canvas-ignore','true'); const tb=document.querySelector('.topbar'); (tb?tb:document.body.firstChild).after(b); }
+  const linked=state.mak && state.mak.losId && (!LOS_ID || state.mak.losId===LOS_ID);
+  const x=losItem;
+  const info=x?('<b>'+esc(x.no)+'</b> · '+esc(x.pemohon.nama)+' · tahap <b>'+esc(LOS_TAHAP[x.tahap]||x.tahap)+'</b>'):'';
+  if(losMsg){ b.className='bad'; b.innerHTML='<span>⚠ '+esc(losMsg)+'</span><a href="/los">Pipeline Kredit</a>'; return; }
+  if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><button type="button" id="losDl">⬇ Unduh file cadangan</button>'; $id('losDl').onclick=()=>berkasDownload('file'); }
+  else { b.className='warn'; b.innerHTML='<span>⚠ Berkas yang terbuka <b>bukan</b> milik pengajuan '+info+'. Simpan berkas akan mengunduh file, tidak tersimpan ke pipeline.</span><button type="button" id="losLink">Sambungkan berkas ini ke pengajuan tsb</button><a href="/los#'+encodeURIComponent(LOS_ID)+'">← Kembali</a>'; $id('losLink').onclick=()=>{ if(!confirm('Sambungkan isian kalkulator yang terbuka ke '+(x?x.no+' ('+x.pemohon.nama+')':'pengajuan LOS ini')+'?\nBerkas di server untuk pengajuan itu akan ditimpa saat disimpan.')) return; state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID; berkasDirty=true; losBanner(); }; }
+}
+const LOS_TAHAP={masuk:'Permohonan & berkas',slik:'SLIK & screening',survey:'Survey',analisa:'Analisa & usulan',mr:'Opini MR & Kepatuhan',komite:'Komite kredit',sppk:'SPPK',akad:'Akad',cair:'Pencairan'};
+const LOS_PRODUK={modal_kerja:1,multiguna:1,bedah_hutang:1,tanpa_jaminan:1,korporat:1};
+function losPrefill(x){
+  const p=x.pemohon||{}, k=x.kredit||{};
+  if(LOS_PRODUK[k.produk] && typeof switchProduct==='function') switchProduct(k.produk);
+  const set=(id,v)=>{ const el=$id(id); if(!el || v==null || v==='') return; el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
+  set('namaDebitur', p.jenis==='Badan usaha' ? '' : p.nama); set('namaUsaha', p.jenis==='Badan usaha' ? p.nama : p.usaha);
+  set('mak_nik', p.nik); set('mak_telp', p.hp); set('mak_alamat', p.alamat); set('mak_bidangUsaha', p.bidang); set('mak_tglLahir', p.tglLahir);
+  set('plafonDiajukan', k.plafon ? Number(k.plafon).toLocaleString('id-ID') : ''); set('tenor', k.tenor); set('tujuanDana', k.tujuan);
+  if(x.ao) set('mak_namaAO', x.ao.nama); if(x.ca) set('namaAnalis', x.ca.nama);
+  if(p.jenis==='Badan usaha' && !makV('namaDebitur')) set('namaDebitur', p.nama);
+}
+async function losInit(){
+  if(!LOS_ID || !DASH_ONLINE) return;
+  try{
+    const r=await fetch('/api/los/'+encodeURIComponent(LOS_ID),{credentials:'same-origin'}); const d=await r.json().catch(()=>({}));
+    if(!r.ok){ losMsg='Pengajuan LOS tidak ditemukan atau sudah dihapus.'; losBanner(); return; }
+    losItem=d.item;
+    let dibuka=false;
+    if(d.adaBerkas){
+      const rb=await fetch('/api/los/'+encodeURIComponent(LOS_ID)+'/berkas',{credentials:'same-origin'});
+      if(rb.ok){ try{ berkasApply(await rb.json()); dibuka=true; }catch(e){ losMsg='Berkas di server gagal dibuka: '+e.message; } }
+    }
+    if(!dibuka){ const wd=berkasDirty; losPrefill(losItem); berkasDirty=wd; }
+    state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID;
+    const st=$id('berkasStatus'); if(st) st.textContent=dibuka?'Berkas dibuka dari server (terakhir disimpan '+new Date(losItem.berkasAt).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+').':'Data pemohon diisi dari Pipeline Kredit.';
+    losBanner();
+  }catch(e){ losMsg='Gagal memuat data LOS (koneksi).'; losBanner(); }
+}
+setTimeout(losInit, 300);
 
 /* ---------- init ---------- */
 (function makInit(){
@@ -5462,7 +5531,7 @@ function berkasSimpan(auto){
   $id('berkasFileInput').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0]; if(!f) return;
     const fr=new FileReader();
-    fr.onload=()=>{ try{ berkasApply(JSON.parse(fr.result)); $id('berkasStatus').textContent='Berkas "'+f.name+'" dibuka.'; }catch(err){ $id('berkasStatus').textContent='Gagal membuka berkas: '+err.message; } };
+    fr.onload=()=>{ try{ berkasApply(JSON.parse(fr.result)); $id('berkasStatus').textContent='Berkas "'+f.name+'" dibuka.'; if(typeof losBanner==='function') losBanner(); }catch(err){ $id('berkasStatus').textContent='Gagal membuka berkas: '+err.message; } };
     fr.readAsText(f); e.target.value='';
   });
   document.addEventListener('input',e=>{ if(e.target && e.target.closest && e.target.closest('#guideOverlay,#dashOverlay')) return; berkasDirty=true; });
@@ -5558,8 +5627,8 @@ function guideHtml(){
       <li><b>Salah angka</b> (plafon, penghasilan, agunan, dll.): minta Admin pemegang password membuka kunci (isi nama &amp; alasan), perbaiki di kalkulator, lalu Generate MAK ulang. Revisinya tercatat di catatan kaki MAK.</li>
       <li><b>Salah ketik / kalimat saja:</b> Admin bisa memperbaiki langsung di dokumen MAK lewat tombol <b>Edit</b>, tanpa membuka kunci kalkulator.</li></ul></li>
     <li><h3>Apa yang tersimpan di server?</h3><ul>
-      <li>Hanya ringkasan untuk Dashboard: nama, usaha, produk, plafon, AO, CA, status.</li>
-      <li>NIK, telepon, alamat, foto dan dokumen <b>hanya ada di file .json</b>. Jaga file itu: jangan kirim lewat WhatsApp atau email pribadi.</li></ul></li>
+      <li><b>Pengajuan dari Pipeline Kredit (LOS)</b>: dibuka lewat tombol "Mulai/Lanjutkan analisa" di pipeline. Simpan berkas langsung tersimpan di server, bisa dilanjut dari komputer mana pun. Ada bar kuning "Tersambung ke Pipeline Kredit" di atas.</li>
+      <li><b>Kalkulator biasa</b> (tanpa LOS): server hanya simpan ringkasan Dashboard. NIK, telepon, alamat, foto dan dokumen <b>hanya ada di file .json</b>. Jaga file itu: jangan kirim lewat WhatsApp atau email pribadi.</li></ul></li>
   </ol>
   <div class="gd-foot"><label><input type="checkbox" id="gdNoShow"> Jangan tampilkan otomatis lagi</label><button type="button" class="gd-ok" id="gdOk">Mengerti</button></div>
   </div>`;
