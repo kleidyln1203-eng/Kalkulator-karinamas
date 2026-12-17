@@ -41,3 +41,9 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - SLIK dari Excel analisa SLIK atau input manual. File iDeb tidak disimpan.
 - Mesin di `lib/analisa-core.js`: klasifikasi transaksi (omzet QR/EDC, transfer ke rekening sendiri, pencairan pinjaman, angsuran, dana numpang lewat, kata kunci pinjol/judi), cek saldo berjalan, indikator risiko SLIK, estimasi angsuran (multifinance flat, bank anuitas), pencocokan angsuran SLIK ↔ mutasi (nomor akad / nominal di sekitar jatuh tempo).
 - Kalkulator (`?los=`) punya tombol "Ambil hasil analisa rekening & SLIK" untuk mengisi Kartu #3 Kewajiban dan dana masuk per bulan.
+
+## Scoring Kredit Kolektif Karyawan (`/kkk`)
+Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
+- Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.
+- Alur: kriteria RAC (syarat mutlak) → skor 0–100 (kapasitas bayar 35, stabilitas kerja 25, riwayat kredit 25, kualitatif 15) → grade A/B/C/D → plafon rekomendasi, pemutus, dan apakah survey rumah tetap wajib. Bobot dan batas masih usulan (dokumen "Draft RAC Kredit Kolektif Karyawan").
+- Dibuka dari Pipeline Kredit (tahap SLIK / analisa, pemohon tipe Karyawan) supaya hasilnya tersimpan di pengajuan (`kkk:<id>`, ringkasan + timeline). Isinya hanya angka & centang, tanpa NIK / telepon. AO tidak punya akses menu ini.

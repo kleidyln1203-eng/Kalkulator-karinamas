@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoring Kredit Kolektif Karyawan — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--line2:#F1F2F4;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;
+    --ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#DBEAFE}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+  button,input,select{font:inherit}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20}
+  .top .in{max-width:1300px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}.top .sub{color:#C9CDD4;font-size:12.5px;margin-top:2px}.top .sub a{color:var(--gold)}
+  .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav a,.nav button{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px;background:transparent;cursor:pointer}
+  .nav a:hover,.nav button:hover{border-color:var(--gold);color:var(--gold)}
+  .nav .new{background:var(--gold);color:#111;border-color:var(--gold)}.nav .new:disabled{opacity:.55;cursor:default}
+  main{max-width:1300px;margin:0 auto;padding:18px 24px 50px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+  @media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;min-width:0}
+  .card h3{margin:0 0 12px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .card h3 .tag{font-size:11.5px;font-weight:500;color:var(--soft)}
+  .fl{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:10px}
+  .fl input,.fl select{display:block;margin-top:4px;font-size:13.5px;font-weight:400;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+  .fl input:focus,.fl select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .fl small{display:block;font-weight:400;color:var(--faint);margin-top:3px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:640px){.row3{grid-template-columns:1fr 1fr}main{padding:14px 12px 40px}.top .in{padding:10px 12px}}
+  .ck{display:grid;gap:7px}
+  .ck label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;cursor:pointer}
+  .ck input{margin-top:2px;accent-color:var(--night);width:16px;height:16px;flex:none}
+  .ck small{display:block;color:var(--faint);font-size:11.5px}
+  .asp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .asp:last-child{border-bottom:0}.asp b{font-size:13px}.asp small{display:block;color:var(--faint);font-size:11.5px;line-height:1.4}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer;border-left:1px solid var(--line)}
+  .seg button:first-child{border-left:0}
+  .seg button.on.baik{background:var(--ok-bg);color:var(--ok)}.seg button.on.cukup{background:var(--warn-bg);color:var(--warn)}.seg button.on.kurang{background:var(--bad-bg);color:var(--bad)}
+  .res{position:sticky;top:84px}
+  @media (max-width:980px){.res{position:static}}
+  .grade{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;margin-bottom:12px;background:#F8FAFC;border:1px solid var(--line)}
+  .grade .g{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:var(--night);color:var(--gold);flex:none}
+  .grade.ok{background:#F0FDF4;border-color:#BBF7D0}.grade.ok .g{background:var(--ok);color:#fff}
+  .grade.warn{background:#FFFBEB;border-color:#FDE68A}.grade.warn .g{background:var(--warn);color:#fff}
+  .grade.bad{background:#FFF5F5;border-color:#FECACA}.grade.bad .g{background:var(--bad);color:#fff}
+  .grade p{margin:0;font-size:13px;line-height:1.45}.grade .sk{font-size:12px;color:var(--soft);margin-bottom:3px}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px;margin-bottom:6px}
+  .kv span{color:var(--soft)}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.4}
+  .list li:last-child{border-bottom:0}.list li i{font-style:normal;font-weight:700;text-align:center}
+  .list li.ok i{color:var(--ok)}.list li.bad i{color:var(--bad)}.list li.bad{background:#FFF8F8}.list small{display:block;color:var(--faint);font-size:11.5px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:7px 6px;border-bottom:1px solid var(--line)}
+  td{padding:6px;border-bottom:1px solid var(--line2);vertical-align:top}
+  td small{display:block;color:var(--faint);font-size:11px}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.grp td{background:#FAFAFB;font-weight:700;font-size:11.5px;color:var(--soft);padding:5px 6px}
+  tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+  .bar{height:6px;border-radius:3px;background:var(--line2);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+  .note{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--soft);line-height:1.5;margin-bottom:12px}
+  .note.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+  .hint{color:var(--soft);font-size:12px;line-height:1.5}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:60;max-width:90vw}
+  .mbar{display:none}
+  @media (max-width:980px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--night);color:#fff;border-radius:12px;padding:10px 14px;gap:10px;align-items:center;justify-content:space-between;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:0;width:auto;text-align:left}.mbar b{color:var(--gold)}main{padding-bottom:80px}}
+  @media print{.top,.nav,.noprint{display:none!important}body{background:#fff}main{display:block;padding:0}.card{break-inside:avoid;border-color:#ccc}.res{position:static}.seg button:not(.on){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><p class="eb">PT BPR Karinamas Permai · Kredit Kolektif Karyawan</p><h1>Scoring Kredit Kolektif Karyawan</h1><div class="sub" id="sub">Mode lepas: hasil tidak tersimpan. Buka dari Pipeline Kredit supaya bisa disimpan ke pengajuan.</div></div>
+  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><button type="button" id="bCetak">⎙ Cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
+</div></header>
+<main>
+<div>
+  <div class="note warn">Kriteria dan bobot mengikuti <b>Draft RAC Kredit Kolektif Karyawan</b>. Angka bertanda usulan belum disahkan SOP, jadi hasil ini alat bantu analisa, bukan keputusan otomatis.</div>
+  <form id="f" autocomplete="off" onsubmit="return false">
+  <section class="card"><h3>Perusahaan & permohonan <span class="tag" id="ptTag"></span></h3>
+    <div class="row2"><label class="fl">Perusahaan pemberi kerja<select name="pt"><option value="stt">PT Siantar Top Tbk (Cabang Bekasi)</option><option value="cm">RS Cikarang Medika (PT Haka Adi Putra Pratama Medika)</option></select></label>
+      <label class="fl">Jabatan<select name="jabatan"><option value="staf">Staf</option><option value="kabag">Kepala Bagian ke atas</option></select></label></div>
+    <div class="row3"><label class="fl">Plafon diminta (Rp)<input name="plafon" class="money" inputmode="numeric"></label>
+      <label class="fl">Tenor (bulan)<select name="tenor"></select></label>
+      <label class="fl">Baki debet perusahaan saat ini (Rp)<input name="bakiPerusahaan" class="money" inputmode="numeric"><small>Opsional, untuk cek sisa plafon induk</small></label></div>
+  </section>
+  <section class="card"><h3>Karyawan & penghasilan</h3>
+    <div class="row3"><label class="fl">Usia (tahun)<input name="usia" type="number" min="18" max="70" step="1"></label>
+      <label class="fl">Masa kerja sebagai pegawai tetap (tahun)<input name="masaKerja" type="number" min="0" max="45" step="0.5"></label>
+      <label class="fl">Gaji bersih (take home pay) di slip (Rp)<input name="thp" class="money" inputmode="numeric"></label></div>
+    <p class="hint" style="margin:0 0 6px">Gaji yang benar-benar masuk ke rekening, 3 bulan terakhir:</p>
+    <div class="row3"><label class="fl">Bulan 1 (Rp)<input name="gaji0" class="money" inputmode="numeric"></label><label class="fl">Bulan 2 (Rp)<input name="gaji1" class="money" inputmode="numeric"></label><label class="fl">Bulan 3 (Rp)<input name="gaji2" class="money" inputmode="numeric"></label></div>
+    <div class="row2"><label class="fl">Angsuran pinjaman lain per bulan (Rp)<input name="angsLain" class="money" inputmode="numeric"><small id="angsHint">Dari SLIK, termasuk leasing & pinjaman online</small></label>
+      <label class="fl">Potongan gaji lain per bulan (Rp)<input name="potLain" class="money" inputmode="numeric"><small>Koperasi, kasbon kantor, dan sejenisnya</small></label></div>
+  </section>
+  <section class="card"><h3>SLIK & riwayat kredit</h3>
+    <div class="row3"><label class="fl">Kolektibilitas terburuk saat ini<select name="kolKini"><option value="1">1 - Lancar / tidak ada fasilitas</option><option value="2">2 - Dalam Perhatian Khusus</option><option value="3">3 - Kurang Lancar</option><option value="4">4 - Diragukan</option><option value="5">5 - Macet</option></select></label>
+      <label class="fl">Kolektibilitas terburuk 12 bulan terakhir<select name="kolTerburuk12"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+      <label class="fl">Riwayat di BPR Karinamas<select name="riwayat"><option value="baru">Debitur baru</option><option value="lunas">Pernah kredit, lunas lancar</option><option value="telat">Pernah telat lebih dari 30 hari</option></select></label></div>
+    <div class="row2"><label class="fl">Jumlah fasilitas aktif lain (selain pinjaman online)<input name="fasilitasLain" type="number" min="0" max="30" step="1" value="0"></label>
+      <label class="fl">Jumlah pinjaman online aktif<input name="pinjol" type="number" min="0" max="30" step="1" value="0"></label></div>
+    <div class="ck"><label><input type="checkbox" name="telat"> <span>Pernah telat 1–30 hari dalam 12 bulan terakhir</span></label>
+      <label><input type="checkbox" name="hapusBuku"> <span>Ada fasilitas hapus buku</span></label>
+      <label><input type="checkbox" name="dilunasi"> <span>Fasilitas yang tidak lancar akan dilunasi dari pencairan<small>Dana pencairan ditransfer langsung ke kreditur lama</small></span></label></div>
+  </section>
+  <section class="card"><h3>Syarat & kelengkapan</h3>
+    <div class="ck">
+      <label><input type="checkbox" name="tetap"> <span>Pegawai tetap, ada SK pengangkatan</span></label>
+      <label><input type="checkbox" name="rekomendasi"> <span>Surat rekomendasi koordinator keuangan/HRD<small>Berisi nama, gaji bersih, masa kerja, tujuan kredit</small></span></label>
+      <label><input type="checkbox" name="bersih"> <span>Status kerja bersih<small>Tidak sedang Surat Peringatan, proses PHK, atau mengajukan resign (konfirmasi HR)</small></span></label>
+      <label><input type="checkbox" name="kuasa"> <span>Surat kuasa potong gaji & hak preferen ditandatangani<small>Diketahui koordinator, disetujui pasangan bila menikah</small></span></label>
+      <label><input type="checkbox" name="pernyataan"> <span>Surat pernyataan angsuran pertama<small id="cutoff"></small></span></label>
+      <label><input type="checkbox" name="dokumen"> <span>Dokumen lengkap<small id="dokHint">KTP, KK, buku nikah, NPWP, rekening 3 bulan, slip gaji, BPJS Ketenagakerjaan, SK</small></span></label>
+      <label><input type="checkbox" name="tanpaKkkLain"> <span>Tidak punya Kredit Kolektif Karyawan lain di BPR Karinamas<small>Kecuali top-up sesuai BK-002-21</small></span></label>
+    </div>
+  </section>
+  <section class="card"><h3>Penilaian kualitatif <span class="tag">wawancara di kantor perusahaan + telepon HR</span></h3><div id="aspek"></div></section>
+  <section class="card"><h3>Red flag <span class="tag">kalau ada, survey rumah wajib</span></h3>
+    <div class="ck"><label><input type="checkbox" name="alamat"> <span>Alamat / domisili tidak cocok dengan KTP/KK tanpa alasan jelas</span></label>
+      <label><input type="checkbox" name="judi"> <span>Indikasi judi online di mutasi rekening</span></label>
+      <label><input type="checkbox" name="hrRagu"> <span>HR ragu memberi rekomendasi</span></label>
+      <label><input type="checkbox" name="topup2"> <span>Top-up kedua atau seterusnya</span></label></div>
+  </section>
+  </form>
+</div>
+<aside class="res" id="res"></aside>
+</main>
+<button type="button" class="mbar noprint" id="mbar"></button>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { PERUSAHAAN, ASPEK, hitung, jt, pct } from '/lib/kkk-core.js';
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
+async function api(p, o) {
+  const r = await fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) location.href = '/';
+  return { ok: r.ok, status: r.status, d };
+}
+const f = $('f');
+const qs = new URLSearchParams(location.search);
+const losId = /^[a-z0-9-]{8,64}$/.test(qs.get('los') || '') ? qs.get('los') : '';
+let los = null, kual = {}, kotor = false, hasil = null;
+const uang = v => Number(String(v || '').replace(/\D/g, '')) || 0;
+const fmtUang = el => { const v = el.value.replace(/\D/g, ''); el.value = v ? Number(v).toLocaleString('id-ID') : ''; };
+const CK = { slik: ['telat', 'hapusBuku', 'dilunasi'], cek: ['tetap', 'rekomendasi', 'bersih', 'kuasa', 'pernyataan', 'dokumen', 'tanpaKkkLain'], flag: ['alamat', 'judi', 'hrRagu', 'topup2'] };
+
+function baca() {
+  const g = k => f[k].value;
+  return {
+    pt: g('pt'), jabatan: g('jabatan'), plafon: uang(g('plafon')), tenor: Number(g('tenor')) || 0, bakiPerusahaan: g('bakiPerusahaan') ? uang(g('bakiPerusahaan')) : '',
+    usia: Number(g('usia')) || 0, masaKerja: Number(g('masaKerja')) || 0, thp: uang(g('thp')), gaji: [0, 1, 2].map(i => uang(g('gaji' + i))),
+    angsLain: uang(g('angsLain')), potLain: uang(g('potLain')), riwayat: g('riwayat'),
+    slik: Object.assign({ kolKini: Number(g('kolKini')), kolTerburuk12: Number(g('kolTerburuk12')), fasilitasLain: Number(g('fasilitasLain')) || 0, pinjol: Number(g('pinjol')) || 0 }, ...CK.slik.map(k => ({ [k]: f[k].checked }))),
+    cek: Object.assign({}, ...CK.cek.map(k => ({ [k]: f[k].checked }))),
+    flag: Object.assign({}, ...CK.flag.map(k => ({ [k]: f[k].checked }))),
+    kual: Object.assign({}, kual),
+  };
+}
+function isi(d) {
+  const set = (k, v) => { if (v != null && f[k]) f[k].value = v; };
+  const setU = (k, v) => { if (f[k]) f[k].value = v ? Number(v).toLocaleString('id-ID') : ''; };
+  set('pt', d.pt); set('jabatan', d.jabatan); setTenor(); set('tenor', d.tenor); setU('plafon', d.plafon); setU('bakiPerusahaan', d.bakiPerusahaan);
+  set('usia', d.usia || ''); set('masaKerja', d.masaKerja || ''); setU('thp', d.thp); (d.gaji || []).forEach((v, i) => setU('gaji' + i, v));
+  setU('angsLain', d.angsLain); setU('potLain', d.potLain); set('riwayat', d.riwayat || 'baru');
+  const s = d.slik || {}; set('kolKini', s.kolKini || 1); set('kolTerburuk12', s.kolTerburuk12 || 1); set('fasilitasLain', s.fasilitasLain || 0); set('pinjol', s.pinjol || 0);
+  CK.slik.forEach(k => f[k].checked = !!s[k]); CK.cek.forEach(k => f[k].checked = !!(d.cek || {})[k]); CK.flag.forEach(k => f[k].checked = !!(d.flag || {})[k]);
+  kual = Object.assign({}, d.kual || {}); renderAspek();
+}
+function setTenor() {
+  const pt = PERUSAHAAN[f.pt.value], cur = f.tenor.value;
+  f.tenor.innerHTML = pt.tenor.map(t => `<option value="${t}">${t} bulan</option>`).join('');
+  f.tenor.value = pt.tenor.includes(Number(cur)) ? cur : '24';
+  $('ptTag').textContent = 'Bunga ' + pt.bunga.toLocaleString('id-ID') + '% flat/bulan · PKS ' + pt.pks;
+  $('cutoff').textContent = pt.cutoff;
+  $('dokHint').textContent = 'KTP, KK, buku nikah, NPWP, rekening 3 bulan, slip gaji, BPJS Ketenagakerjaan, SK pegawai tetap' + (pt.skLegalisir ? ' yang dilegalisir' : '');
+}
+function renderAspek() {
+  $('aspek').innerHTML = ASPEK.map(a => `<div class="asp"><div><b>${esc(a.l)}${a.kunci ? ' <span class="hint">· Kurang = tolak / survey</span>' : ''}</b><small>${esc(a.ket)}</small></div>
+    <div class="seg" data-a="${a.k}">${['baik', 'cukup', 'kurang'].map(v => `<button type="button" class="${v}${kual[a.k] === v ? ' on' : ''}" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>`).join('');
+  $('aspek').querySelectorAll('.seg button').forEach(b => b.onclick = () => { kual[b.parentNode.dataset.a] = b.dataset.v; renderAspek(); ubah(); });
+}
+function render() {
+  const h = hasil = hitung(baca()); mbar(h);
+  const grp = [...new Set(h.sk.map(x => x.grup))];
+  const maksGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.maks, 0), nilGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.nilai, 0);
+  $('res').innerHTML = `
+  <section class="card"><h3>Hasil <span class="tag">${esc(h.pt.singkat)} · ${h.jab === 'kabag' ? 'Kepala Bagian' : 'staf'}</span></h3>
+    <div class="grade ${h.kelas}"><div class="g">${h.racGagal.length ? '✕' : h.grade}</div><div><div class="sk">Skor <b>${h.skor}</b> / 100 · RAC ${h.racGagal.length ? '<b style="color:var(--bad)">' + h.racGagal.length + ' gagal</b>' : '<b style="color:var(--ok)">lolos semua</b>'}</div><p><b>${esc(h.keputusan)}</b></p><p class="hint">Pemutus: ${esc(h.pemutus)}</p></div></div>
+    <div class="kv"><span>Plafon rekomendasi</span><b>${rp(h.plafonRek)}</b><span>Tenor</span><b>${h.tenorRek} bulan</b><span>Angsuran per bulan</span><b>${rp(h.angsRek)}</b>
+      <span>Total angsuran ÷ gaji bersih</span><b>${pct(h.dsrRek)}</b><span>Plafon maksimal (kemampuan bayar & batas jabatan)</span><b>${rp(h.plafonMaks)}</b>
+      <span>Provisi ${h.pt.provisi}% + administrasi ${h.pt.admin}%</span><b>${rp(h.provisi + h.admin)}</b><span>Diterima debitur (sebelum asuransi jiwa)</span><b>${rp(h.netCair)}</b></div>
+    ${h.survey.length ? `<div class="note warn" style="margin:10px 0 0"><b>Survey rumah wajib:</b> ${h.survey.map(esc).join('; ')}.</div>` : ''}
+  </section>
+  <section class="card"><h3>Kriteria RAC debitur <span class="tag">${h.rac.length - h.racGagal.length}/${h.rac.length} terpenuhi</span></h3>
+    <ul class="list">${h.rac.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✕'}</i><span>${esc(r.l)}${r.ket ? '<small>' + esc(r.ket) + '</small>' : ''}</span></li>`).join('')}</ul></section>
+  <section class="card"><h3>Rincian skor <span class="tag">A ≥80 · B 65–79 · C 50–64 · D &lt;50</span></h3>
+    <table><thead><tr><th>Faktor</th><th class="num">Poin</th></tr></thead><tbody>
+    ${grp.map(g => `<tr class="grp"><td>${esc(g)}</td><td class="num">${nilGrp(g)} / ${maksGrp(g)}</td></tr>` + h.sk.filter(x => x.grup === g).map(x => `<tr><td>${esc(x.l)}<small>${esc(x.ket)}</small><div class="bar"><i style="width:${x.maks ? x.nilai / x.maks * 100 : 0}%"></i></div></td><td class="num">${x.nilai} / ${x.maks}</td></tr>`).join('')).join('')}
+    <tr class="tot"><td>Total · grade ${h.grade}</td><td class="num">${h.skor} / 100</td></tr></tbody></table></section>`;
+}
+function mbar(h) { $('mbar').innerHTML = `<span>Grade <b>${h.racGagal.length ? '✕' : h.grade}</b> · skor ${h.skor} · ${h.racGagal.length ? h.racGagal.length + ' kriteria RAC gagal' : 'RAC lolos'}</span><span>Lihat hasil ↓</span>`; }
+$('mbar').onclick = () => $('res').scrollIntoView({ behavior: 'smooth' });
+function ubah() { kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
+f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => fmtUang(el)));
+f.pt.addEventListener('change', setTenor);
+f.addEventListener('input', ubah); f.addEventListener('change', ubah);
+$('bCetak').onclick = () => window.print();
+window.addEventListener('beforeunload', e => { if (kotor) { e.preventDefault(); e.returnValue = ''; } });
+$('bSimpan').onclick = async () => {
+  const b = $('bSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
+  const h = hasil;
+  const body = { app: 'kkk-scoring', v: 1, input: baca(), ringkas: { pt: h.pt.singkat, skor: h.skor, grade: h.grade, racGagal: h.racGagal.length, plafon: h.plafonRek, tenor: h.tenorRek, angs: Math.round(h.angsRek), keputusan: h.keputusan, pemutus: h.pemutus } };
+  const r = await api('/api/los/' + losId + '/kkk', { method: 'PUT', body: JSON.stringify(body) });
+  if (r.ok) { kotor = false; b.textContent = 'Tersimpan ✓'; toast('Scoring tersimpan di pengajuan ' + (los ? los.no : '') + '.'); }
+  else { b.disabled = false; b.textContent = 'Simpan ke pengajuan'; toast('Gagal menyimpan: ' + (r.d.error || r.status)); }
+};
+(async () => {
+  setTenor(); renderAspek();
+  if (losId) {
+    $('bSimpan').style.display = '';
+    const [r1, r2] = await Promise.all([api('/api/los/' + losId), api('/api/los/' + losId + '/kkk')]);
+    if (!r1.ok) { $('sub').textContent = 'Pengajuan tidak ditemukan: ' + (r1.d.error || r1.status); $('bSimpan').style.display = 'none'; }
+    else {
+      los = r1.d.item; const p = los.pemohon || {}, k = los.kredit || {};
+      $('sub').innerHTML = esc(los.no) + ' · ' + esc(p.nama || '') + ' · ' + jt(k.plafon) + ' / ' + (k.tenor || '-') + ' bulan · <a href="/los#' + esc(los.id) + '">buka di Pipeline</a>';
+      document.title = 'Scoring ' + los.no + ' — BPR Karinamas Permai';
+      if (r2.ok && r2.d && r2.d.app === 'kkk-scoring') {
+        isi(r2.d.input || {});
+        if (r2.d.at) $('sub').innerHTML += ' · tersimpan ' + new Date(r2.d.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (r2.d.byN ? ' oleh ' + esc(r2.d.byN) : '');
+        $('bSimpan').disabled = true; $('bSimpan').textContent = 'Tersimpan ✓';
+      } else {
+        // isi awal dari data pengajuan
+        const d = { tenor: k.tenor, plafon: k.plafon };
+        if (p.tglLahir) d.usia = Math.floor((Date.now() - new Date(p.tglLahir).getTime()) / (365.25 * 86400e3));
+        if (/siantar/i.test(p.usaha || '')) d.pt = 'stt'; else if (/medika|cikarang medika|haka/i.test(p.usaha || '')) d.pt = 'cm';
+        if (los.analisaRingkas && los.analisaRingkas.angs) { d.angsLain = los.analisaRingkas.angs; $('angsHint').textContent = 'Terisi dari Analisa Rekening & SLIK: total angsuran SLIK ' + rp(los.analisaRingkas.angs) + '. Cek lagi.'; }
+        isi(d); kotor = true;
+      }
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

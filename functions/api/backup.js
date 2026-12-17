@@ -2,7 +2,7 @@
 // GET  /api/backup?prefix=p:&cursor=...  -> { items:[{k, v | b64, m, exp}], cursor }
 // POST /api/backup  { items:[...] }      -> tulis ulang ke penyimpanan (menimpa key yang sama)
 import { json, log, isAdmin } from '../../lib/auth.js';
-const PREFIX = ['u:', 'cfg:', 'p:', 'los:', 'd:', 'lb:', 'an:', 'k:', 'km:', 'l:'];
+const PREFIX = ['u:', 'cfg:', 'p:', 'los:', 'd:', 'lb:', 'an:', 'kkk:', 'k:', 'km:', 'l:'];
 const BESAR = ['d:', 'lb:', 'an:', 'km:']; // isi besar: ambil sedikit per halaman
 const toB64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
