@@ -57,6 +57,17 @@
   .kpi small{font-size:11.5px;color:var(--faint)}
   .kpi.bad{background:#FFF7F7;border-color:#FECACA}.kpi.bad strong{color:var(--bad)}
   .kpi.warn{background:#FFFBEB;border-color:#FDE68A}.kpi.warn strong{color:var(--warn)}
+  .kpi.ok{background:#F0FDF4;border-color:#BBF7D0}.kpi.ok strong{color:var(--ok)}
+  .dscr-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  @media (max-width:1000px){.dscr-in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .dscr-in .fl{margin-bottom:0}
+  .rumus{background:#F8FAFC;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:12px 0}
+  .klist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:12.5px;margin:6px 0 0}
+  @media (max-width:640px){.klist{grid-template-columns:1fr}}
+  .klist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line2);padding:3px 0}
+  tr.tipis td{color:var(--faint)}
+  .dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+  @media (max-width:800px){.dua{grid-template-columns:1fr}}
   .kpi.dark{background:var(--night);border-color:var(--night);color:#fff}.kpi.dark span{color:#C9CDD4}.kpi.dark strong{color:var(--gold)}.kpi.dark small{color:#9CA3AF}
   .tm{list-style:none;margin:0;padding:0}
   .tm li{padding:9px 12px 9px 36px;border-radius:9px;margin-bottom:6px;position:relative;font-size:13px;line-height:1.5;background:#F8FAFC;border:1px solid var(--line2)}
@@ -172,7 +183,7 @@ const KONDISI = ['Fasilitas Aktif', 'Lunas', 'Hapus Buku', 'Diambil Alih', 'Diha
 // ---------- state ----------
 const qs = new URLSearchParams(location.search);
 const losId = /^[a-z0-9-]{6,64}$/i.test(qs.get('los') || '') ? qs.get('los') : '';
-let D = { app: 'analisa-rekening-slik', v: 1, rek: [], slik: { sumber: '', entitas: [], fas: [] }, ubah: {}, nama: '', margin: 35 };
+let D = { app: 'analisa-rekening-slik', v: 1, rek: [], slik: { sumber: '', entitas: [], fas: [] }, ubah: {}, nama: '', margin: 35, dscr: { dasar: 'bersih', tunai: 1, rt: 0, lain: 0, angsBaru: 0 } };
 let los = null, kotor = false, tab = 'ringkas', H = null; // H = hasil hitung
 let filt = { rek: '', kat: '', flag: '', q: '', ubah: false, n: 300 };
 const setKotor = v => { kotor = v; const b = $('bSimpan'); if (b) { b.textContent = v ? 'Simpan perubahan' : 'Tersimpan ✓'; b.disabled = !v; } };
@@ -188,7 +199,9 @@ function hitung() {
   const tm = (kls.tx.length || slikA) ? A.temuan({ rek, kls, slikA, tepat, margin }) : [];
   const penuh = rek.gab.filter(g => !g.parsial), basis = penuh.length ? penuh : rek.gab;
   const avg = k => basis.length ? basis.reduce((s, g) => s + (g[k] || 0), 0) / basis.length : 0;
-  H = { slikA, kls, rek, tepat, tm, margin, omzet: avg('omzet'), crBersih: avg('crBersih'), rata: basis.every(g => g.rata != null) ? avg('rata') : null, nPenuh: basis.length };
+  const ds = D.dscr = Object.assign({ dasar: 'bersih', tunai: 1, rt: 0, lain: 0, angsBaru: 0 }, D.dscr || {});
+  const ak = rek.gab.length ? A.arusKas(rek.gab, { dasar: ds.dasar, tunai: ds.tunai, rt: ds.rt, lain: ds.lain, angsBaru: ds.angsBaru, angsLama: slikA ? slikA.totalAngs : null, dscrMin: 1, dscrOk: 1.25 }) : null;
+  H = { slikA, kls, rek, tepat, tm, margin, ak, omzet: avg('omzet'), crBersih: avg('crBersih'), rata: basis.every(g => g.rata != null) ? avg('rata') : null, nPenuh: basis.length };
 }
 function render() {
   hitung();
@@ -459,15 +472,15 @@ function paneRingkas() {
   const kolT = s && s.entitas.length ? Math.max(...s.entitas.map(e => e.kolTerburuk || 0)) : null;
   const k = [];
   k.push(`<div class="kpi dark"><span>Omzet usaha / bln</span><strong>${jt(H.omzet)}</strong><small>${H.nPenuh ? 'rata-rata ' + H.nPenuh + ' bln penuh' : 'belum ada mutasi'}</small></div>`);
-  k.push(`<div class="kpi"><span>Dana masuk bersih / bln</span><strong>${jt(H.crBersih)}</strong><small>di luar transfer sendiri, pinjaman, numpang lewat</small></div>`);
+  k.push(`<div class="kpi"><span>Dana masuk bersih / bln</span><strong>${jt(H.crBersih)}</strong><small>di luar transfer sendiri, pinjaman, numpang lewat, dana bukan usaha</small></div>`);
   k.push(`<div class="kpi${angs ? ' warn' : ''}"><span>Angsuran berjalan (SLIK)</span><strong>${s ? jt(angs) : '-'}</strong><small>${s ? s.fas.filter(f => f.aktif).length + ' fasilitas aktif, semua entitas' : 'SLIK belum diisi'}</small></div>`);
   k.push(`<div class="kpi${rasio == null ? '' : rasio >= 1 ? ' bad' : rasio >= 0.6 ? ' warn' : ''}"><span>Angsuran ÷ perkiraan laba</span><strong>${rasio == null ? '-' : Math.round(rasio * 100) + '%'}</strong><small>margin ${Math.round(H.margin * 100)}% × omzet</small></div>`);
   k.push(`<div class="kpi"><span>Saldo rata-rata / bln</span><strong>${H.rata != null ? jt(H.rata) : '-'}</strong><small>semua rekening digabung</small></div>`);
   k.push(`<div class="kpi${kolT >= 3 ? ' bad' : kolT === 2 ? ' warn' : ''}"><span>Kol terburuk 24 bln</span><strong>${kolT != null ? 'KOL ' + kolT : '-'}</strong><small>${s ? s.entitas.reduce((a, e) => a + e.menyala, 0) + ' indikator risiko menyala' : ''}</small></div>`);
   const g = H.rek.gab;
   const maxO = Math.max(1, ...g.map(x => x.omzet));
-  const tabel = g.length ? `<div class="card"><h3>Rekap bulanan gabungan <span class="tag">semua rekening, sesudah eliminasi</span></h3><div class="tbl"><table><thead><tr><th>Bulan</th><th class="num">Kredit masuk</th><th class="num">− Antar rek. sendiri</th><th class="num">− Pencairan pinjaman</th><th class="num">− Numpang lewat</th><th class="num">Dana masuk bersih</th><th class="num">Omzet usaha</th><th class="num">Perlu konfirmasi</th><th class="num">Angsuran terbayar</th><th class="num">Saldo rata-rata</th></tr></thead><tbody>
-    ${g.map(x => `<tr><td>${A.labelBulan(x.ym)}${x.parsial ? ' <span class="pill warn">s/d tgl ' + x.hariData + '</span>' : ''}</td><td class="num">${rb(x.cr)}</td><td class="num">${rb(x.sendiri) || '-'}</td><td class="num">${rb(x.pinjaman) || '-'}</td><td class="num">${rb(x.pass) || '-'}</td><td class="num"><b>${rb(x.crBersih)}</b></td><td class="num"><span class="bar" style="width:${Math.round(x.omzet / maxO * 60)}px"></span> <b>${rb(x.omzet)}</b></td><td class="num">${rb(x.cek) || '-'}</td><td class="num">${rb(x.angsuran) || '-'}</td><td class="num">${x.rata != null ? rb(x.rata) : '-'}</td></tr>`).join('')}
+  const tabel = g.length ? `<div class="card"><h3>Rekap bulanan gabungan <span class="tag">semua rekening, sesudah eliminasi</span></h3><div class="tbl"><table><thead><tr><th>Bulan</th><th class="num">Kredit masuk</th><th class="num">− Antar rek. sendiri</th><th class="num">− Pencairan pinjaman</th><th class="num">− Numpang lewat</th><th class="num">− Bukan dari usaha</th><th class="num">Dana masuk bersih</th><th class="num">Omzet usaha</th><th class="num">Perlu konfirmasi</th><th class="num">Angsuran terbayar</th><th class="num">Saldo rata-rata</th></tr></thead><tbody>
+    ${g.map(x => `<tr><td>${A.labelBulan(x.ym)}${x.parsial ? ' <span class="pill warn">s/d tgl ' + x.hariData + '</span>' : ''}</td><td class="num">${rb(x.cr)}</td><td class="num">${rb(x.sendiri) || '-'}</td><td class="num">${rb(x.pinjaman) || '-'}</td><td class="num">${rb(x.pass) || '-'}</td><td class="num">${rb(x.nonusaha) || '-'}</td><td class="num"><b>${rb(x.crBersih)}</b></td><td class="num"><span class="bar" style="width:${Math.round(x.omzet / maxO * 60)}px"></span> <b>${rb(x.omzet)}</b></td><td class="num">${rb(x.cek) || '-'}</td><td class="num">${rb(x.angsuran) || '-'}</td><td class="num">${x.rata != null ? rb(x.rata) : '-'}</td></tr>`).join('')}
     </tbody></table></div><p class="hint" style="margin:8px 0 0">Omzet usaha = settlement QR/EDC/merchant + transaksi yang Anda tandai sebagai omzet. "Perlu konfirmasi" belum dihitung sebagai omzet.</p></div>` : '';
   const kode = H.kls.kodeRutin.filter(x => x.kecil);
   const kodeHtml = kode.length ? `<div class="card"><h3>Kredit rutin berkode sama <span class="tag">kemungkinan settlement QRIS/merchant dari bank lain</span></h3>${kode.map(x => {
@@ -481,12 +494,72 @@ function paneRingkas() {
   const bedaHtml = beda.length ? `<div class="note warn"><b>Saldo tidak nyambung</b> di ${beda.map(p => esc(p.rek.bank) + ' (' + p.beda.length + ' titik, pertama ' + tglP(p.beda[0].t) + ': tercetak ' + rp(p.beda[0].tercetak) + ', hitungan ' + rp(p.beda[0].hitung) + ')').join('; ')}. Bisa karena ada baris yang tidak terbaca, atau rekening koran diedit. Cocokkan dengan aslinya.</div>` : (D.rek.length && H.rek.perRek.every(p => p.saldoAda) ? '<div class="note">✓ Saldo berjalan cocok dengan saldo tercetak di semua rekening (tidak ada lompatan saldo).</div>' : '');
   $('pane').innerHTML = `<div class="kpis">${k.join('')}</div>${bedaHtml}
     <div class="card"><h3>Temuan otomatis <span class="tag">indikatif; keputusan tetap di analis & komite</span></h3><ul class="tm">${H.tm.map(t => `<li class="${t.lvl}">${esc(t.teks)}</li>`).join('') || '<li class="info">Belum ada temuan.</li>'}</ul></div>
-    ${tabel}${kodeHtml}${dokHtml()}`;
+    ${tabel}${dscrHtml()}${kodeHtml}${dokHtml()}`;
+  ikatDscr();
   $('pane').querySelectorAll('[data-kode]').forEach(b => b.onclick = () => {
     const [rek, kode] = b.dataset.kode.split('|');
     H.kls.tx.filter(t => t.rek === rek && t.c && (t.katAuto === 'cek' || t.kat === 'cek' || D.ubah[t.key] === 'usaha') && t.cat.some(c => c.includes('kode ' + kode))).forEach(t => { if (b.dataset.v) D.ubah[t.key] = b.dataset.v; else delete D.ubah[t.key]; });
     setKotor(true); render();
   });
+}
+
+// ---------- arus kas bersih & DSCR versi rekening koran ----------
+const angkaIn = v => Math.max(0, Number(String(v || '').replace(/[^0-9]/g, '')) || 0);
+const dscrTxt = v => v == null ? '-' : v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '×';
+function dscrHtml() {
+  if (!H.ak) return '';
+  const { rows, ring: r } = H.ak, ds = D.dscr;
+  const lvl = v => v == null ? '' : v >= 1.25 ? ' ok' : v >= 1 ? ' warn' : ' bad';
+  const sumberAngs = H.slikA ? 'angsuran berjalan di SLIK (semua entitas)' : 'angsuran yang terbayar di rekening (SLIK belum diisi)';
+  const k = [];
+  k.push(`<div class="kpi dark"><span>Arus kas bersih / bln</span><strong>${jt(r.arusKas)}</strong><small>rata-rata ${r.nBulan} bln${r.parsialSaja ? ' (belum ada bulan penuh)' : ' penuh'}</small></div>`);
+  k.push(`<div class="kpi${lvl(r.dscr)}"><span>DSCR rata-rata</span><strong>${dscrTxt(r.dscr)}</strong><small>${r.kewajiban ? 'kewajiban ' + jt(r.kewajiban) + '/bln' : 'belum ada angsuran'}</small></div>`);
+  k.push(`<div class="kpi${lvl(r.dscrMedian)}"><span>DSCR nilai tengah</span><strong>${dscrTxt(r.dscrMedian)}</strong><small>tidak terpengaruh 1 bulan ekstrem</small></div>`);
+  k.push(`<div class="kpi${lvl(r.dscrTerendah)}"><span>DSCR bulan terlemah</span><strong>${dscrTxt(r.dscrTerendah)}</strong><small>uji kondisi terburuk</small></div>`);
+  k.push(`<div class="kpi${r.angsMaks > 0 ? '' : ' bad'}"><span>Angsuran baru maksimal</span><strong>${jt(r.angsMaks)}</strong><small>agar DSCR ≥ 1,25×${r.angsMaksMin > r.angsMaks ? '; batas bawah 1,00× = ' + jt(r.angsMaksMin) : ''}</small></div>`);
+  k.push(`<div class="kpi${r.rasioBiaya != null && r.rasioBiaya > 0.9 ? ' warn' : ''}"><span>Biaya usaha ÷ penerimaan</span><strong>${r.rasioBiaya != null ? Math.round(r.rasioBiaya * 100) + '%' : '-'}</strong><small>biaya usaha ${jt(r.biaya)}/bln</small></div>`);
+  const ket = [];
+  if (r.priveRata > r.rtInput) ket.push(`<li class="warn">Penarikan pribadi yang tercatat di rekening (${rp(r.priveRata)}/bln) lebih besar dari biaya rumah tangga yang Anda isi${r.rtInput ? ' (' + rp(r.rtInput) + ')' : ''}. Sistem memakai angka yang lebih besar: ${rp(r.rt)}.</li>`);
+  if (!r.rtInput && !r.priveRata) ket.push(`<li class="warn">Biaya rumah tangga belum diisi. Isi dari hasil wawancara/survey (makan, sekolah, listrik rumah, transport) supaya DSCR tidak terlalu tinggi.</li>`);
+  if (ds.dasar === 'omzet') ket.push(`<li class="info">Dasar penerimaan = omzet usaha saja (QRIS / mesin kartu, ditambah yang Anda tandai). Pakai ini hanya bila hampir semua penjualan lewat QRIS atau mesin kartu; kalau tidak, biaya usaha di rekening akan terlihat lebih besar dari penerimaannya.</li>`);
+  if (r.status === 'kurang') ket.push(`<li class="bad">DSCR rata-rata ${dscrTxt(r.dscr)} di bawah 1,00×: arus kas dari rekening belum cukup menutup angsuran. Cek dulu apakah ada dana keluar yang salah kelompok di tab Mutasi (misalnya transfer ke keluarga masih masuk "Transfer keluar").</li>`);
+  else if (r.status === 'tinjau') ket.push(`<li class="warn">DSCR rata-rata ${dscrTxt(r.dscr)} di antara 1,00× dan 1,25×: perlu pertimbangan tambahan (agunan, penjamin, atau plafon/tenor disesuaikan).</li>`);
+  else if (r.status === 'ok') ket.push(`<li class="ok">DSCR rata-rata ${dscrTxt(r.dscr)} di atas 1,25×.${r.dscrTerendah != null && r.dscrTerendah < 1 ? ' Tetapi ada bulan dengan DSCR di bawah 1,00×; tanyakan penyebabnya (musiman, piutang macet, atau belanja stok besar).' : ''}</li>`);
+  if (r.rinciRata.keluar && r.biaya && r.rinciRata.keluar / r.biaya > 0.5) ket.push(`<li class="info">Lebih dari separuh biaya usaha berasal dari "Transfer keluar ke pihak lain" (${rp(r.rinciRata.keluar)}/bln). Pastikan ini memang pembayaran pemasok, bukan kiriman ke keluarga atau setoran ke pinjaman lain.</li>`);
+  const tdN = v => `<td class="num">${v ? rb(v) : '-'}</td>`;
+  const tbl = `<div class="tbl"><table><thead><tr><th>Bulan</th><th class="num">Penerimaan</th><th class="num">− Biaya usaha</th><th class="num">= Laba kas usaha</th><th class="num">− Biaya rumah tangga</th><th class="num">+ Penghasilan lain</th><th class="num">= Arus kas bersih</th><th class="num">Angsuran (lama + baru)</th><th class="num">DSCR</th></tr></thead><tbody>
+    ${rows.map(x => `<tr class="${x.dipakai ? '' : 'tipis'}"><td>${A.labelBulan(x.ym)}${x.parsial ? ' <span class="pill warn">tidak dihitung, data s/d tgl ' + (H.rek.gab.find(g => g.ym === x.ym) || {}).hariData + '</span>' : ''}</td>${tdN(x.masuk)}${tdN(x.biaya)}<td class="num">${rb(x.labaKas)}</td>${tdN(r.rt)}${tdN(r.lain)}<td class="num"><b>${rb(x.arusKas)}</b></td>${tdN(r.kewajiban)}<td class="num"><span class="pill${lvl(x.dscr)}">${dscrTxt(x.dscr)}</span></td></tr>`).join('')}
+    </tbody></table></div>`;
+  const lst = (o, f) => Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => `<div><span>${esc(f(k))}</span><b>${rp(v)}</b></div>`).join('');
+  const dikecualikan = { angsuran: r.angsMutasi, sendiri: avgGab('k_sendiri'), pass: avgGab('k_pass'), prive: r.priveRata };
+  return `<div class="card" id="dscrCard"><h3>Arus kas bersih & DSCR dari rekening koran <span class="tag">netting dua sisi: dana masuk dan dana keluar</span></h3>
+    <div class="dscr-in">
+      <label class="fl">Dasar penerimaan<select id="dDasar"><option value="bersih"${ds.dasar !== 'omzet' ? ' selected' : ''}>Dana masuk bersih</option><option value="omzet"${ds.dasar === 'omzet' ? ' selected' : ''}>Omzet usaha saja (QRIS / mesin kartu)</option></select></label>
+      <label class="fl">Tarik tunai dianggap<select id="dTunai"><option value="1"${ds.tunai == 1 ? ' selected' : ''}>Semua untuk usaha (paling hati-hati)</option><option value="0.5"${ds.tunai == 0.5 ? ' selected' : ''}>Separuh usaha, separuh pribadi</option><option value="0"${ds.tunai == 0 ? ' selected' : ''}>Semua pribadi</option></select></label>
+      <label class="fl">Biaya rumah tangga / bln<input id="dRt" inputmode="numeric" value="${ds.rt ? rb(ds.rt) : ''}" placeholder="dari wawancara"></label>
+      <label class="fl">Penghasilan lain / bln<input id="dLain" inputmode="numeric" value="${ds.lain ? rb(ds.lain) : ''}" placeholder="di luar rekening ini"></label>
+      <label class="fl">Angsuran kredit baru / bln<input id="dBaru" inputmode="numeric" value="${ds.angsBaru ? rb(ds.angsBaru) : ''}" placeholder="dari Kalkulator"></label>
+    </div>
+    <div class="rumus"><b>Cara hitung.</b> Penerimaan (${ds.dasar === 'omzet' ? 'omzet usaha' : 'dana masuk dikurangi transfer antar rekening sendiri, pencairan pinjaman, dana numpang lewat, dan dana masuk bukan dari usaha'}) − biaya usaha dari rekening = laba kas usaha. Lalu dikurangi biaya rumah tangga dan ditambah penghasilan lain = arus kas bersih. <b>DSCR (Debt Service Coverage Ratio)</b> = arus kas bersih ÷ (angsuran lama + angsuran baru). Angsuran lama memakai ${sumberAngs}: ${rp(r.angsLama)}/bln. Hanya bulan penuh yang dihitung. Batas: di bawah 1,00× tolak, 1,00–1,25× tinjau, 1,25× ke atas layak.</div>
+    <div class="kpis">${k.join('')}</div>
+    <ul class="tm">${ket.join('')}</ul>
+    ${tbl}
+    <div class="dua">
+      <div><b style="font-size:13px">Biaya usaha rata-rata / bln</b><div class="klist">${lst(r.rinciRata, k => A.KELUAR[k].l + (k === 'tunai' && ds.tunai < 1 ? ' (porsi usaha)' : '')) || '<div><span>Belum ada</span></div>'}</div></div>
+      <div><b style="font-size:13px">Dana keluar yang tidak dihitung sebagai biaya</b><div class="klist">${lst(dikecualikan, k => ({ angsuran: 'Angsuran (sudah di pembagi DSCR)', sendiri: 'Pindah ke rekening sendiri', pass: 'Dana numpang lewat', prive: 'Penarikan pribadi / keluarga (diganti biaya rumah tangga)' })[k]) || '<div><span>Tidak ada</span></div>'}</div></div>
+    </div>
+    <p class="hint" style="margin:10px 0 0">Kelompok tiap transaksi bisa dikoreksi di tab Mutasi (kolom Kategori). Contoh: kiriman ke orang tua ubah ke "Penarikan pribadi / keluarga", bayar pemasok ubah ke "Belanja usaha". Biaya usaha dan biaya rumah tangga di sini ikut terisi ke Kalkulator saat tombol "Ambil hasil analisa" ditekan.</p>
+  </div>`;
+}
+function avgGab(k) { const p = H.rek.gab.filter(g => !g.parsial), b = p.length ? p : H.rek.gab; return b.length ? b.reduce((s, g) => s + (g[k] || 0), 0) / b.length : 0; }
+function ikatDscr() {
+  if (!$('dscrCard')) return;
+  const ubah = (f) => e => { f(e.target.value); setKotor(true); const y = scrollY; render(); scrollTo(0, y); };
+  $('dDasar').onchange = ubah(v => D.dscr.dasar = v);
+  $('dTunai').onchange = ubah(v => D.dscr.tunai = Number(v));
+  $('dRt').onchange = ubah(v => D.dscr.rt = angkaIn(v));
+  $('dLain').onchange = ubah(v => D.dscr.lain = angkaIn(v));
+  $('dBaru').onchange = ubah(v => D.dscr.angsBaru = angkaIn(v));
 }
 
 function dokHtml() {
@@ -601,7 +674,8 @@ $('bXls').onclick = async () => {
     const X = await loadXlsx(); const wb = X.utils.book_new();
     const add = (nama, aoa) => X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), nama);
     add('Ringkasan', [['ANALISA REKENING & SLIK'], [los ? (los.no + ' · ' + los.n) : 'Tanpa pengajuan'], ['Dibuat', new Date().toLocaleString('id-ID')], [], ['Omzet usaha / bln', Math.round(H.omzet)], ['Dana masuk bersih / bln', Math.round(H.crBersih)], ['Angsuran berjalan SLIK / bln', H.slikA ? Math.round(H.slikA.totalAngs) : ''], ['Margin laba asumsi', H.margin], [], ['TEMUAN'], ...H.tm.map(t => [t.lvl.toUpperCase(), t.teks])]);
-    if (H.rek.gab.length) add('Rekap Bulanan', [['Bulan', 'Kredit masuk', 'Antar rek. sendiri', 'Pencairan pinjaman', 'Numpang lewat', 'Dana masuk bersih', 'Omzet usaha', 'Perlu konfirmasi', 'Angsuran terbayar', 'Saldo rata-rata', 'Catatan'], ...H.rek.gab.map(g => [A.labelBulan(g.ym), g.cr, g.sendiri, g.pinjaman, g.pass, g.crBersih, g.omzet, g.cek, g.angsuran, g.rata != null ? Math.round(g.rata) : '', g.parsial ? 'data s/d tgl ' + g.hariData : ''])]);
+    if (H.rek.gab.length) add('Rekap Bulanan', [['Bulan', 'Kredit masuk', 'Antar rekening sendiri', 'Pencairan pinjaman', 'Numpang lewat', 'Bukan dari usaha', 'Dana masuk bersih', 'Omzet usaha', 'Perlu konfirmasi', 'Angsuran terbayar', 'Saldo rata-rata', 'Catatan'], ...H.rek.gab.map(g => [A.labelBulan(g.ym), g.cr, g.sendiri, g.pinjaman, g.pass, g.nonusaha, g.crBersih, g.omzet, g.cek, g.angsuran, g.rata != null ? Math.round(g.rata) : '', g.parsial ? 'data s/d tgl ' + g.hariData : ''])]);
+    if (H.ak) { const r = H.ak.ring; add('Arus Kas & DSCR', [['ARUS KAS BERSIH & DSCR DARI REKENING KORAN'], ['Dasar penerimaan', D.dscr.dasar === 'omzet' ? 'Omzet usaha saja' : 'Dana masuk bersih'], ['Porsi tarik tunai sebagai biaya usaha', D.dscr.tunai], ['Biaya rumah tangga dipakai / bln', Math.round(r.rt)], ['Penghasilan lain / bln', Math.round(r.lain)], ['Angsuran lama / bln', Math.round(r.angsLama)], ['Angsuran baru / bln', Math.round(r.angsBaru)], [], ['Bulan', 'Penerimaan', 'Biaya usaha', 'Laba kas usaha', 'Biaya rumah tangga', 'Penghasilan lain', 'Arus kas bersih', 'Angsuran lama + baru', 'DSCR', 'Dihitung'], ...H.ak.rows.map(x => [A.labelBulan(x.ym), Math.round(x.masuk), Math.round(x.biaya), Math.round(x.labaKas), Math.round(r.rt), Math.round(r.lain), Math.round(x.arusKas), Math.round(r.kewajiban), x.dscr != null ? Math.round(x.dscr * 100) / 100 : '', x.dipakai ? 'Ya' : 'Tidak (bulan tidak penuh)']), [], ['Rata-rata', Math.round(r.masuk), Math.round(r.biaya), Math.round(r.labaKas), Math.round(r.rt), Math.round(r.lain), Math.round(r.arusKas), Math.round(r.kewajiban), r.dscr != null ? Math.round(r.dscr * 100) / 100 : ''], ['DSCR nilai tengah', r.dscrMedian != null ? Math.round(r.dscrMedian * 100) / 100 : ''], ['DSCR bulan terlemah', r.dscrTerendah != null ? Math.round(r.dscrTerendah * 100) / 100 : ''], ['Angsuran baru maksimal (DSCR 1,25)', Math.round(r.angsMaks)], [], ['RINCIAN BIAYA USAHA RATA-RATA / BLN'], ...Object.entries(r.rinciRata).map(([k, v]) => [A.KELUAR[k].l, Math.round(v)])]); }
     if (H.kls.tx.length) add('Mutasi', [['Tanggal', 'Jam', 'Rekening', 'Uraian', 'Debet', 'Kredit', 'Saldo', 'Kategori', 'Dikoreksi analis', 'Tanda', 'Alasan'], ...H.kls.tx.slice().sort((a, b) => a.dh - b.dh).map(x => [x.t, x.j, (D.rek.find(r => r.id === x.rek) || {}).bank, x.k, x.d || '', x.c || '', x.sr != null ? x.sr : '', A.KAT[x.kat].l, x.diubah ? 'Ya' : '', x.flag.map(f => A.FLAG[f]).join(', '), x.cat.join(' · ')])]);
     if (H.slikA) {
       add('SLIK Fasilitas', [['Entitas', 'Kreditur', 'Jenis', 'Kategori', 'No akad', 'Plafon awal', 'Baki debet', 'Bunga %', 'Tenor', 'Angsuran/bln', 'Angsuran estimasi?', 'Mulai', 'Jatuh tempo', 'Kol', 'DPD', 'Kondisi', 'Aktif'], ...H.slikA.fas.map(f => [f.ent, f.kreditur, f.jenis, f.kat, f.akad, f.plafonAwal, f.baki, f.bunga, f.tenor, Math.round(f.angs || 0), f.angsEst ? 'Ya' : '', f.mulai, f.jt, f.kol, f.dpd, f.kondisi, f.aktif ? 'Ya' : 'Tidak'])]);
@@ -613,7 +687,7 @@ $('bXls').onclick = async () => {
 };
 
 // ---------- simpan / muat ----------
-function ringkas() { return { omzet: Math.round(H.omzet), angs: H.slikA ? Math.round(H.slikA.totalAngs) : 0, temuan: H.tm.filter(t => t.lvl === 'bad' || t.lvl === 'warn').length, bulan: H.rek.gab.filter(g => !g.parsial).map(g => ({ ym: g.ym, omzet: Math.round(g.omzet) })) }; }
+function ringkas() { return { omzet: Math.round(H.omzet), angs: H.slikA ? Math.round(H.slikA.totalAngs) : 0, temuan: H.tm.filter(t => t.lvl === 'bad' || t.lvl === 'warn').length, bulan: H.rek.gab.filter(g => !g.parsial).map(g => ({ ym: g.ym, omzet: Math.round(g.omzet) })), dscr: H.ak && H.ak.ring.dscr != null ? Math.round(H.ak.ring.dscr * 100) / 100 : null, arusKas: H.ak ? Math.round(H.ak.ring.arusKas) : 0, biaya: H.ak ? Math.round(H.ak.ring.biaya) : 0 }; }
 async function simpan() {
   if (!losId) return;
   const b = $('bSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';

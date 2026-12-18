@@ -479,7 +479,7 @@ function actionCard(d) {
     selesaiBtn = `<button class="btn gold" data-aksi="selesai">Kirim ke Adm Kredit untuk SLIK →</button>`; simpan = false;
   } else if (t === 'slik') {
     body = `<div class="info">Adm Kredit ajukan ke IT/SLIK lewat Buku Register, hasil maks <b>1 hari kerja</b>. Cukup catat hasilnya di sini: file iDeb <b>tidak</b> diunggah (POJK 18/POJK.03/2017, BK-004-2). PE Bisnis yang memutuskan terima/tolak dan menentukan survey.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/analisa?los=${esc(x.id)}">📊 ${x.analisaAt ? 'Buka' : 'Buat'} analisa SLIK & rekening koran</a>${kkkBtn(x)}${x.analisaRingkas ? '<span class="hint">Angsuran SLIK ' + rp(x.analisaRingkas.angs) + '/bln · omzet ' + rp(x.analisaRingkas.omzet) + '/bln</span>' : ''}</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/analisa?los=${esc(x.id)}">📊 ${x.analisaAt ? 'Buka' : 'Buat'} analisa SLIK & rekening koran</a>${kkkBtn(x)}${x.analisaRingkas ? '<span class="hint">Angsuran SLIK ' + rp(x.analisaRingkas.angs) + '/bln · omzet ' + rp(x.analisaRingkas.omzet) + '/bln' + (x.analisaRingkas.dscr != null ? ' · DSCR rekening koran ' + String(x.analisaRingkas.dscr).replace('.', ',') + '×' : '') + '</span>' : ''}</div>
       <div class="row2">${F.d('tgl', 'Tanggal cek SLIK', o.tgl || today(), 1)}${F.s('kol', 'Kolektibilitas terburuk', KOL, o.kol, 1)}</div>
       <div class="row2">${F.n('fasilitas', 'Jumlah fasilitas aktif', o.fasilitas)}${F.m('baki', 'Total baki debet (Rp)', o.baki)}</div>
       ${F.a('catatan', 'Catatan SLIK', o.catatan, 'mis. 2 fasilitas di bank umum lancar, 1 kartu kredit kol 2 tahun lalu')}

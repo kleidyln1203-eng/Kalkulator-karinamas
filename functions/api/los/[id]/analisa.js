@@ -20,7 +20,7 @@ export async function onRequestPut({ request, env, params, data }) {
   await env.PENGAJUAN.put('an:' + x.id, JSON.stringify(b));
   const pertama = !x.analisaAt;
   x.analisaAt = b.at; x.analisaBy = data.user.u;
-  if (b.ringkas && typeof b.ringkas === 'object') x.analisaRingkas = { omzet: Number(b.ringkas.omzet) || 0, angs: Number(b.ringkas.angs) || 0, temuan: Number(b.ringkas.temuan) || 0 };
+  if (b.ringkas && typeof b.ringkas === 'object') x.analisaRingkas = { omzet: Number(b.ringkas.omzet) || 0, angs: Number(b.ringkas.angs) || 0, temuan: Number(b.ringkas.temuan) || 0, dscr: Number.isFinite(Number(b.ringkas.dscr)) && b.ringkas.dscr !== null ? Math.round(Number(b.ringkas.dscr) * 100) / 100 : null, arusKas: Number(b.ringkas.arusKas) || 0 };
   event(x, data.user, pertama ? 'Analisa rekening & SLIK dibuat' : 'Analisa rekening & SLIK diperbarui',
     (b.rek.length ? b.rek.length + ' rekening' : '') + (b.slik.fas.length ? (b.rek.length ? ', ' : '') + b.slik.fas.length + ' fasilitas SLIK' : ''));
   await putLos(env, x);

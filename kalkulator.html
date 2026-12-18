@@ -5503,15 +5503,27 @@ async function losAmbilAnalisa(){
       return {kreditur:f.kreditur+(pr&&pr!=='Debitur'?' ('+pr+')':''),angsuran:Math.round(riil||f.angs||0),sisaPokok:Math.round(Number(f.baki)||0),sisaTenor:sisa,kol:String(f.kol||''),
         ket:[f.jenis,f.kat,riil?'angsuran dari mutasi':(f.angsEst?'angsuran estimasi':'')].filter(Boolean).join(' · ').slice(0,120),lunasi:false,nilaiPelunasan:0};
     }):[];
-    const bln=rek.gab.filter(g=>!g.parsial&&g.omzet>0).map(g=>({bulan:A.labelBulan(g.ym),dana:Math.round(g.omzet)}));
+    // Arus kas versi rekening koran (netting dua sisi). Analisa lama tanpa pengaturan DSCR tetap pakai omzet usaha saja.
+    const ds=D.dscr||null, dasar=ds&&ds.dasar==='omzet'?'omzet':(ds?'bersih':'omzet');
+    const ak=ds&&rek.gab.length?A.arusKas(rek.gab,{dasar,tunai:ds.tunai,rt:ds.rt,lain:ds.lain,angsLama:slikA?slikA.totalAngs:null}):null;
+    const bln=rek.gab.filter(g=>!g.parsial&&(ak?true:g.omzet>0)).map(g=>({bulan:A.labelBulan(g.ym),dana:Math.round(dasar==='bersih'?g.crBersih:g.omzet)}));
+    const biayaRows=ak?Object.entries(ak.ring.rinciRata).filter(([,v])=>v>=1000).map(([k,v])=>({kategori:A.KELUAR[k].l+(k==='tunai'&&ds.tunai<1?' (porsi usaha)':'')+' · rekening koran',jumlah:Math.round(v/1000)*1000})):[];
+    const rt=ak&&ak.ring.rt>0?Math.round(ak.ring.rt/1000)*1000:0, lain=ak&&ak.ring.lain>0?Math.round(ak.ring.lain):0;
     const tot=debt.reduce((s,d)=>s+d.angsuran,0);
     const pesan=[];
     if(debt.length) pesan.push('• Kartu #3 Kewajiban: '+debt.length+' fasilitas aktif SLIK, total angsuran '+fmtRp(tot)+'/bln');
-    if(bln.length) pesan.push('• Dana masuk per bulan (mutasi): omzet usaha '+bln.length+' bulan penuh');
+    if(bln.length) pesan.push('• Dana masuk per bulan (mutasi): '+(dasar==='bersih'?'dana masuk bersih':'omzet usaha')+' '+bln.length+' bulan penuh');
+    if(biayaRows.length) pesan.push('• Biaya operasional usaha: '+biayaRows.length+' kelompok dari rekening koran, total '+fmtRp(biayaRows.reduce((s,x)=>s+x.jumlah,0))+'/bln');
+    if(rt) pesan.push('• Beban rumah tangga: '+fmtRp(rt)+'/bln'+(ak.ring.priveRata>ak.ring.rtInput?' (dari penarikan pribadi yang tercatat di rekening)':''));
+    if(lain) pesan.push('• Pendapatan tambahan: '+fmtRp(lain)+'/bln');
     if(!pesan.length) throw new Error('analisa belum berisi fasilitas aktif atau omzet bulanan');
     if(!confirm('Isi kalkulator dari Analisa Rekening & SLIK?\n\n'+pesan.join('\n')+'\n\nIsian lama di bagian tersebut akan diganti. Cek lagi sebelum simpan.')) return;
     if(debt.length){ state.debtRows=debt; buildDebtRows(); }
     if(bln.length){ state.mutasiRows=bln; buildMutasiRows(); if(state.product==='modal_kerja') switchIncomeMode('mutasi'); }
+    if(biayaRows.length){ state.expenseRows=biayaRows; buildExpenseRows(); }
+    const isiUang=(id,v)=>{ const el=$id(id); if(el) el.value=Math.round(v).toLocaleString('id-ID'); };
+    if(rt) isiUang('mkBebanRT',rt);
+    if(lain) isiUang('mkPendapatanTambahan',lain);
     recalc(); berkasDirty=true;
     const st=$id('berkasStatus'); if(st) st.textContent='Diisi dari Analisa Rekening & SLIK. Jangan lupa Simpan berkas.';
   }catch(e){ alert('Gagal mengambil analisa: '+e.message); }

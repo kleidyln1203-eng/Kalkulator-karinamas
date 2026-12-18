@@ -40,7 +40,12 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - Impor rekening koran PDF e-statement BCA/BRI (`lib/analisa-pdf.js`, dicek: total vs ringkasan PDF, saldo berjalan, aplikasi pembuat file) atau Excel/CSV (kolom dideteksi otomatis). Beberapa bulan dari rekening yang sama digabung otomatis.
 - SLIK dari Excel analisa SLIK atau input manual. File iDeb tidak disimpan.
 - Mesin di `lib/analisa-core.js`: klasifikasi transaksi (omzet QR/EDC, transfer ke rekening sendiri, pencairan pinjaman, angsuran, dana numpang lewat, kata kunci pinjol/judi), cek saldo berjalan, indikator risiko SLIK, estimasi angsuran (multifinance flat, bank anuitas), pencocokan angsuran SLIK ↔ mutasi (nomor akad / nominal di sekitar jatuh tempo).
-- Kalkulator (`?los=`) punya tombol "Ambil hasil analisa rekening & SLIK" untuk mengisi Kartu #3 Kewajiban dan dana masuk per bulan.
+- Arus kas bersih & DSCR (Debt Service Coverage Ratio) versi rekening koran, netting dua sisi (`arusKas()` di `lib/analisa-core.js`):
+  - Dana masuk bersih = kredit − antar rekening sendiri − pencairan pinjaman − dana numpang lewat − dana bukan dari usaha (refund, kiriman keluarga).
+  - Dana keluar dikelompokkan (`KELUAR`): biaya usaha (belanja/pemasok/gaji/sewa, pembayaran & tagihan, transfer keluar, biaya bank, debit lain), tarik tunai (porsi usaha diatur analis), dan yang tidak dihitung biaya: angsuran (masuk pembagi), pindah ke rekening sendiri, dana numpang lewat yang keluar lagi, penarikan pribadi/keluarga.
+  - Biaya rumah tangga yang dipakai = yang lebih besar antara isian analis dan penarikan pribadi yang tercatat. Hanya bulan penuh yang dihitung; ditampilkan rata-rata, nilai tengah, bulan terlemah, dan angsuran baru maksimal (DSCR 1,25×).
+  - Pengaturan tersimpan di `dscr` dalam data analisa; ringkasan DSCR ikut ke pengajuan (`analisaRingkas.dscr`).
+- Kalkulator (`?los=`) punya tombol "Ambil hasil analisa rekening & SLIK" untuk mengisi Kartu #3 Kewajiban, dana masuk per bulan (dasar penerimaan sama dengan halaman Analisa), biaya operasional usaha per kelompok, beban rumah tangga, dan pendapatan tambahan.
 
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
