@@ -65,6 +65,12 @@
   label{font-size:12.5px;font-weight:600;color:var(--ink-soft);}
   .hint{font-size:11.5px;color:var(--ink-faint);font-weight:400;}
   .field-usage{font-size:11px;color:var(--brass);margin:5px 0 0;line-height:1.4;}
+  .mit-box{margin-top:16px;padding:14px 14px 6px;border:1px dashed var(--brass);border-radius:10px;background:rgba(201,162,39,.05);}
+  .mit-title{font-weight:700;font-size:13px;margin:0 0 10px;}
+  .mit-chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin:0 0 10px;cursor:pointer;line-height:1.4;}
+  .mit-chk input{width:auto;margin-top:2px;accent-color:var(--brass);}
+  .mit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:4px;}
+  @media (max-width:640px){.mit-grid{grid-template-columns:1fr;}}
   .field-usage strong{font-weight:700;}
   input[type=text],input[type=number],select{font-family:var(--font-mono);font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;}
   input:focus,select:focus,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px;}
@@ -641,6 +647,29 @@
         </div>
         <div class="computed-line"><span class="label">Collateral Coverage Ratio (CC)</span><span class="value" id="ccRatio">-</span></div>
         <div class="computed-line" id="ccStatusLine"><span class="label">Status Coverage <span class="hint">(dibanding Minimum di atas)</span></span><span class="value" id="ccStatus">-</span></div>
+
+        <div id="mitigasiBox" class="mit-box">
+          <p class="mit-title">Mitigasi selain agunan fisik <span class="hint">kredit usaha &amp; korporat</span><span class="info-icon" data-tip="Agunan adalah jalan keluar kedua, bukan dasar utama keputusan. Debitur dengan arus kas kuat tapi agunan fisik kecil bisa tetap dipertimbangkan kalau strukturnya dikunci: hak tagih kontrak dialihkan ke bank (cessie) dan pembayarannya masuk ke rekening di Karinamas, ada dana yang diblokir, plus jaminan pribadi/perusahaan.<br><br>Yang diberi nilai hanya cessie tagihan (dengan potongan) dan deposito/tabungan diblokir. Cover giro, jaminan pribadi, dan jaminan perusahaan dicatat sebagai mitigasi tapi <strong>nilainya 0</strong> karena tidak bisa dieksekusi seperti agunan.<br><br>Ingat: cessie dan cover giro umumnya tidak bisa jadi pengurang pencadangan (PPKA). Cek ketentuan kualitas aset BPR versi terbaru.">?</span></p>
+          <div class="field-row">
+            <div class="field"><label>Sisa tagihan kontrak / Surat Perintah Kerja yang di-cessie-kan<span class="info-icon" data-tip="Nilai tagihan kontrak yang <strong>belum dibayar</strong> oleh pemberi kerja dan hak tagihnya dialihkan ke Karinamas dengan akta cessie. Isi sisa yang belum ditagih saja, bukan nilai kontrak awal.">?</span></label><div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="mitCessie" value="0"></div></div>
+            <div class="field"><label>Porsi cessie yang diakui (%)<span class="info-icon" data-tip="Potongan karena tagihan bisa telat, dipotong retensi, atau pekerjaan berhenti. Default 70%. Hanya diakui kalau pembayaran pemberi kerja dipastikan masuk ke rekening di Karinamas (centang di bawah); kalau tidak, dianggap 0.">?</span></label><input type="number" id="mitCessiePct" value="70" min="0" max="90" step="5"></div>
+          </div>
+          <label class="mit-chk"><input type="checkbox" id="mitCessieRek"><span>Pembayaran dari pemberi kerja masuk ke rekening debitur <strong>di Karinamas</strong> (surat pernyataan pemberi kerja + kuasa debet ke bank)</span></label>
+          <div class="field-row">
+            <div class="field"><label>Deposito / tabungan diblokir di Karinamas<span class="info-icon" data-tip="Setoran jaminan tunai (cash collateral) atau deposito yang diblokir sampai lunas. Diakui 100%.">?</span></label><div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="mitBlokir" value="0"></div></div>
+            <div class="field"><label>Batas porsi tanpa agunan (% plafon)<span class="info-icon" data-tip="Kebijakan internal: bagian plafon yang boleh tidak tertutup agunan fisik + cessie + dana diblokir. Lewat batas ini statusnya tinjau dan perlu persetujuan Direksi sebagai pengecualian. Default 30%.">?</span></label><input type="number" id="mitBatas" value="30" min="0" max="100" step="5"></div>
+          </div>
+          <div class="mit-grid">
+            <label class="mit-chk"><input type="checkbox" id="mitGiro"><span>Cover giro / cek mundur sampai akhir tenor</span></label>
+            <label class="mit-chk"><input type="checkbox" id="mitPg"><span>Jaminan pribadi pemilik / pengurus</span></label>
+            <label class="mit-chk"><input type="checkbox" id="mitCg"><span>Jaminan perusahaan (induk / grup)</span></label>
+            <label class="mit-chk"><input type="checkbox" id="mitTermin"><span>Pencairan bertahap per termin proyek</span></label>
+            <label class="mit-chk"><input type="checkbox" id="mitAsuransi"><span>Asuransi kredit / penjaminan kredit</span></label>
+          </div>
+          <div class="computed-line"><span class="label">Cessie yang diakui</span><span class="value" id="mitCessieDiakui">Rp0</span></div>
+          <div class="computed-line big"><span class="label">Cakupan agunan + mitigasi<span class="info-icon" data-tip="= Plafon Maks. dari Jaminan (agunan fisik × LTV) + cessie yang diakui + deposito/tabungan diblokir.">?</span></span><span class="value" id="mitCakupan">Rp0</span></div>
+          <div class="computed-line"><span class="label">Porsi tanpa agunan</span><span class="value" id="mitPorsi">-</span></div>
+        </div>
       </div>
 
       <!-- CARD: KEWAJIBAN KE PIHAK LAIN (SHARED) -->
@@ -1361,7 +1390,9 @@
           <div class="receipt-line"><span class="l">Estimasi Nilai Likuidasi<span class="info-icon" data-tip="Perkiraan nilai agunan kalau harus dijual cepat/lelang paksa (worst-case). Cuma referensi risiko — <strong>tidak</strong> dipakai buat hitung Plafon Maks Jaminan di bawah (itu pakai Nilai Taksasi).">?</span></span><span class="v" id="rNilaiLikuidasi">Rp0</span></div>
           <div class="receipt-line"><span class="l">Plafon Maks · Jaminan (LTV)</span><span class="v" id="rMaxJaminan">Rp0</span></div>
           <div class="receipt-line" id="rMaxCashflowLine"><span class="l">Plafon Maks · Cashflow</span><span class="v" id="rMaxCashflow">Rp0</span></div>
-          <div class="receipt-line total"><span class="l">Plafon Direkomendasikan<span class="info-icon" data-tip="Diambil dari nilai <strong>TERKECIL</strong> di antara: Plafon Diajukan, Plafon Maks. dari Jaminan (LTV), dan Plafon Maks. dari Cashflow (DSCR/DSR). Prinsip kehati-hatian: bank gak akan kasih lebih dari yang paling ketat dari ketiga batasan itu.">?</span></span><span class="v" id="rRekomendasi">Rp0</span></div>
+          <div class="receipt-line" id="rCakupanLine" style="display:none;"><span class="l">Cakupan Agunan + Mitigasi</span><span class="v" id="rCakupan">Rp0</span></div>
+          <div class="receipt-line" id="rPorsiLine" style="display:none;"><span class="l">Porsi Tanpa Agunan</span><span class="v" id="rPorsi">-</span></div>
+          <div class="receipt-line total"><span class="l">Plafon Direkomendasikan<span class="info-icon" data-tip="Diambil dari nilai <strong>TERKECIL</strong> di antara: Plafon Diajukan, Plafon Maks. dari Cashflow (DSCR/DSR), dan batas dari agunan.<br><br>Untuk <strong>Modal Kerja &amp; Korporat</strong>, batas dari agunan = (agunan fisik × LTV + cessie yang diakui + dana diblokir) ÷ (1 − batas porsi tanpa agunan). Jadi debitur dengan arus kas kuat tidak otomatis dipotong ke nilai agunan fisiknya; yang menentukan adalah struktur mitigasinya.<br><br>Produk lain: batas dari agunan = agunan fisik × LTV.">?</span></span><span class="v" id="rRekomendasi">Rp0</span></div>
           <div class="receipt-line subtotal"><span class="l">Angsuran / Bulan <span class="hint">(dari plafon rekomendasi)</span><span class="info-icon" data-tip="Angsuran kalau yang dicairkan adalah <strong>Plafon Direkomendasikan</strong> di atas, pakai tenor &amp; metode bunga yang sama.<br><br>Beda dari field <strong>&quot;Angsuran Baru (estimasi)&quot;</strong> di kartu #1 — yang itu dihitung dari <strong>Plafon Diajukan</strong> dan dipakai buat semua rasio (DSR/DIR/DSCR). Kalau rekomendasi sama dengan yang diajukan, dua-duanya pasti sama.<br><br>Angka ini yang dipakai buat ngomong ke nasabah kalau plafonnya harus diturunkan.">?</span></span><span class="v" id="rAngsuranRekomendasi">Rp0</span></div>
           <div class="receipt-line" id="rAngsuranTurunLine" style="display:none;"><span class="l">&nbsp;&nbsp;↳ Pembanding: angsuran plafon diajukan</span><span class="v" id="rAngsuranDiajukan">Rp0</span></div>
           <div class="receipt-line"><span class="l">Tenor &amp; Metode Bunga</span><span class="v" id="rTenorMetode">-</span></div>
@@ -1964,6 +1995,34 @@ function recalc(){
   }
   if(state.product!=='tanpa_jaminan' && window.__agunanReady){ const _t=agunanApply({pasar:nilaiJaminan, taksasi:nilaiTaksasiJaminan, lik:nilaiLikuidasi, max:maxPlafonJaminan, ltv:ltvUsed}); nilaiJaminan=_t.pasar; nilaiTaksasiJaminan=_t.taksasi; nilaiLikuidasi=_t.lik; maxPlafonJaminan=_t.max; }
   document.getElementById('maxPlafonJaminan').textContent = (state.product==='tanpa_jaminan') ? 'Tidak berlaku (tanpa jaminan)' : fmtRp(maxPlafonJaminan);
+  // --- Mitigasi selain agunan fisik (Modal Kerja & Korporat) ---
+  const mitAktif = state.product==='modal_kerja' || state.product==='korporat';
+  document.getElementById('mitigasiBox').style.display = mitAktif ? '' : 'none';
+  let mit = null;
+  if(mitAktif){
+    const pd = moneyVal('plafonDiajukan');
+    const viaRek = document.getElementById('mitCessieRek').checked;
+    const cessie = moneyVal('mitCessie'), cessiePct = Math.min(90, Math.max(0, val('mitCessiePct')));
+    const cessieDiakui = viaRek ? cessie*cessiePct/100 : 0;
+    const blokir = moneyVal('mitBlokir');
+    const batas = Math.min(100, Math.max(0, val('mitBatas')));
+    const fisik = maxPlafonJaminan;
+    const cakupan = fisik + cessieDiakui + blokir;
+    const porsi = Math.max(0, pd - cakupan), porsiPct = pd>0 ? porsi/pd*100 : 0;
+    const batasPlafon = batas>=100 ? Number.MAX_SAFE_INTEGER : cakupan/(1-batas/100);
+    const daftar = [];
+    if(cessieDiakui>0) daftar.push('cessie tagihan '+fmtRp(cessie)+' (diakui '+cessiePct+'%)');
+    else if(cessie>0) daftar.push('cessie tagihan '+fmtRp(cessie)+' (belum diakui: pembayaran belum dipastikan lewat rekening di Karinamas)');
+    if(blokir>0) daftar.push('dana diblokir '+fmtRp(blokir));
+    [['mitGiro','cover giro/cek mundur'],['mitPg','jaminan pribadi pemilik/pengurus'],['mitCg','jaminan perusahaan'],['mitTermin','pencairan bertahap per termin'],['mitAsuransi','asuransi/penjaminan kredit']].forEach(([id,t])=>{ if(document.getElementById(id).checked) daftar.push(t); });
+    mit = {fisik, cessie, cessiePct, cessieDiakui, viaRek, blokir, batas, cakupan, porsi, porsiPct, batasPlafon, daftar, dalamBatas: porsiPct <= batas + 1e-9};
+    document.getElementById('mitCessieDiakui').textContent = fmtRp(cessieDiakui) + (cessie>0 && !viaRek ? ' (centang rekening di Karinamas)' : '');
+    document.getElementById('mitCakupan').textContent = fmtRp(cakupan);
+    const pEl = document.getElementById('mitPorsi');
+    pEl.textContent = pd>0 ? (porsi>0 ? fmtRp(porsi)+' ('+porsiPct.toFixed(0)+'%, batas '+batas+'%)' : 'Tidak ada — tertutup penuh') : '-';
+    pEl.style.color = porsi<=0 ? 'var(--approve)' : (mit.dalamBatas ? 'var(--review)' : 'var(--reject)');
+  }
+  state._mit = mit;
 
   // --- Shared kewajiban ke pihak lain ---
   const totalAngsuranExisting = state.debtRows.reduce((s,d)=>s+(parseFloat(d.angsuran)||0),0);
@@ -2371,7 +2430,11 @@ function recalc(){
   }
 
   // --- Final recommendation ---
-  const plafonRekomendasi = Math.max(0, Math.min(plafonDiajukan, maxPlafonJaminan, maxPlafonCashflow));
+  const batasAgunan = mit ? mit.batasPlafon : maxPlafonJaminan;
+  const plafonRekomendasi = Math.max(0, Math.min(plafonDiajukan, batasAgunan, maxPlafonCashflow));
+  document.getElementById('rCakupanLine').style.display = mit ? '' : 'none';
+  document.getElementById('rPorsiLine').style.display = mit ? '' : 'none';
+  if(mit){ document.getElementById('rCakupan').textContent = fmtRp(mit.cakupan); document.getElementById('rPorsi').textContent = plafonDiajukan>0 ? (mit.porsi>0 ? fmtRp(mit.porsi)+' · '+mit.porsiPct.toFixed(0)+'%' : 'Tidak ada') : '-'; }
   document.getElementById('rPlafonDiajukan').textContent = fmtRp(plafonDiajukan);
   /* baris khusus Bedah Hutang di struk hasil — biaya di muka, dana cair, kecukupan pelunasan */
   {
@@ -2429,10 +2492,10 @@ function recalc(){
     state._komitePlafonAuto = formatted;
   }
 
-  const collateralOk = plafonDiajukan <= maxPlafonJaminan;
+  const collateralOk = plafonDiajukan <= (mit ? mit.cakupan : maxPlafonJaminan);
   const ticketOk = plafonDiajukan>=20000000 && plafonDiajukan<=1000000000;
   const ccMin = val('ccMin');
-  const ccValue = plafonDiajukan>0 ? (nilaiLikuidasi/plafonDiajukan)*100 : 0;
+  const ccValue = plafonDiajukan>0 ? ((nilaiLikuidasi + (mit ? mit.cessieDiakui + mit.blokir : 0))/plafonDiajukan)*100 : 0;
   const ccOk = state.product==='tanpa_jaminan' || plafonDiajukan<=0 || ccValue >= ccMin;
   document.getElementById('ccRatio').textContent = (state.product==='tanpa_jaminan') ? 'Tidak berlaku (tanpa jaminan)' : (plafonDiajukan>0 ? ccValue.toFixed(0)+'% (min. '+ccMin+'%)' : '-');
   const ccStatusLine = document.getElementById('ccStatusLine');
@@ -2551,6 +2614,25 @@ function recalc(){
     reason.textContent = `Rasio cashflow (${ratioLabel}) tampak berada di bawah ambang batas kebijakan, sehingga kapasitas angsuran pemohon sepertinya belum mencukupi untuk plafon yang diajukan. Tetap disarankan dicek ulang datanya atau didiskusikan dengan analis sebelum keputusan final diambil.`;
   }
 
+  // Kredit usaha/korporat: kemampuan bayar kuat tapi agunan fisik kecil → bukan "ditolak karena jaminan", tapi soal struktur mitigasi & pemutus.
+  if(mit && ticketOk && plafonDiajukan>0 && !collateralOk && (approveOk||reviewZone)){
+    const layakTxt = plafonDiajukan <= maxPlafonCashflow ? `Kemampuan bayar (${ratioLabel}) mendukung plafon yang diajukan` : `Kemampuan bayar (${ratioLabel}) mendukung plafon sampai sekitar ${fmtRp(maxPlafonCashflow)}`;
+    const cakupTxt = `agunan fisik + mitigasi baru mencakup ${fmtRp(mit.cakupan)} (${(100-mit.porsiPct).toFixed(0)}% dari plafon)`;
+    const mitTxt = mit.daftar.length ? ` Mitigasi tercatat: ${mit.daftar.join(', ')}.` : ' Belum ada mitigasi selain agunan fisik yang dicatat.';
+    const saran = [];
+    if(!mit.cessieDiakui) saran.push('cessie atas tagihan kontrak dengan pembayaran pemberi kerja masuk ke rekening di Karinamas');
+    if(!mit.blokir) saran.push('setoran jaminan tunai / deposito diblokir');
+    if(!document.getElementById('mitTermin').checked) saran.push('pencairan bertahap per termin');
+    if(!document.getElementById('mitPg').checked) saran.push('jaminan pribadi pemilik/pengurus');
+    if(mit.dalamBatas){
+      badge.className = approveOk ? 'badge approve' : 'badge review';
+      badge.textContent = approveOk ? '✓ LAYAK — SEBAGIAN TANPA AGUNAN' : '△ PERLU REVIEW — SEBAGIAN TANPA AGUNAN';
+      reason.textContent = `${layakTxt}; ${cakupTxt}. Porsi tanpa agunan ${fmtRp(mit.porsi)} (${mit.porsiPct.toFixed(0)}%) masih dalam batas kebijakan ${mit.batas}%.${mitTxt} Karena ada porsi tanpa agunan, sebaiknya diputus minimal oleh Direksi dan pemantauan arus kas rekening dilakukan bulanan.${saran.length?' Untuk memperkuat: '+saran.join('; ')+'.':''}`;
+    } else {
+      badge.className='badge review'; badge.textContent='△ LAYAK BAYAR — AGUNAN & MITIGASI BELUM CUKUP';
+      reason.textContent = `${layakTxt}, tapi ${cakupTxt}. Porsi tanpa agunan ${fmtRp(mit.porsi)} (${mit.porsiPct.toFixed(0)}%) melewati batas kebijakan ${mit.batas}%.${mitTxt} Pilihan: (1) lengkapi mitigasi${saran.length?' — '+saran.join('; '):''}; (2) turunkan plafon ke sekitar ${fmtRp(plafonRekomendasi)} supaya dalam batas; atau (3) ajukan sebagai pengecualian ke Direksi dengan alasan tertulis. Ini bukan penolakan karena agunan; kapasitas bayarnya tetap jadi dasar utama.`;
+    }
+  }
   document.getElementById('ratioTitle').textContent = ratioLabel;
   document.getElementById('finalMarker').style.left = ratioValueForGauge + '%';
   const track = document.getElementById('finalGaugeTrack');
@@ -4089,6 +4171,7 @@ function makCtx(){
     mkDscr: p==='modal_kerja' ? makNumOf('mkDscr') : null,
     k: isKorp ? {der:makNumOf('kDER'), cr:makNumOf('kCR'), cash:makNumOf('kCashRatio'), roe:makNumOf('kROE'), dscr:makNumOf('kDscr'), kons:makNumOf('kKonsistensi')} : null,
     debt: state.debtRows.filter(d=>(d.kreditur||'').trim()!=='' || (parseFloat(d.angsuran)||0)>0 || (parseFloat(d.sisaPokok)||0)>0),
+    mit: (p==='modal_kerja'||p==='korporat') && state._mit ? state._mit : null,
   };
   c.totalAngsExisting = c.debt.reduce((s,d)=>s+(parseFloat(d.angsuran)||0),0);
   c.totalOsExisting = c.debt.reduce((s,d)=>s+(parseFloat(d.sisaPokok)||0),0);
@@ -4162,8 +4245,9 @@ function makScore(c){
     if(c.k.kons!=null) add('Konsistensi mutasi vs laporan keuangan', makPct(c.k.kons), 'sehat ≥ '+val('kKonsistensiSehat')+'% · min. '+val('kKonsistensiReject')+'%', hi(c.k.kons,val('kKonsistensiSehat'),val('kKonsistensiReject')));
   }
   if(c.hasJaminan){
-    if(c.cc!=null) add('Nilai likuidasi agunan terhadap plafon', makPct(c.cc), 'min. '+c.ccMin+'%', c.cc>=c.ccMin?'ok':'bad');
-    add('Plafon diajukan vs maks. dari agunan', fmtRp(c.plafon)+' vs '+fmtRp(c.maxJaminan), 'tidak melebihi', c.plafon<=c.maxJaminan+1000?'ok':'bad');
+    if(c.cc!=null) add(c.mit&&(c.mit.cessieDiakui||c.mit.blokir)?'Nilai likuidasi agunan + cessie + dana diblokir terhadap plafon':'Nilai likuidasi agunan terhadap plafon', makPct(c.cc), 'min. '+c.ccMin+'%', c.cc>=c.ccMin?'ok':(c.mit&&c.mit.dalamBatas?'warn':'bad'));
+    if(c.mit) add('Plafon diajukan vs cakupan agunan + mitigasi', fmtRp(c.plafon)+' vs '+fmtRp(c.mit.cakupan)+(c.mit.porsi>0?' (tanpa agunan '+c.mit.porsiPct.toFixed(0)+'%)':''), 'porsi tanpa agunan maks. '+c.mit.batas+'%', c.mit.porsi<=1000?'ok':(c.mit.dalamBatas?'warn':'bad'));
+    else add('Plafon diajukan vs maks. dari agunan', fmtRp(c.plafon)+' vs '+fmtRp(c.maxJaminan), 'tidak melebihi', c.plafon<=c.maxJaminan+1000?'ok':'bad');
   } else add('Agunan', 'Tanpa agunan', '-', 'warn');
   if(c.debt.length) add('Kolektibilitas tertinggi (SLIK)', c.kolMax?('Kol '+c.kolMax):'-', 'Kol 1', c.kolMax<=1?'ok':(c.kolMax===2?'warn':'bad'));
   else add('Kewajiban existing (SLIK)', 'Tidak ada', '-', 'ok');
@@ -4609,7 +4693,7 @@ function makBuildMak(){
   /* ===== HALAMAN KEPUTUSAN — hasil di atas, penjelasan menyusul ===== */
   b+='<div class="keputusan"><div class="dec">'+
      '<div class="box"><h5>Permohonan</h5><p class="big">'+fmtRp(c.plafon)+'</p>'+makKv([['Debitur',c.nama],['Fasilitas',c.produk],['Tenor',c.tenor+' bulan'],['Suku bunga',c.bungaTxt],['Angsuran',fmtRp(c.angsuran)+' / bulan'],['Tujuan',makV('tujuanDana')||makLines(makV('mak_tujuanRinci'))[0]||'']])+'</div>'+
-     '<div class="box gold"><h5>Rekomendasi Credit Analyst</h5><p class="big">'+esc(c.verdict)+'</p>'+makKv(c.ditolak?[['Indikasi kalkulator',c.badgeRaw]]:[['Plafon',fmtRp(c.plafonCA)],['Tenor',c.tenorCA+' bulan'],['Angsuran',fmtRp(c.angsuranCA)+' / bulan'],['Indikasi kalkulator',c.badgeRaw],['Plafon rekomendasi kalkulator',fmtRp(c.rekomKalk)]])+'</div></div>';
+     '<div class="box gold"><h5>Rekomendasi Credit Analyst</h5><p class="big">'+esc(c.verdict)+'</p>'+makKv(c.ditolak?[['Indikasi kalkulator',c.badgeRaw]]:[['Plafon',fmtRp(c.plafonCA)],['Tenor',c.tenorCA+' bulan'],['Angsuran',fmtRp(c.angsuranCA)+' / bulan'],['Indikasi kalkulator',c.badgeRaw],['Plafon rekomendasi kalkulator',fmtRp(c.rekomKalk)]].concat(c.mit&&c.mit.porsi>0?[['Porsi tanpa agunan',fmtRp(c.mit.porsi)+' ('+c.mit.porsiPct.toFixed(0)+'%, batas '+c.mit.batas+'%)']]:[]))+'</div></div>';
   if(makV('mak_alasanCA')) b+='<div class="blk a"><p><strong>Dasar pertimbangan CA</strong></p>'+makUl(makV('mak_alasanCA'))+'</div>';
   b+='<h3>Ringkasan penilaian</h3>'+makScoreTable(c);
   if(c.isBh) b+='<h3>Sebelum dan sesudah bedah hutang</h3>'+makBhBeforeAfter(c);
@@ -4663,7 +4747,7 @@ function makBuildMak(){
   b+='<h3>A. Poin positif</h3>'+pointsHtml(pts.pos);
   b+='<h3>B. Risiko &amp; mitigasi</h3>'+(pts.neg.length>4 ? '<p><em>Empat risiko utama ada di halaman 1. Risiko lainnya:</em></p>'+makRiskTable({neg:pts.neg.slice(4)}) : '<p><em>Seluruh risiko beserta mitigasinya ada di tabel Risiko utama &amp; mitigasi, halaman 1.</em></p>');
   if(pts.negSkipped.length) b+='<div class="box"><strong>Indikator negatif dari kalkulator yang tidak dimasukkan analis:</strong><ul>'+pts.negSkipped.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
-  b+='<h3>C. Hasil kalkulator</h3>'+makKv([['Indikasi kalkulator',c.badgeRaw],['Plafon rekomendasi kalkulator',fmtRp(c.rekomKalk)],['Angsuran dari rekomendasi kalkulator',fmtRp(c.angsRekomKalk)+' / bulan'],['Plafon maks. dari agunan',c.hasJaminan?fmtRp(c.maxJaminan):''],['Plafon maks. dari arus kas',c.maxCashflow!=null?fmtRp(c.maxCashflow):'']])+'<p style="font-size:8.6pt;color:#333">'+esc(c.reason)+'</p>';
+  b+='<h3>C. Hasil kalkulator</h3>'+makKv([['Indikasi kalkulator',c.badgeRaw],['Plafon rekomendasi kalkulator',fmtRp(c.rekomKalk)],['Angsuran dari rekomendasi kalkulator',fmtRp(c.angsRekomKalk)+' / bulan'],['Plafon maks. dari agunan',c.hasJaminan?fmtRp(c.maxJaminan):''],['Plafon maks. dari arus kas',c.maxCashflow!=null?fmtRp(c.maxCashflow):'']].concat(c.mit?[['Cakupan agunan + mitigasi',fmtRp(c.mit.cakupan)+(c.mit.cessieDiakui?' (termasuk cessie diakui '+fmtRp(c.mit.cessieDiakui)+')':'')+(c.mit.blokir?' (termasuk dana diblokir '+fmtRp(c.mit.blokir)+')':'')],['Porsi tanpa agunan',c.mit.porsi>0?fmtRp(c.mit.porsi)+' ('+c.mit.porsiPct.toFixed(0)+'% dari plafon, batas kebijakan '+c.mit.batas+'%)':'Tidak ada'],['Mitigasi selain agunan fisik',c.mit.daftar.length?c.mit.daftar.join('; '):'Belum ada']]:[]))+'<p style="font-size:8.6pt;color:#333">'+esc(c.reason)+'</p>';
   b+='<h3>D. Rekomendasi Credit Analyst</h3><div class="box gold"><p style="font-size:11pt;margin-bottom:1.5mm"><strong>'+esc(c.verdict)+'</strong></p><div class="blk o" style="margin-bottom:1mm">'+makP(n.rekom)+'</div>'+(makV('mak_alasanCA')?'<p style="margin:0"><em>Dasar pertimbangan CA: lihat halaman 1.</em></p>':'')+'</div>';
   if(!c.ditolak){
     b+='<h3>E. Struktur kredit yang direkomendasikan</h3>'+makKv(makStruktur(c));

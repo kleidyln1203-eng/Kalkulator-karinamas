@@ -47,6 +47,11 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
   - Pengaturan tersimpan di `dscr` dalam data analisa; ringkasan DSCR ikut ke pengajuan (`analisaRingkas.dscr`).
 - Kalkulator (`?los=`) punya tombol "Ambil hasil analisa rekening & SLIK" untuk mengisi Kartu #3 Kewajiban, dana masuk per bulan (dasar penerimaan sama dengan halaman Analisa), biaya operasional usaha per kelompok, beban rumah tangga, dan pendapatan tambahan.
 
+## Agunan kecil tapi kemampuan bayar kuat (Modal Kerja & Korporat)
+- Kartu Appraisal Agunan punya bagian "Mitigasi selain agunan fisik": cessie tagihan kontrak (diakui default 70%, hanya kalau pembayaran pemberi kerja masuk ke rekening di Karinamas), deposito/tabungan diblokir (100%), dan daftar periksa bernilai 0 (cover giro, jaminan pribadi, jaminan perusahaan, pencairan per termin, asuransi kredit).
+- Cakupan = agunan fisik × LTV + cessie diakui + dana diblokir. Porsi tanpa agunan = plafon − cakupan. Batas porsi tanpa agunan default 30% (kolom `mitBatas`).
+- Plafon rekomendasi = terkecil dari plafon diajukan, batas arus kas, dan cakupan ÷ (1 − batas). Status baru: "LAYAK — SEBAGIAN TANPA AGUNAN" (dalam batas, diputus minimal Direksi) atau "LAYAK BAYAR — AGUNAN & MITIGASI BELUM CUKUP" (lewat batas). Ikut ke Memorandum Analisa Kredit.
+
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
 - Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.
