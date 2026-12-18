@@ -54,6 +54,7 @@ export async function onRequestDelete({ env, params, data }) {
   await env.PENGAJUAN.delete('lb:' + x.id);
   await env.PENGAJUAN.delete('an:' + x.id);
   await env.PENGAJUAN.delete('kkk:' + x.id);
+  await env.PENGAJUAN.delete('lm:' + x.id);
   await env.PENGAJUAN.delete('los:' + x.id);
   await log(env, data.user, 'LOS hapus', `${x.no} ${x.pemohon.nama}`);
   return json({ ok: true });

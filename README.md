@@ -52,6 +52,11 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - Cakupan = agunan fisik × LTV + cessie diakui + dana diblokir. Porsi tanpa agunan = plafon − cakupan. Batas porsi tanpa agunan default 30% (kolom `mitBatas`).
 - Plafon rekomendasi = terkecil dari plafon diajukan, batas arus kas, dan cakupan ÷ (1 − batas). Status baru: "LAYAK — SEBAGIAN TANPA AGUNAN" (dalam batas, diputus minimal Direksi) atau "LAYAK BAYAR — AGUNAN & MITIGASI BELUM CUKUP" (lewat batas). Ikut ke Memorandum Analisa Kredit.
 
+## MAK tersimpan & langkah berikutnya
+- Setiap **Generate MAK** dari kalkulator yang tersambung ke Pipeline, dokumen MAK ikut disimpan di server (`lm:<id>`, ikut backup) lewat `PUT /api/los/:id/mak`. Kalau tahapnya Analisa, pengajuan otomatis lanjut ke Opini MR & Kepatuhan.
+- Pipeline menampilkan tombol **📄 Lihat MAK / ⬇ Unduh MAK** (dibuka dengan sandbox, skrip tidak jalan) di tahap Analisa, Opini MR, dan Komite. AO tidak punya akses.
+- Bilah atas kalkulator menunjukkan langkah berikutnya sesuai tahap Pipeline, termasuk tombol **📤 Kirim MAK ke Pipeline** (kalau MAK dibuat sebelum tahap Analisa) dan **📨 Ajukan ke Komite Online** di tahap Komite.
+
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
 - Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.

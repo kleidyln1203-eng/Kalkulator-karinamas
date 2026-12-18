@@ -319,6 +319,8 @@
   #losBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 16px;background:#FBF3DC;border-bottom:1px solid #E9D59A;color:#5B4307;font-size:13px}
   #losBar.warn{background:#FEF3C7;color:#78350F}#losBar.bad{background:#FEE2E2;color:#7F1D1D}
   #losBar span{flex:1;min-width:260px}#losBar a,#losBar button{font:inherit;font-size:12.5px;font-weight:700;color:#111827;background:#fff;border:1px solid #D9C27A;border-radius:7px;padding:5px 10px;text-decoration:none;cursor:pointer}
+  #losBar .los-langkah{flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #D9C27A;border-left:4px solid #B8860B;border-radius:8px;padding:8px 10px;color:#3F2E05}
+  #losBar .los-langkah button{background:#B8860B;color:#fff;border-color:#B8860B}
   #lockBanner{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#1F2A22;color:#fff;font-size:13px;font-family:var(--font-sans);transition:background .2s}
   #lockBanner.open{background:#7A5200}
   #lockBanner.flash{background:#9B1C14}
@@ -5016,8 +5018,9 @@ function makGenerate(kind, force){
   if(errs.length) return false;
   if(!force){ const warns=makWarnings(c); if(warns.length){ makShowWarnings(warns,kind); return false; } }
   const wasLocked=isLocked();
-  makOpenDoc(kind==='deck' ? makBuildDeck() : makBuildMak());
-  if(kind!=='deck') lockAfterGenerate();
+  const docHtml = kind==='deck' ? makBuildDeck() : makBuildMak();
+  makOpenDoc(docHtml);
+  if(kind!=='deck'){ lockAfterGenerate(); if(typeof losKirimMak==='function') losKirimMak(docHtml, true); }
   $id('makErrors').innerHTML='<div class="mak-okbox">'+(kind==='deck'?'Presentasi':'MAK')+' dibuat di tab baru — klik <strong>Simpan sebagai PDF</strong> di sana.'+(kind!=='deck'&&!wasLocked?' Berkas otomatis tersimpan (.json di folder Download) dan isian sekarang <strong>terkunci</strong>.':'')+'</div>';
   return true;
 }
@@ -5543,6 +5546,44 @@ async function losSimpanServer(auto){
     berkasDownload(auto);
   }
 }
+/* langkah berikutnya sesuai tahap Pipeline, supaya CA tahu setelah analisa harus ke mana */
+function losLangkahHtml(x){
+  if(!x || x.status!=='proses') return '';
+  const locked=isLocked(), t=x.tahap, urut=['masuk','slik','survey','analisa','mr','komite','sppk','akad','cair'], i=urut.indexOf(t);
+  let teks='', tombol='';
+  if(i>=0 && i<3){
+    teks = locked ? 'MAK sudah dibuat, tapi di Pipeline pengajuan ini masih di tahap <b>'+esc(LOS_TAHAP[t])+'</b>. Selesaikan tahap itu dulu di Pipeline; begitu masuk tahap Analisa, kirim MAK di sini supaya otomatis lanjut ke Opini MR & Kepatuhan.'
+                  : 'Pipeline masih di tahap <b>'+esc(LOS_TAHAP[t])+'</b>. Analisa boleh dikerjakan sekarang; <b>Generate MAK</b> setelah survey selesai.';
+  } else if(t==='analisa'){
+    if(locked){ teks='MAK sudah dibuat tapi belum terkirim ke Pipeline. Kirim supaya tahap Analisa selesai dan lanjut ke <b>Opini MR & Kepatuhan</b>.'; tombol='<button type="button" id="losKirimMak">📤 Kirim MAK ke Pipeline</button>'; }
+    else { teks='Langkah berikut: lengkapi isian, lalu klik <b>📄 Generate MAK</b> di bagian bawah. Tahap Analisa selesai otomatis dan pengajuan lanjut ke <b>Opini MR & Kepatuhan</b>.'; tombol='<button type="button" id="losKeMak">↓ Ke tombol Generate MAK</button>'; }
+  } else if(t==='mr'){
+    teks='Menunggu <b>Opini MR & Kepatuhan</b> dicatat di Pipeline (MAK bisa dibaca dari tombol "Lihat MAK" di Pipeline). Setelah itu pengajuan bisa diajukan ke Komite Online dari sini.'+(x.makAt?'':' MAK belum tersimpan di server.');
+    if(locked && !x.makAt) tombol='<button type="button" id="losKirimMak">📤 Kirim MAK ke Pipeline</button>';
+  } else if(t==='komite'){
+    teks = locked ? 'Tahap <b>Komite</b>: ajukan ke Komite Online. Anggota komite memberi suara dari perangkat masing-masing.' : 'Tahap <b>Komite</b>: klik <b>📄 Generate MAK</b> dulu (isian terkunci), baru bisa diajukan ke Komite Online.';
+    tombol = locked ? '<button type="button" id="losKeKomite">📨 Ajukan ke Komite Online</button>' : '<button type="button" id="losKeMak">↓ Ke tombol Generate MAK</button>';
+  } else return '';
+  return '<div class="los-langkah"><span>➜ '+teks+'</span>'+tombol+'</div>';
+}
+function losLangkahWire(){
+  const k=$id('losKirimMak'); if(k) k.onclick=()=>{ recalc(); losKirimMak(makBuildMak(), false); };
+  const m=$id('losKeMak'); if(m) m.onclick=()=>{ const el=document.querySelector('[data-mak-gen]'); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus&&el.focus(); } };
+  const kk=$id('losKeKomite'); if(kk) kk.onclick=()=>{ const el=$id('komiteAjukanBtn'); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); komiteAjukan(); } };
+}
+async function losKirimMak(html, auto){
+  if(!DASH_ONLINE || !state.mak || !state.mak.losId || (LOS_ID && state.mak.losId!==LOS_ID)) return;
+  const c=makCtx();
+  try{
+    const r=await fetch('/api/los/'+encodeURIComponent(state.mak.losId)+'/mak',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({html, rk: Math.round(c.plafonCA||c.rekomKalk||0)})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+    if(losItem){ losItem.makAt=j.at; losItem.tahap=j.tahap; }
+    losBanner();
+    const st=$id('berkasStatus'); if(st) st.textContent='MAK tersimpan di Pipeline'+(j.maju?' · tahap lanjut ke Opini MR & Kepatuhan':'')+'.';
+    if(!auto) alert('MAK terkirim ke Pipeline.'+(j.maju?' Tahap Analisa selesai, lanjut ke Opini MR & Kepatuhan.':''));
+  }catch(e){ const st=$id('berkasStatus'); if(st) st.textContent='MAK gagal dikirim ke Pipeline: '+e.message; if(!auto) alert('MAK gagal dikirim ke Pipeline: '+e.message); }
+}
 function losBanner(){
   if(!LOS_ID && !(state.mak && state.mak.losId)) return;
   let b=$id('losBar');
@@ -5551,7 +5592,7 @@ function losBanner(){
   const x=losItem;
   const info=x?('<b>'+esc(x.no)+'</b> · '+esc(x.pemohon.nama)+' · tahap <b>'+esc(LOS_TAHAP[x.tahap]||x.tahap)+'</b>'):'';
   if(losMsg){ b.className='bad'; b.innerHTML='<span>⚠ '+esc(losMsg)+'</span><a href="/los">Pipeline Kredit</a>'; return; }
-  if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><a href="/analisa?los='+encodeURIComponent(state.mak.losId)+'">📊 Analisa rekening & SLIK</a>'+(x&&x.analisaAt?'<button type="button" id="losAn">⇩ Ambil hasil analisa rekening & SLIK</button>':'')+'<button type="button" id="losDl">⬇ Unduh file cadangan</button>'; $id('losDl').onclick=()=>berkasDownload('file'); if($id('losAn')) $id('losAn').onclick=losAmbilAnalisa; }
+  if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><a href="/analisa?los='+encodeURIComponent(state.mak.losId)+'">📊 Analisa rekening & SLIK</a>'+(x&&x.analisaAt?'<button type="button" id="losAn">⇩ Ambil hasil analisa rekening & SLIK</button>':'')+(x&&x.makAt?'<a href="/api/los/'+encodeURIComponent(state.mak.losId)+'/mak" target="_blank" rel="noopener">📄 Lihat MAK tersimpan</a>':'')+'<button type="button" id="losDl">⬇ Unduh file cadangan</button>'+losLangkahHtml(x); $id('losDl').onclick=()=>berkasDownload('file'); if($id('losAn')) $id('losAn').onclick=losAmbilAnalisa; losLangkahWire(); }
   else { b.className='warn'; b.innerHTML='<span>⚠ Berkas yang terbuka <b>bukan</b> milik pengajuan '+info+'. Simpan berkas akan mengunduh file, tidak tersimpan ke pipeline.</span><button type="button" id="losLink">Sambungkan berkas ini ke pengajuan tsb</button><a href="/los#'+encodeURIComponent(LOS_ID)+'">← Kembali</a>'; $id('losLink').onclick=()=>{ if(!confirm('Sambungkan isian kalkulator yang terbuka ke '+(x?x.no+' ('+x.pemohon.nama+')':'pengajuan LOS ini')+'?\nBerkas di server untuk pengajuan itu akan ditimpa saat disimpan.')) return; state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID; berkasDirty=true; losBanner(); }; }
 }
 const LOS_TAHAP={masuk:'Permohonan & berkas',slik:'SLIK & screening',survey:'Survey',analisa:'Analisa & usulan',mr:'Opini MR & Kepatuhan',komite:'Komite kredit',sppk:'SPPK',akad:'Akad',cair:'Pencairan'};

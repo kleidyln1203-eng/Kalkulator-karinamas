@@ -459,6 +459,9 @@ const F = {
   s: (n, l, opts, v, req) => `<label class="fl">${l}${req ? ' <span class="req">*</span>' : ''}<select name="${n}"><option value="">— pilih —</option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`,
 };
 // Tombol Scoring Kredit Kolektif Karyawan: untuk pemohon karyawan, hanya jabatan yang punya menu ini
+function makBtn(x) {
+  return x && x.makAt ? `<a class="btn" href="/api/los/${encodeURIComponent(x.id)}/mak" target="_blank" rel="noopener">📄 Lihat MAK</a><a class="btn sm" href="/api/los/${encodeURIComponent(x.id)}/mak?download=1">⬇ Unduh MAK</a>` : '';
+}
 function kkkBtn(x) {
   if (!bolehMenu(me, 'kkk') || ((x.pemohon || {}).tipe !== 'Karyawan' && !x.kkkAt)) return '';
   const r = x.kkkRingkas;
@@ -495,14 +498,16 @@ function actionCard(d) {
       ${F.a('catatan', 'Ringkasan hasil survey', o.catatan, 'Kondisi usaha & keuangan, karakter, cek lingkungan, verifikasi agunan…', 1)}
       <p class="hint">Unggah foto di kotak Dokumen dengan jenis "Foto survey" (wajib) / "Foto agunan".</p>`;
   } else if (t === 'analisa') {
-    body = `<div class="info">CA membuat analisa (laporan maks <b>3 hari kerja</b> dari tanggal survey) dan verifikasi hasil survey lewat telepon; PE Bisnis membuat appraisal agunan & memo usulan. Tahap ini <b>selesai otomatis</b> waktu MAK di-generate di kalkulator.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a><a class="btn" href="/analisa?los=${esc(x.id)}">📊 Analisa rekening & SLIK</a>${kkkBtn(x)}${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
+    if (x.makAt && !o.rk && x.makRk) o.rk = x.makRk;
+    body = `${x.makAt ? `<div class="info">✓ MAK sudah dibuat di kalkulator ${tgl(x.makAt)}${x.makByN ? ' oleh ' + esc(x.makByN) : ''}${x.makRk ? ', rekomendasi ' + rp(x.makRk) : ''}. Kalau tahap ini belum pindah, buka kalkulator lalu klik <b>📤 Kirim MAK ke Pipeline</b>, atau centang verifikasi telepon lalu klik Selesai.</div>` : ''}<div class="info">CA membuat analisa (laporan maks <b>3 hari kerja</b> dari tanggal survey) dan verifikasi hasil survey lewat telepon; PE Bisnis membuat appraisal agunan & memo usulan. Tahap ini <b>selesai otomatis</b> waktu MAK di-generate di kalkulator.</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a><a class="btn" href="/analisa?los=${esc(x.id)}">📊 Analisa rekening & SLIK</a>${makBtn(x)}${kkkBtn(x)}${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
       <div class="ck">${cb('verifTelp', 'Hasil survey sudah diverifikasi lewat telepon (OTS bila perlu)', o.verifTelp)}</div>
       ${F.a('usulan', 'Memo usulan PE Bisnis (resume & perkiraan kemampuan nasabah)', o.usulan)}
       <details><summary class="hint" style="cursor:pointer">Selesaikan manual (MAK dibuat di luar sistem)</summary><div style="margin-top:10px">${F.m('rk', 'Plafon rekomendasi CA (Rp)', o.rk, 1)}${F.a('catatan', 'Catatan', o.catatan)}</div></details>`;
   } else if (t === 'mr') {
     const an = x.isi.analisa || {};
-    body = `<div class="info">PE MR & Kepatuhan memberi opini maks <b>2 hari kerja</b>. Rekomendasi CA: <b>${rp(an.rk)}</b>${d.adaBerkas ? ` · <a href="/kalkulator?los=${esc(x.id)}">buka analisa & MAK</a>` : ''}.</div>
+    body = `<div class="info">PE MR & Kepatuhan memberi opini maks <b>2 hari kerja</b>. Rekomendasi CA: <b>${rp(an.rk)}</b>. Setelah opini dicatat, pengajuan masuk tahap Komite dan CA bisa mengajukan ke Komite Online.</div>
+      <div class="acts" style="margin-bottom:12px">${x.makAt ? makBtn(x) : '<span class="hint">MAK belum tersimpan di server. Minta CA membuka kalkulator pengajuan ini dan klik "Kirim MAK ke Pipeline".</span>'}${d.adaBerkas ? `<a class="btn" href="/kalkulator?los=${esc(x.id)}">🧮 Buka kalkulator</a>` : ''}</div>
       <div class="row2">${F.s('opini', 'Opini', OPINI_MR, o.opini, 1)}${F.d('tgl', 'Tanggal opini', o.tgl || today(), 1)}</div>
       ${F.a('catatan', 'Catatan risiko & kepatuhan', o.catatan, 'mis. kepatuhan BMPK, APU-PPT, risiko konsentrasi, catatan agunan')}`;
     if (!boleh(me, 'mr')) { selesaiBtn = ''; kunci = 'Opini diisi oleh MR & Kepatuhan atau Direksi.'; }
@@ -510,7 +515,7 @@ function actionCard(d) {
     const k = d.komite;
     const bisa = boleh(me, 'komite');
     body = `<div class="info">Komite maks <b>1 hari kerja</b> dari opini MR. ${k ? `Komite Online: <b>${esc({ menunggu: 'menunggu suara (' + k.voted + '/' + k.need + ')', rapat: 'perlu rapat lanjutan', ditarik: 'ditarik', setuju: 'disetujui', syarat: 'disetujui dengan syarat', tolak: 'ditolak' }[k.status] || k.status)}</b>. ` : 'Belum diajukan ke Komite Online. '}Hasil Komite Online masuk otomatis; kalau diputus lewat rapat tatap muka, isi hasilnya di bawah.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/komite#${esc(x.id)}">⚖ Buka di Komite Online</a>${!k || k.status === 'ditarik' ? `<a class="btn" href="/kalkulator?los=${esc(x.id)}">🧮 Ajukan dari kalkulator</a>` : ''}</div>
+      <div class="acts" style="margin-bottom:12px">${makBtn(x)}<a class="btn" href="/komite#${esc(x.id)}">⚖ Buka di Komite Online</a>${!k || k.status === 'ditarik' ? `<a class="btn pri" href="/kalkulator?los=${esc(x.id)}">📨 Ajukan ke Komite Online (dari kalkulator)</a>` : ''}</div>
       ${bisa && !(k && k.status === 'menunggu') ? `<details ${k && k.status === 'rapat' ? 'open' : ''}><summary class="hint" style="cursor:pointer">Isi hasil rapat komite (Direksi / PE Bisnis / Admin)</summary><div style="margin-top:10px">
         <div class="row2">${F.s('keputusan', 'Keputusan', ['Disetujui', 'Disetujui dengan syarat'], o.keputusan, 1)}${F.d('tgl', 'Tanggal rapat', o.tgl || today(), 1)}</div>
         <div class="row2">${F.m('plafon', 'Plafon disetujui (Rp)', o.plafon || (x.isi.analisa && x.isi.analisa.rk) || x.kredit.plafon, 1)}${F.n('tenor', 'Tenor disetujui (bulan)', o.tenor || x.kredit.tenor, 1)}</div>
