@@ -1,6 +1,7 @@
 // Komite online: daftar kasus (GET) dan pengajuan ke komite (POST)
 import { json, log } from '../../lib/auth.js';
 import { getLos, TAHAP_KEYS, tahapLabel } from '../../lib/los.js';
+import { bersihSyarat } from '../../lib/kesimpulan.js';
 import { getCfg, tierFor, getKasus, putKasus, anggotaInfo, syncPengajuan, RETENSI_MAK_HARI, MAKS_TUNGGU_HARI } from '../../lib/komite.js';
 const ID_RE = /^[a-z0-9-]{8,64}$/;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -38,6 +39,7 @@ export async function onRequestPost({ request, env, data }) {
     by: data.user.u, byNama: data.user.nama, at: new Date().toISOString(), tier: str(tier.label, 60),
     need, votes: {}, status: 'menunggu', ronde: (lama ? (lama.ronde || 1) + 1 : 1), adaMak: false,
   };
+  if (b.syarat && typeof b.syarat === 'object') k.usulan = bersihSyarat(b.syarat);
   const mak = typeof b.mak === 'string' ? b.mak : '';
   if (mak) {
     if (mak.length > 20e6) return json({ error: 'Dokumen MAK terlalu besar (maks 20 MB). Kurangi ukuran foto.' }, 413);

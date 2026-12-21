@@ -216,6 +216,9 @@
   .komite-jump:hover{text-decoration:underline;}
   .komite-member{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:12px;background:var(--paper);}
   .komite-member-title{font-family:var(--font-display);font-size:14px;font-weight:600;margin:0 0 8px;color:var(--ink);}
+  .kes-tag{font-size:10px;font-weight:600}.kes-ubah-tag{display:inline-block;background:#FFF1D6;color:#8a5a00;border-radius:4px;padding:0 5px;font-size:10px;font-weight:600}
+  #kesBox .field-row{margin-bottom:6px}
+  @media print{#kesBox .kes-act,#kesMsg{display:none!important}}
   .komite-member select{font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;margin-bottom:8px;}
   .komite-member label{font-size:11.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:4px;}
   .komite-member textarea{width:100%;font-family:var(--font-sans);font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink-soft);border-radius:8px;padding:12px 14px;resize:vertical;line-height:1.5;margin-top:4px;}
@@ -1576,6 +1579,44 @@
               <div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="komitePlafonFinal" value="0"></div>
             </div>
           </div>
+
+          <div class="komite-member" id="kesBox" style="background:var(--card);">
+            <p class="komite-member-title">Kesimpulan Komite Kredit (syarat kredit final)<span class="info-icon" data-tip="Isinya otomatis diambil dari hasil analisa: plafon dan tenor rekomendasi Credit Analyst, cara angsuran dan bunga, biaya provisi dan administrasi, serta rencana pengikatan agunan.<br><br>Kalau komite memutuskan lain, ubah saja kolomnya. Kolom yang sudah diubah komite tidak akan tertimpa lagi oleh analisa.<br><br>Cetak lembar ini lalu tanda tangani oleh semua anggota komite.">?</span></p>
+            <p class="hint" style="margin:0 0 10px;" id="kesInfo">Otomatis dari analisa. Kolom yang diubah komite ditandai <span class="kes-ubah-tag">diubah komite</span>.</p>
+            <div class="field-row">
+              <div class="field"><label>Produk pinjaman (cara angsuran) <span class="kes-tag" data-k="metode"></span></label>
+                <select id="kes_metode"><option>Angsuran tetap (flat)</option><option>Anuitas (bunga efektif)</option><option>Bunga berjalan (pokok di akhir)</option></select></div>
+              <div class="field"><label>Nominal pinjaman <span class="kes-tag" data-k="plafon"></span></label><div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="kes_plafon" value="0"></div></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Jangka waktu (bulan) <span class="kes-tag" data-k="tenor"></span></label><input type="number" id="kes_tenor" min="1" max="360" step="1"></div>
+              <div class="field"><label>Bunga <span class="hint" id="kesBasis">% flat per bulan</span> <span class="kes-tag" data-k="bunga"></span></label><input type="number" id="kes_bunga" min="0" step="0.01"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Provisi (%) <span class="kes-tag" data-k="provisi"></span></label><input type="number" id="kes_provisi" min="0" step="0.01"><p class="hint" id="kesProvisiRp" style="margin:2px 0 0"></p></div>
+              <div class="field"><label>Administrasi (%) <span class="kes-tag" data-k="admin"></span></label><input type="number" id="kes_admin" min="0" step="0.01"><p class="hint" id="kesAdminRp" style="margin:2px 0 0"></p></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Asuransi jiwa <span class="kes-tag" data-k="asuransi"></span></label><select id="kes_asuransi"><option>Didaftarkan</option><option>Sudah ada polis</option><option>Tidak</option></select></div>
+              <div class="field"><label>Hold (ditahan di muka) <span class="kes-tag" data-k="hold"></span></label><select id="kes_hold"><option>Tidak</option><option>1x angsuran</option><option>1x bunga</option></select></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Materai <span class="kes-tag" data-k="materai"></span></label><div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="kes_materai" value="0"></div></div>
+              <div class="field"><label>Pengikatan agunan <span class="kes-tag" data-k="pengikatan"></span></label><input type="text" id="kes_ikat" list="kesIkatList"><datalist id="kesIkatList"><option>Fidusia (akta notaris)</option><option>Fidusia (bawah tangan)</option><option>Hak Tanggungan (APHT)</option><option>SKMHT</option><option>Gadai / blokir deposito</option><option>Cessie tagihan</option><option>Tanpa pengikatan</option></datalist></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Pembukaan rekening tabungan <span class="kes-tag" data-k="tabungan"></span></label><select id="kes_tab"><option>Ya</option><option>Tidak</option></select></div>
+              <div class="field"><label>Setoran awal tabungan <span class="kes-tag" data-k="setoranTabungan"></span></label><div class="prefix-wrap"><span class="rp">Rp</span><input type="text" inputmode="numeric" class="money-input" id="kes_setor" value="0"></div></div>
+            </div>
+            <label for="kes_syarat">Syarat lain <span class="hint">(otomatis dari catatan anggota yang Setuju dengan Syarat)</span> <span class="kes-tag" data-k="syarat"></span></label>
+            <textarea id="kes_syarat" rows="3"></textarea>
+            <div class="receipt-line"><span class="l">Angsuran per bulan</span><span class="v" id="kesAngsuran">-</span></div>
+            <div class="mak-actions kes-act" style="margin-top:8px">
+              <button type="button" class="helper-btn" id="kesCetakBtn">🖨 Cetak Kesimpulan Komite + lembar tanda tangan</button>
+              <button type="button" class="helper-btn" id="kesResetBtn">↺ Ambil ulang dari analisa</button>
+            </div>
+            <p class="hint" id="kesMsg" style="margin:6px 0 0"></p>
+          </div>
         </div>
 
         <div class="receipt-foot" id="makFoot" style="border-top:1px dashed var(--line);">
@@ -2656,6 +2697,7 @@ function recalc(){
     labels.innerHTML = '<span>0% ← Approve</span><span>'+dApprove+'%</span><span>'+dMax+'% Reject</span>';
   }
   if(window.__makReady) makRefresh();
+  if(window.__kesReady) kesAutoIsi();
 }
 
 /* ---------- switching ---------- */
@@ -5741,7 +5783,7 @@ async function komiteAjukan(){
   if(!confirm('Ajukan "'+(makV('namaDebitur')||makV('namaUsaha'))+'" ke Komite Online?\n\nMAK (termasuk foto) disimpan di server untuk dibaca komite, lalu terhapus otomatis 14 hari setelah diputus.')) return;
   dashEnsureId();
   const s=dashSummary();
-  const body=Object.assign({}, s, { rk: c.plafonCA || s.rk, tenor: c.tenorCA, angsuran: Math.round(c.angsuranCA||0), verdict: c.verdict, mak: makBuildMak(), makFoto: true });
+  const body=Object.assign({}, s, { rk: c.plafonCA || s.rk, tenor: c.tenorCA, angsuran: Math.round(c.angsuranCA||0), verdict: c.verdict, mak: makBuildMak(), makFoto: true, syarat: kesDariAnalisa(true) });
   const btn=$id('komiteAjukanBtn'); btn.disabled=true; say('Mengirim…');
   try{
     const r=await fetch('/api/komite',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
@@ -5766,6 +5808,10 @@ async function komiteAmbil(){
       set('komite'+(i+1)+'Catatan', x?((x.catatan||'')+(x.keputusan!=='Tolak'?(x.catatan?'\n':'')+'Plafon '+fmtRp(x.plafon)+' · '+x.tenor+' bln':'')+'\n[suara elektronik '+new Date(x.t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+']'):''); }
     if(k.putusAt) set('komiteTanggal', new Date(new Date(k.putusAt).getTime()+7*3600e3).toISOString().slice(0,10));
     if(k.hasil && k.hasil.plafon) set('komitePlafonFinal', Math.round(k.hasil.plafon).toLocaleString('id-ID'));
+    { const ed=kesEdit(); const ks=k.kesimpulan;
+      if(ks){ Object.keys(KES_F).forEach(f=>{ if(ks[f]!==undefined){ kesTulis(f,ks[f]); ed[f]=true; } }); }
+      else if(k.hasil && k.hasil.plafon){ kesTulis('plafon',k.hasil.plafon); kesTulis('tenor',k.hasil.tenor); ed.plafon=true; ed.tenor=true; }
+      kesAutoIsi(); }
     const lain=v.slice(3).map(x=>x.nama+' ('+x.keputusan+(x.catatan?': '+x.catatan:'')+')').join('; ');
     set('komiteKesimpulan','KESIMPULAN: '+(k.hasil?k.hasil.label:k.status)+'. Diputus secara sirkuler melalui Komite Online pada '+new Date(k.putusAt).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' oleh '+v.length+' anggota ('+v.map(x=>x.nama+': '+x.keputusan).join(', ')+').'+(k.hasil&&k.hasil.plafon?' Plafon final '+fmtRp(k.hasil.plafon)+', tenor '+k.hasil.tenor+' bulan.':'')+(lain?' Anggota lain: '+lain+'.':''));
     say('✓ Hasil komite dimasukkan. Klik 💾 Simpan berkas untuk menyimpan.');
@@ -5783,6 +5829,114 @@ async function komiteAmbil(){
   const ks=$id('komiteSection');
   if(ks){ const d=document.createElement('div'); d.className='komite-ambil'; d.innerHTML='<button type="button" class="helper-btn" id="komiteAmbilBtn" style="width:100%;padding:9px;margin:0 0 6px">⬇ Ambil hasil dari Komite Online</button><p class="hint" id="komiteAmbilMsg" style="margin:0 0 12px"></p>';
     const anchor=ks.querySelector('.hint'); anchor.after(d); $id('komiteAmbilBtn').onclick=komiteAmbil; }
+})();
+
+/* =====================================================================
+   KESIMPULAN KOMITE KREDIT: syarat kredit final, otomatis dari analisa,
+   bisa diubah komite, dicetak dengan lembar tanda tangan
+   ===================================================================== */
+const KES_METODE=['Angsuran tetap (flat)','Anuitas (bunga efektif)','Bunga berjalan (pokok di akhir)'];
+const KES_F={metode:'kes_metode',plafon:'kes_plafon',tenor:'kes_tenor',bunga:'kes_bunga',provisi:'kes_provisi',admin:'kes_admin',asuransi:'kes_asuransi',hold:'kes_hold',materai:'kes_materai',pengikatan:'kes_ikat',tabungan:'kes_tab',setoranTabungan:'kes_setor',syarat:'kes_syarat'};
+const KES_UANG={plafon:1,materai:1,setoranTabungan:1};
+function kesEdit(){ if(!state.mak) return {}; if(!state.mak.kesEdit || typeof state.mak.kesEdit!=='object') state.mak.kesEdit={}; return state.mak.kesEdit; }
+function kesPengikatan(c){
+  if(c.p==='tanpa_jaminan') return 'Tanpa pengikatan';
+  const out=[];
+  const dariJenis={shm:'Hak Tanggungan (APHT)', bpkb:'Fidusia (akta notaris)', deposito:'Gadai / blokir deposito', lain:'Fidusia (akta notaris)'};
+  if(c.hasJaminan){
+    let ag=[]; try{ ag=makAgunanList(c); }catch(e){}
+    ag.forEach(a=>{ const t=a.pengikatan || dariJenis[a.jenis] || ''; if(t && !out.includes(t)) out.push(t); });
+    if(!out.length){ const t={shm:'Hak Tanggungan (APHT)', mobil:'Fidusia (akta notaris)', deposito:'Gadai / blokir deposito'}[state.collateral]; if(t) out.push(t); }
+  }
+  if(c.mit && c.mit.cessieDiakui>0) out.push('Cessie tagihan');
+  if(c.mit && c.mit.blokir>0 && !out.includes('Gadai / blokir deposito')) out.push('Blokir tabungan/deposito');
+  return out.join(' + ') || (c.hasJaminan ? '' : 'Tanpa pengikatan');
+}
+function kesSyaratAnggota(){
+  return [1,2,3].map(i=>{ const kp=($id('komite'+i+'Keputusan')||{}).value, ct=(($id('komite'+i+'Catatan')||{}).value||'').trim();
+    if(kp!=='Setuju dengan Syarat' || !ct) return ''; const nm=(($id('komite'+i+'Nama')||{}).value||'').trim()||('Komite '+i); return '- '+ct+' ('+nm+')'; }).filter(Boolean).join('\n');
+}
+// Syarat usulan dari analisa (dipakai sebagai isi otomatis dan dikirim ke Komite Online sebagai usulan).
+// murni=true: usulan CA apa adanya (tanpa plafon final yang diubah komite) untuk dikirim ke Komite Online & pembanding di lembar cetak.
+function kesDariAnalisa(murni){
+  const c=makCtx(), m=c.method;
+  const metode = m==='efektif' ? KES_METODE[1] : m==='bunga_saja' ? KES_METODE[2] : KES_METODE[0];
+  const bunga = m==='efektif' ? c.rate : c.rateFlat;
+  const pfEl=$id('komitePlafonFinal'), pfVal=pfEl?moneyValFromEl(pfEl):0;
+  const pfDiubah = !murni && pfEl && state._komitePlafonAuto!==undefined && pfEl.value!==state._komitePlafonAuto;
+  const plafon = pfDiubah ? pfVal : (c.plafonCA>0 ? c.plafonCA : (pfVal || c.rekomKalk || c.plafon));
+  const dasarBiaya = c.plafonCA>0 ? c.plafonCA : c.plafon;
+  const persen = rp => dasarBiaya>0 && rp>0 ? Math.round(rp/dasarBiaya*10000)/100 : 0;
+  return { metode, plafon:Math.round(plafon||0), tenor:Math.round(c.tenorCA||c.tenor||0), bunga:Math.round((bunga||0)*1000)/1000,
+    provisi:persen(c.provisi), admin:persen(c.admin), asuransi:'Didaftarkan', hold:'Tidak', materai:0,
+    tabungan:true, setoranTabungan:0, pengikatan:kesPengikatan(c), syarat:murni?'':kesSyaratAnggota() };
+}
+function kesTulis(k,v){
+  const el=$id(KES_F[k]); if(!el) return;
+  let s;
+  if(k==='tabungan') s = v ? 'Ya' : 'Tidak';
+  else if(KES_UANG[k]) s = Math.round(v||0).toLocaleString('id-ID');
+  else s = v==null ? '' : String(v);
+  if(el.value!==s){ el.value=s; if(el.tagName==='TEXTAREA' && typeof autoGrowNote==='function') autoGrowNote(el); }
+}
+function kesBaca(){
+  const g=k=>{ const el=$id(KES_F[k]); return el?el.value:''; };
+  return { metode:g('metode'), plafon:moneyVal('kes_plafon'), tenor:parseInt(g('tenor'),10)||0, bunga:parseFloat(g('bunga'))||0,
+    provisi:parseFloat(g('provisi'))||0, admin:parseFloat(g('admin'))||0, asuransi:g('asuransi'), hold:g('hold'), materai:moneyVal('kes_materai'),
+    tabungan:g('tabungan')==='Ya', setoranTabungan:moneyVal('kes_setor'), pengikatan:g('pengikatan').trim(), syarat:g('syarat').trim() };
+}
+function kesAngs(s){
+  const P=s.plafon||0, n=s.tenor||0, r=(s.bunga||0)/100; if(!P||!n) return 0;
+  if(s.metode===KES_METODE[1]){ const i=r/12; return i ? P*i/(1-Math.pow(1+i,-n)) : P/n; }
+  if(s.metode===KES_METODE[2]) return P*r;
+  return P/n + P*r;
+}
+function kesTampil(){
+  const s=kesBaca(), ed=kesEdit(), a=kesAngs(s);
+  $id('kesBasis').textContent = {'Anuitas (bunga efektif)':'% efektif per tahun','Bunga berjalan (pokok di akhir)':'% per bulan'}[s.metode] || '% flat per bulan';
+  $id('kesAngsuran').textContent = a ? fmtRp(Math.round(a))+' / bulan'+(s.metode===KES_METODE[2]?' (bunga saja; pokok dibayar di akhir)':'') : '-';
+  $id('kesProvisiRp').textContent = s.plafon&&s.provisi ? '= '+fmtRp(Math.round(s.plafon*s.provisi/100)) : '';
+  $id('kesAdminRp').textContent = s.plafon&&s.admin ? '= '+fmtRp(Math.round(s.plafon*s.admin/100)) : '';
+  document.querySelectorAll('#kesBox .kes-tag').forEach(t=>{ const on=!!ed[t.dataset.k]; t.textContent=on?'diubah komite':''; t.className='kes-tag'+(on?' kes-ubah-tag':''); });
+}
+function kesAutoIsi(){
+  if(!$id('kesBox')) return;
+  let u; try{ u=kesDariAnalisa(); }catch(e){ return; }
+  const ed=kesEdit();
+  Object.keys(KES_F).forEach(k=>{ if(!ed[k]) kesTulis(k,u[k]); });
+  kesTampil();
+}
+function kesSig(i){
+  const cv=$id('sigPadKomite'+i); if(!cv || !cv.width) return '';
+  try{ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; for(let j=3;j<d.length;j+=4){ if(d[j]) return cv.toDataURL('image/png'); } }catch(e){}
+  return '';
+}
+async function kesCetak(){
+  const msg=$id('kesMsg');
+  const w=window.open('','_blank');
+  let K; try{ K=await import('/lib/kesimpulan.js'); }catch(e){ if(w) w.close(); msg.textContent='Cetak lembar kesimpulan butuh versi online (buka lewat aplikasi).'; msg.style.color='var(--reject)'; return; }
+  const c=makCtx(), s=K.bersihSyarat(kesBaca()); let usul=null; try{ usul=K.bersihSyarat(kesDariAnalisa(true)); }catch(e){}
+  const anggota=[1,2,3].map(i=>({ nama:(($id('komite'+i+'Nama')||{}).value||'').trim(), jab:(($id('komite'+i+'Jabatan')||{}).value||'').trim(), keputusan:($id('komite'+i+'Keputusan')||{}).value||'', catatan:(($id('komite'+i+'Catatan')||{}).value||'').trim(), ttd:kesSig(i) }));
+  const ks=(($id('komiteKesimpulan')||{}).value||'').trim().replace(/^KESIMPULAN:\s*/,'');
+  const titik=ks.search(/\.\s/); const keputusan = titik>0 ? ks.slice(0,titik) : ks; const ket = titik>0 ? ks.slice(titik+1).trim() : '';
+  const logoEl=document.querySelector('img[alt="Logo Bank Karinamas"]');
+  const html=K.lembarHtml({ nama:c.nama, usaha:c.namaUsaha, produk:c.produk, no:state.refCode, ca:c.analis, ao:c.ao, keputusan, ket, tanggal:(($id('komiteTanggal')||{}).value||''),
+    syarat:s, usulan:usul, anggota, logo:logoEl?logoEl.src:'', catatanBawah:'Dasar: Memorandum Analisa Kredit dan Keputusan Rapat Komite Kredit.' });
+  if(w){ w.document.open(); w.document.write(html); w.document.close(); msg.textContent=''; }
+  else { const u=URL.createObjectURL(new Blob([html],{type:'text/html'})); msg.innerHTML='Tab baru diblokir browser. <a href="'+u+'" target="_blank">Buka lembar kesimpulan ↗</a>'; msg.style.color=''; }
+}
+(function kesInit(){
+  if(!$id('kesBox')) return;
+  // fase capture di kotak induk: tanda "diubah komite" dipasang SEBELUM listener hitung ulang milik kolomnya jalan,
+  // supaya ketikan pertama tidak tertimpa isi otomatis dari analisa.
+  const kunci={}; Object.keys(KES_F).forEach(k=>{ kunci[KES_F[k]]=k; });
+  const tandai=e=>{ const k=kunci[e.target && e.target.id]; if(!k || !e.isTrusted) return; kesEdit()[k]=true; berkasDirty=true;
+    setTimeout(()=>{ if(k==='plafon'){ const pf=$id('komitePlafonFinal'); if(pf) pf.value=$id('kes_plafon').value; } kesTampil(); },0); };
+  $id('kesBox').addEventListener('input',tandai,true); $id('kesBox').addEventListener('change',tandai,true);
+  ['komite1','komite2','komite3'].forEach(p=>['Keputusan','Catatan','Nama'].forEach(f=>{ const el=$id(p+f); if(el){ el.addEventListener('input',kesAutoIsi); el.addEventListener('change',kesAutoIsi); } }));
+  $id('kesCetakBtn').onclick=kesCetak;
+  $id('kesResetBtn').onclick=()=>{ if(Object.keys(kesEdit()).length && !confirm('Kembalikan semua syarat ke hasil analisa? Perubahan dari komite akan hilang.')) return; state.mak.kesEdit={}; const pf=$id('komitePlafonFinal'); if(pf && state._komitePlafonAuto!==undefined) pf.value=state._komitePlafonAuto; berkasDirty=true; kesAutoIsi(); };
+  window.__kesReady=true; kesAutoIsi();
 })();
 
 /* =====================================================================

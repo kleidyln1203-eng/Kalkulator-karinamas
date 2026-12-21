@@ -57,6 +57,12 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - Pipeline menampilkan tombol **📄 Lihat MAK / ⬇ Unduh MAK** (dibuka dengan sandbox, skrip tidak jalan) di tahap Analisa, Opini MR, dan Komite. AO tidak punya akses.
 - Bilah atas kalkulator menunjukkan langkah berikutnya sesuai tahap Pipeline, termasuk tombol **📤 Kirim MAK ke Pipeline** (kalau MAK dibuat sebelum tahap Analisa) dan **📨 Ajukan ke Komite Online** di tahap Komite.
 
+## Kesimpulan Komite Kredit (syarat kredit final + lembar tanda tangan)
+- Urutannya: **suara dulu, baru kesimpulan.** Saat diajukan dari kalkulator, usulan syarat dari analisa ikut terkirim (cara angsuran, nominal, jangka waktu, bunga, provisi, administrasi, pengikatan agunan).
+- Setelah semua anggota memberi suara dan hasilnya disetujui, anggota komite pengajuan itu (atau Admin) membuka kasusnya di Komite Online. Isian kesimpulan sudah terisi dari usulan analisa + plafon/tenor hasil suara + syarat dari anggota yang "Setuju dengan Syarat". Ubah bila perlu, klik **Simpan kesimpulan**. Plafon dan tenor final ikut ke Pipeline Kredit.
+- **Cetak kesimpulan + lembar tanda tangan**: format seperti form kertas; baris yang diubah komite menampilkan "usulan analisa" sebagai pembanding.
+- Rapat tatap muka: di kalkulator, bagian Keputusan Rapat Komite punya blok **Kesimpulan Komite Kredit** yang terisi otomatis dari analisa. Kolom yang diubah komite ditandai "diubah komite" dan tidak tertimpa lagi. Tanda tangan yang dicoret di kotak komite ikut tercetak.
+
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
 - Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.
