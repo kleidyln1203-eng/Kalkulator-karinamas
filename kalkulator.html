@@ -5021,7 +5021,9 @@ function makGenerate(kind, force){
   const docHtml = kind==='deck' ? makBuildDeck() : makBuildMak();
   makOpenDoc(docHtml);
   if(kind!=='deck'){ lockAfterGenerate(); if(typeof losKirimMak==='function') losKirimMak(docHtml, true); }
-  $id('makErrors').innerHTML='<div class="mak-okbox">'+(kind==='deck'?'Presentasi':'MAK')+' dibuat di tab baru — klik <strong>Simpan sebagai PDF</strong> di sana.'+(kind!=='deck'&&!wasLocked?' Berkas otomatis tersimpan (.json di folder Download) dan isian sekarang <strong>terkunci</strong>.':'')+'</div>';
+  window.__makTerakhir = docHtml;
+  $id('makErrors').innerHTML='<div class="mak-okbox">'+(kind==='deck'?'Presentasi':'MAK')+' dibuat di tab baru — klik <strong>Simpan sebagai PDF</strong> di sana. Kalau tab baru tidak muncul (diblokir browser), klik <button type="button" id="makBukaLagi" class="helper-btn" style="display:inline-block;width:auto;padding:4px 10px;margin:0 4px">📄 Buka '+(kind==='deck'?'presentasi':'MAK')+'</button>.'+(kind!=='deck'&&!wasLocked?(state.mak&&state.mak.losId&&DASH_ONLINE?' Berkas otomatis tersimpan di server dan isian sekarang <strong>terkunci</strong>.':' Berkas otomatis tersimpan (.json di folder Download) dan isian sekarang <strong>terkunci</strong>.'):'')+'</div>';
+  { const bb=$id('makBukaLagi'); if(bb) bb.onclick=()=>makOpenDoc(window.__makTerakhir); }
   return true;
 }
 
@@ -5593,7 +5595,7 @@ function losBanner(){
   const info=x?('<b>'+esc(x.no)+'</b> · '+esc(x.pemohon.nama)+' · tahap <b>'+esc(LOS_TAHAP[x.tahap]||x.tahap)+'</b>'):'';
   if(losMsg){ b.className='bad'; b.innerHTML='<span>⚠ '+esc(losMsg)+'</span><a href="/los">Pipeline Kredit</a>'; return; }
   if(linked){ b.className=''; b.innerHTML='<span>🔗 Tersambung ke Pipeline Kredit: '+info+'. <b>💾 Simpan berkas</b> langsung tersimpan di server (bisa dilanjut dari komputer mana pun).</span><a href="/los#'+encodeURIComponent(state.mak.losId)+'">← Kembali ke pipeline</a><a href="/analisa?los='+encodeURIComponent(state.mak.losId)+'">📊 Analisa rekening & SLIK</a>'+(x&&x.analisaAt?'<button type="button" id="losAn">⇩ Ambil hasil analisa rekening & SLIK</button>':'')+(x&&x.makAt?'<a href="/api/los/'+encodeURIComponent(state.mak.losId)+'/mak" target="_blank" rel="noopener">📄 Lihat MAK tersimpan</a>':'')+'<button type="button" id="losDl">⬇ Unduh file cadangan</button>'+losLangkahHtml(x); $id('losDl').onclick=()=>berkasDownload('file'); if($id('losAn')) $id('losAn').onclick=losAmbilAnalisa; losLangkahWire(); }
-  else { b.className='warn'; b.innerHTML='<span>⚠ Berkas yang terbuka <b>bukan</b> milik pengajuan '+info+'. Simpan berkas akan mengunduh file, tidak tersimpan ke pipeline.</span><button type="button" id="losLink">Sambungkan berkas ini ke pengajuan tsb</button><a href="/los#'+encodeURIComponent(LOS_ID)+'">← Kembali</a>'; $id('losLink').onclick=()=>{ if(!confirm('Sambungkan isian kalkulator yang terbuka ke '+(x?x.no+' ('+x.pemohon.nama+')':'pengajuan LOS ini')+'?\nBerkas di server untuk pengajuan itu akan ditimpa saat disimpan.')) return; state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID; berkasDirty=true; losBanner(); }; }
+  else { b.className='warn'; b.innerHTML='<span>⚠ Berkas yang terbuka <b>bukan</b> milik pengajuan '+info+'. Simpan berkas akan mengunduh file, tidak tersimpan ke pipeline.</span><button type="button" id="losLink">Sambungkan berkas ini ke pengajuan tsb</button><a href="/los#'+encodeURIComponent(LOS_ID)+'">← Kembali</a>'; $id('losLink').onclick=()=>{ if(!confirm('Sambungkan isian kalkulator yang terbuka ke '+(x?x.no+' ('+x.pemohon.nama+')':'pengajuan LOS ini')+'?\nBerkas di server untuk pengajuan itu akan ditimpa saat disimpan.')) return; state.mak.losId=LOS_ID; state.mak.pengajuanId=LOS_ID; berkasDirty=true; losBanner(); losLepasBar(); }; }
 }
 const LOS_TAHAP={masuk:'Permohonan & berkas',slik:'SLIK & screening',survey:'Survey',analisa:'Analisa & usulan',mr:'Opini MR & Kepatuhan',komite:'Komite kredit',sppk:'SPPK',akad:'Akad',cair:'Pencairan'};
 const LOS_PRODUK={modal_kerja:1,multiguna:1,bedah_hutang:1,tanpa_jaminan:1,korporat:1};
@@ -5654,6 +5656,14 @@ async function losAmbilAnalisa(){
   }catch(e){ alert('Gagal mengambil analisa: '+e.message); }
   finally{ if(btn){ btn.disabled=false; btn.textContent='⇩ Ambil hasil analisa rekening & SLIK'; } }
 }
+/* Berkas yang dikerjakan langsung di kalkulator (tidak dari Pipeline) tidak tersimpan di server dan tahapannya tidak terpantau. */
+function losLepasBar(){
+  if(!DASH_ONLINE || LOS_ID || (state.mak && state.mak.losId)) { const o=$id('losLepas'); if(o) o.remove(); return; }
+  let b=$id('losLepas');
+  if(!b){ b=document.createElement('div'); b.id='losLepas'; b.className='warn'; b.setAttribute('data-html2canvas-ignore','true'); b.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 16px;background:#FEF3C7;border-bottom:1px solid #E9D59A;color:#78350F;font-size:13px'; const tb=document.querySelector('.topbar'); (tb?tb:document.body.firstChild).after(b); }
+  b.innerHTML='<span style="flex:1;min-width:260px">⚠ Berkas ini <b>tidak tersambung ke Pipeline Kredit</b>. Isian hanya tersimpan sebagai file di komputer ini, MAK tidak tersimpan di server untuk MR & komite, dan tahapannya tidak terpantau. Untuk kredit sungguhan, mulai dari <b>Pipeline → Pengajuan baru → Mulai analisa di kalkulator</b>. Berkas yang sudah dikerjakan bisa disambungkan: buka kalkulator dari pengajuan di Pipeline, klik <b>Buka berkas</b>, lalu <b>Sambungkan berkas ini ke pengajuan</b>.</span><a href="/los" style="font-weight:700;color:#111827;background:#fff;border:1px solid #D9C27A;border-radius:7px;padding:5px 10px;text-decoration:none">▦ Buka Pipeline Kredit</a>';
+}
+setTimeout(losLepasBar, 1500);
 async function losInit(){
   if(!LOS_ID || !DASH_ONLINE) return;
   try{
@@ -5705,7 +5715,7 @@ setTimeout(losInit, 300);
   $id('berkasFileInput').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0]; if(!f) return;
     const fr=new FileReader();
-    fr.onload=()=>{ try{ berkasApply(JSON.parse(fr.result)); $id('berkasStatus').textContent='Berkas "'+f.name+'" dibuka.'; if(typeof losBanner==='function') losBanner(); }catch(err){ $id('berkasStatus').textContent='Gagal membuka berkas: '+err.message; } };
+    fr.onload=()=>{ try{ berkasApply(JSON.parse(fr.result)); $id('berkasStatus').textContent='Berkas "'+f.name+'" dibuka.'; if(typeof losBanner==='function') losBanner(); if(typeof losLepasBar==='function') losLepasBar(); }catch(err){ $id('berkasStatus').textContent='Gagal membuka berkas: '+err.message; } };
     fr.readAsText(f); e.target.value='';
   });
   document.addEventListener('input',e=>{ if(e.target && e.target.closest && e.target.closest('#guideOverlay,#dashOverlay')) return; berkasDirty=true; });
