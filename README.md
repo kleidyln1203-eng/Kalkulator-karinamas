@@ -68,7 +68,7 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - Tautannya ada di Menu utama, Pipeline, Analisa Rekening, Komite Online, Scoring Karyawan, dan panduan simpan berkas di kalkulator.
 
 ## Slip gaji di Scoring Karyawan
-- Rincian slip gaji (pokok, tunjangan tetap, tunjangan tidak tetap, BPJS & PPh 21, koperasi/kasbon) menghitung gaji bersih dan potongan otomatis. Gaji yang masuk rekening dibandingkan dengan gaji bersih dikurangi potongan koperasi/kasbon.
+- Rincian slip gaji (pokok, tunjangan tetap, tunjangan tidak tetap, BPJS & PPh 21, koperasi/kasbon) menghitung gaji bersih dan potongan otomatis. Rata-rata gaji 3 bulan yang masuk rekening dibandingkan dengan gaji bersih dikurangi potongan koperasi/kasbon: gagal hanya kalau lebih kecil dari 90%-nya; lebih besar tidak pernah gagal (arahan Direksi 22 Des 2026). Kemampuan bayar tetap memakai angka slip.
 - Kartu **Dokumen penghasilan** (kalau dibuka dari Pipeline): unggah slip gaji, rekening koran 3 bulan, SK pegawai tetap, atau tandai ada fisik. Kriteria gaji sesuai slip dan dokumen lengkap ikut status checklist ini.
 
 ## Top-up Kredit Kolektif Karyawan
