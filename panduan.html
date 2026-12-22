@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Analisa Kredit A–Z — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;--ok:#15803D;--ok-bg:#DCFCE7;--warn:#92400E;--warn-bg:#FEF3C7;--bad:#B91C1C;--bad-bg:#FEE2E2;--info-bg:#EFF6FF}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14.5px;line-height:1.6}
+  header.top{background:var(--night);color:#fff;position:sticky;top:0;z-index:20;border-bottom:2px solid var(--gold)}
+  .top .in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .top b{font-size:15px}.top .eb{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:block}
+  .top nav{display:flex;gap:6px;flex-wrap:wrap}
+  .top nav a,.top nav button{font:600 12.5px 'IBM Plex Sans',sans-serif;color:#E5E7EB;text-decoration:none;border:1px solid #374151;border-radius:8px;padding:6px 10px;background:transparent;cursor:pointer}
+  .top nav a:hover,.top nav button:hover{border-color:var(--gold);color:#fff}
+  .hero{max-width:1180px;margin:0 auto;padding:26px 20px 6px}
+  .hero h1{margin:0;font-size:27px;letter-spacing:-.02em}
+  .hero p{margin:6px 0 0;color:var(--soft);max-width:820px}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 20px 60px;display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}.toc{position:static!important}header.top{position:static}html{scroll-padding-top:10px}}
+  .wrap>*{min-width:0}
+  .toc{position:sticky;top:74px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .toc p{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .toc a{display:block;color:var(--soft);text-decoration:none;font-size:13.5px;padding:5px 8px;border-radius:7px}
+  .toc a:hover{background:var(--gold-bg);color:var(--ink)}
+  .toc a.sub{padding-left:20px;font-size:12.5px}
+  .role{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .role select{width:100%;max-width:100%;min-width:0;font:500 13px 'IBM Plex Sans',sans-serif;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .role small{display:block;color:var(--faint);font-size:11.5px;margin-top:4px;line-height:1.4}
+  section.blk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px}
+  @media (max-width:600px){section.blk{padding:16px}}
+  h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+  h2 .tag{font-size:11px;vertical-align:middle;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--gold-bg);color:var(--gold-d);padding:3px 8px;border-radius:999px;margin-left:6px}
+  h3{margin:18px 0 6px;font-size:16px}
+  .lead{color:var(--soft);margin:0 0 12px}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;padding:0;list-style:none;counter-reset:f}
+  .flow li{counter-increment:f;font-size:12.5px;font-weight:600;background:#F9FAFB;border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px;display:flex;align-items:center;gap:6px}
+  .flow li::before{content:counter(f);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--night);color:var(--gold);font-size:11px}
+  .flow li a{color:inherit;text-decoration:none}
+  .step{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden;transition:opacity .2s}
+  .step.redup{opacity:.38}
+  .step .hd{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:#FAFAFB;border-bottom:1px solid var(--line)}
+  .step .no{flex:none;width:30px;height:30px;border-radius:9px;background:var(--night);color:var(--gold);font:700 13px 'IBM Plex Mono',monospace;display:grid;place-items:center}
+  .step .hd b{display:block;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gold-bg);color:var(--gold-d)}
+  .chip.loc{background:#EEF2FF;color:#3730A3}
+  .step .bd{padding:10px 16px 12px}
+  .step ol,.step ul{margin:4px 0;padding-left:20px}
+  .step li{margin:3px 0}
+  .hasil{margin:8px 0 0;font-size:13px;background:var(--ok-bg);color:#14532D;border-radius:8px;padding:7px 10px}
+  .hasil::before{content:"✓ Hasilnya: ";font-weight:700}
+  .note{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+  .note.warn{background:var(--warn-bg);color:var(--warn)}
+  .note.info{background:var(--info-bg);color:#1E3A8A}
+  .note.bad{background:var(--bad-bg);color:#7F1D1D}
+  .btnx{display:inline-block;font-weight:700;font-size:12.5px;background:#fff;border:1px solid #D1D5DB;border-radius:6px;padding:0 6px;white-space:nowrap;box-shadow:0 1px 0 #D1D5DB}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{background:#F9FAFB;font-size:12px;color:var(--soft)}
+  .scroll{overflow-x:auto}
+  details.faq{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}
+  details.faq summary{cursor:pointer;font-weight:600;padding:10px 0;list-style:none}
+  details.faq summary::before{content:"＋ ";color:var(--gold-d)}
+  details.faq[open] summary::before{content:"－ "}
+  details.faq div{padding:0 0 10px;color:var(--soft)}
+  dl.ist{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:6px 14px;margin:8px 0}
+  @media (max-width:600px){dl.ist{grid-template-columns:1fr}dl.ist dd{margin-bottom:8px}}
+  dl.ist dt{font-weight:700}dl.ist dd{margin:0;color:var(--soft)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:700px){.two{grid-template-columns:1fr}}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .box h4{margin:0 0 6px;font-size:14px}
+  @media print{header.top,.toc{display:none}.wrap{display:block;padding:0}section.blk{break-inside:auto;border:0;padding:0 0 10px}.step{break-inside:avoid}.step.redup{opacity:1}details.faq{border:0}details.faq div{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><span class="eb">PT BPR Karinamas Permai</span><b>Panduan Analisa Kredit A–Z</b></div>
+  <nav><a href="/">⌂ Menu utama</a><a href="/los">▦ Pipeline</a><a href="/kalkulator" data-menu="kalkulator">🧮 Kalkulator</a><a href="/kkk" data-menu="kkk">🧾 Scoring Karyawan</a><button type="button" id="bCetak">⎙ Cetak</button></nav>
+</div></header>
+
+<div class="hero">
+  <h1>Panduan Analisa Kredit dari A sampai Z</h1>
+  <p>Langkah demi langkah, dari permohonan masuk sampai dana cair. Ada dua jalur: <b>kredit biasa</b> (Modal Kerja, Multiguna, Bedah Hutang, Tanpa Jaminan, Korporat) dan <b>Kredit Kolektif Karyawan</b> (karyawan perusahaan mitra yang gajinya dipotong). Top-up dibahas tersendiri.</p>
+</div>
+
+<div class="wrap">
+<aside class="toc">
+  <p>Isi panduan</p>
+  <a href="#mulai">1. Sebelum mulai</a>
+  <a href="#biasa">2. Kredit biasa A–Z</a>
+  <a class="sub" href="#b-masuk">Permohonan & berkas</a>
+  <a class="sub" href="#b-slik">SLIK & rekening koran</a>
+  <a class="sub" href="#b-survey">Survey</a>
+  <a class="sub" href="#b-analisa">Analisa di kalkulator</a>
+  <a class="sub" href="#b-mak">Memorandum Analisa Kredit</a>
+  <a class="sub" href="#b-mr">Opini Manajemen Risiko</a>
+  <a class="sub" href="#b-komite">Komite & kesimpulan</a>
+  <a class="sub" href="#b-akhir">SPPK, akad, pencairan</a>
+  <a href="#kkk">3. Kredit Kolektif Karyawan</a>
+  <a href="#topup">4. Top-up</a>
+  <a href="#masalah">5. Masalah yang sering muncul</a>
+  <a href="#istilah">6. Arti istilah</a>
+  <div class="role"><p>Tampilkan langkah untuk</p>
+    <select id="peran"><option value="">Semua jabatan</option><option value="ao">Account Officer</option><option value="ca">Credit Analyst</option><option value="pe">Pejabat Eksekutif Bisnis</option><option value="adm">Administrasi Kredit & Legal</option><option value="mr">Manajemen Risiko & Kepatuhan</option><option value="komite">Anggota komite / Direksi</option><option value="peo">Pejabat Eksekutif Operasional</option></select>
+    <small>Langkah milik jabatan lain diredupkan, tidak disembunyikan.</small></div>
+</aside>
+
+<main>
+<!-- ================= 1. SEBELUM MULAI ================= -->
+<section class="blk" id="mulai">
+  <h2>1. Sebelum mulai</h2>
+  <p class="lead">Lima hal yang paling sering bikin bingung. Baca sekali, sisanya akan terasa jelas.</p>
+  <ol>
+    <li><b>Semua pengajuan dimulai dari Pipeline Kredit.</b> Account Officer membuat pengajuan di <span class="btnx">▦ Pipeline</span> → <span class="btnx">＋ Pengajuan baru</span>. Kalkulator, Analisa Rekening, Scoring Karyawan, dan Komite Online semuanya dibuka <b>dari kartu pengajuan di Pipeline</b>, supaya hasilnya tersimpan ke pengajuan itu.</li>
+    <li><b>Buka kalkulator lewat tombol di Pipeline, bukan dari Menu utama.</b> Kalau benar, di atas kalkulator muncul bar kuning <b>"Tersambung ke Pipeline Kredit"</b>. Tanpa bar itu, isian hanya tersimpan sebagai file di komputer Anda dan tidak bisa diajukan ke komite.</li>
+    <li><b>Simpan sering-sering.</b> Klik <span class="btnx">💾 Simpan berkas</span> setiap selesai satu bagian. Kalau tersambung ke Pipeline, berkas tersimpan di server dan bisa dilanjutkan dari komputer lain.</li>
+    <li><b>Setelah <span class="btnx">📄 Generate MAK</span>, isian kalkulator terkunci.</b> Ini sengaja, supaya angka di Memorandum Analisa Kredit tidak berubah diam-diam. Membuka kunci butuh password Admin dan alasan revisi.</li>
+    <li><b>Data pribadi nasabah tetap di sistem.</b> Jangan kirim NIK, nomor telepon, foto KTP, atau Memorandum Analisa Kredit lewat WhatsApp atau email pribadi (Undang-Undang Pelindungan Data Pribadi). File iDeb SLIK tidak diunggah, cukup dicatat hasilnya.</li>
+  </ol>
+  <h3>Urutan tahap di Pipeline</h3>
+  <ul class="flow">
+    <li><a href="#b-masuk">Permohonan & berkas</a></li><li><a href="#b-slik">SLIK & screening</a></li><li><a href="#b-survey">Survey</a></li><li><a href="#b-analisa">Analisa & usulan</a></li><li><a href="#b-mr">Opini Manajemen Risiko & Kepatuhan</a></li><li><a href="#b-komite">Komite kredit</a></li><li><a href="#b-akhir">SPPK</a></li><li><a href="#b-akhir">Akad</a></li><li><a href="#b-akhir">Pencairan</a></li>
+  </ul>
+  <p class="lead" style="margin-top:8px">Tiap tahap punya batas waktu (Service Level Agreement) sesuai SOP BK-002. Kartu yang lewat batas ditandai merah di Pipeline.</p>
+</section>
+
+<!-- ================= 2. KREDIT BIASA ================= -->
+<section class="blk" id="biasa">
+  <h2>2. Kredit biasa A–Z <span class="tag">Modal Kerja · Multiguna · Bedah Hutang · Tanpa Jaminan · Korporat</span></h2>
+  <p class="lead">Ikuti nomor langkahnya. Tiap langkah menyebut siapa yang mengerjakan, di layar mana, tombol apa yang diklik, dan apa hasilnya.</p>
+
+  <div class="step" id="b-masuk" data-peran="ao">
+    <div class="hd"><span class="no">A</span><div><b>Input pengajuan dan unggah berkas</b><div class="chips"><span class="chip">Account Officer</span><span class="chip loc">Pipeline Kredit</span><span class="chip loc">batas 3 hari kerja</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Buka <span class="btnx">▦ Pipeline</span> → <span class="btnx">＋ Pengajuan baru</span>.</li>
+      <li>Isi data pemohon (perorangan atau badan usaha, status perkawinan, usaha atau tempat kerja) dan data kredit: produk, plafon, tenor, tujuan, <b>jenis permohonan</b> (Baru, Repeat order, Top-up, Take over), jenis dan taksiran agunan.</li>
+      <li>Klik <span class="btnx">Simpan & unggah dokumen →</span>. Di kotak <b>Checklist persyaratan</b>, setiap dokumen ditandai: <span class="btnx">⬆</span> unggah foto/PDF, <b>Ada fisik</b>, atau <b>Tidak berlaku</b>.</li>
+      <li>Dokumen bertanda bintang wajib ada sebelum SLIK. Sisanya paling lambat lengkap saat survey.</li>
+      <li>Klik <span class="btnx">Kirim ke Adm Kredit untuk SLIK →</span>.</li>
+    </ol><p class="hasil">pengajuan pindah ke tahap SLIK. Account Officer tetap bisa unggah berkas susulan dan memantau posisinya.</p></div>
+  </div>
+
+  <div class="step" id="b-slik" data-peran="adm ca pe">
+    <div class="hd"><span class="no">B</span><div><b>SLIK, analisa rekening koran, dan keputusan terima</b><div class="chips"><span class="chip">Administrasi Kredit</span><span class="chip">Credit Analyst</span><span class="chip">Pejabat Eksekutif Bisnis</span><span class="chip loc">Pipeline → Analisa Rekening & SLIK</span><span class="chip loc">batas 1 hari kerja</span></div></div></div>
+    <div class="bd"><ol>
+      <li><b>Administrasi Kredit</b> meminta iDeb SLIK ke IT lewat Buku Register. File iDeb <b>tidak</b> diunggah ke aplikasi (POJK 18/POJK.03/2017).</li>
+      <li><b>Credit Analyst</b> klik <span class="btnx">📊 Buat analisa SLIK & rekening koran</span> di kartu pengajuan:
+        <ul>
+          <li><span class="btnx">⬆ Unggah rekening koran</span>: PDF e-statement BCA/BRI atau Excel/CSV, bisa beberapa file sekaligus. Keaslian PDF dicek otomatis.</li>
+          <li>SLIK: <span class="btnx">⬆ Impor Excel SLIK</span> atau <span class="btnx">+ Fasilitas manual</span>. Kalau angsuran tidak tercetak, sistem memperkirakannya.</li>
+          <li>Isi nama pemohon di <b>Asumsi</b> supaya transfer ke rekening sendiri tidak dihitung sebagai omzet.</li>
+          <li>Cek tab <b>Ringkasan</b>, <b>Mutasi</b>, <b>SLIK</b>, dan <b>Pencocokan mutasi ↔ SLIK</b> (angsuran telat, pinjaman baru, indikator risiko), lalu <span class="btnx">Simpan</span>.</li>
+        </ul></li>
+      <li>Di Pipeline, catat hasil SLIK: tanggal cek, kolektibilitas terburuk, jumlah fasilitas, total baki debet, catatan, dan petugas survey.</li>
+      <li><b>Pejabat Eksekutif Bisnis</b> memutuskan: <span class="btnx">✓ Terima permohonan → Survey</span> atau <span class="btnx">✕ Tolak</span>.</li>
+    </ol><p class="hasil">omzet riil, Debt Service Coverage Ratio dari rekening koran, dan total angsuran SLIK tersimpan, nanti bisa diambil otomatis di kalkulator.</p></div>
+  </div>
+
+  <div class="step" id="b-survey" data-peran="ca ao pe">
+    <div class="hd"><span class="no">C</span><div><b>Survey</b><div class="chips"><span class="chip">Tim survey</span><span class="chip loc">Pipeline</span><span class="chip loc">batas 3 hari kerja</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Isi jadwal, tanggal survey, dan petugas. Pelaksana menurut plafon (BK-002-4): sampai Rp50 juta Analis Kredit; sampai Rp100 juta Analis Kredit dan/atau Pejabat Eksekutif Kredit; di atasnya bersama Direksi yang membawahi kredit.</li>
+      <li>Centang dokumentasi rumah dan lingkungan, dokumentasi agunan. Untuk BPKB: cek fisik kendaraan (gesek nomor rangka & mesin) dan cek keabsahan BPKB.</li>
+      <li>Tulis ringkasan hasil survey: kondisi usaha dan keuangan, karakter, cek lingkungan, verifikasi agunan.</li>
+      <li>Unggah foto di kotak Dokumen dengan jenis <b>"Foto survey"</b> (wajib) dan "Foto agunan".</li>
+      <li>Pastikan checklist persyaratan sudah beres semua, lalu klik <span class="btnx">✓ Selesai → Analisa & usulan</span>.</li>
+    </ol></div>
+  </div>
+
+  <div class="step" id="b-analisa" data-peran="ca">
+    <div class="hd"><span class="no">D</span><div><b>Analisa di kalkulator</b><div class="chips"><span class="chip">Credit Analyst</span><span class="chip loc">Pipeline → Kalkulator</span><span class="chip loc">batas 3 hari kerja dari survey</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Di kartu pengajuan, klik <span class="btnx">🧮 Mulai analisa di kalkulator</span> (atau <b>Lanjutkan analisa</b>). Pastikan muncul bar kuning <b>"Tersambung ke Pipeline Kredit"</b>.</li>
+      <li><b>Pilih produk</b> di bagian atas: Modal Kerja, Multiguna / Konsumtif, Bedah Hutang, Tanpa Jaminan, atau Kredit Perusahaan (Korporat). Kartu yang tampil menyesuaikan produk.</li>
+      <li><b>Kartu 0 – Data Pemohon & Usaha</b>: sebagian terisi dari Pipeline. Lengkapi nama analis dan nama Account Officer.</li>
+      <li><b>Kartu 1 – Data Pinjaman</b>: plafon, tenor, cara angsuran (anuitas/efektif, flat, atau bunga berjalan), dan suku bunga.</li>
+      <li><b>Kartu 2 – Appraisal Agunan</b>: nilai pasar, taksasi, dan nilai likuidasi. Bisa tambah lebih dari satu agunan. Sistem menghitung plafon maksimal dari agunan dan <i>collateral coverage</i>.</li>
+      <li><b>Kartu 3 – Kewajiban ke pihak lain</b>: semua utang yang masih berjalan dari SLIK. <b>Kartu 3B – Beban hidup rumah tangga</b>.</li>
+      <li><b>Kartu 4 – Analisa cashflow</b> sesuai produk. Klik <span class="btnx">Ambil hasil analisa rekening & SLIK</span> supaya omzet, biaya usaha, dan angsuran terisi dari langkah B. Periksa lagi angkanya.</li>
+      <li>Lihat <b>hasil di panel kanan</b>: status kelayakan, Debt Service Ratio / Debt Service Coverage Ratio, plafon rekomendasi, dan angsuran. Tanda ⓘ di tiap kolom menjelaskan artinya.</li>
+      <li>Klik <span class="btnx">💾 Simpan berkas</span>.</li>
+    </ol>
+    <div class="note info"><b>Agunan kecil tapi kemampuan bayar kuat?</b> Untuk Modal Kerja dan Korporat ada kotak mitigasi selain agunan fisik (cessie tagihan, blokir rekening, giro mundur, jaminan pribadi atau perusahaan). Porsi tanpa agunan dibatasi maksimal 30% dari plafon.</div></div>
+  </div>
+
+  <div class="step" id="b-mak" data-peran="ca pe">
+    <div class="hd"><span class="no">E</span><div><b>Isi Memorandum Analisa Kredit lalu Generate</b><div class="chips"><span class="chip">Credit Analyst</span><span class="chip">Pejabat Eksekutif Bisnis</span><span class="chip loc">Kalkulator · Kartu M</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Buka <b>Kartu M – Data MAK & Presentasi</b>. Isi bagian A sampai J: identitas pengajuan, profil debitur, pengurus (untuk badan usaha), SLIK, tabel data, uraian agunan, foto, penilaian analis, poin positif dan negatif, rekomendasi Credit Analyst.</li>
+      <li>Kolom bertanda <b>wajib analis</b> harus diisi. Isi <b>plafon rekomendasi CA</b> dan tenornya, serta biaya provisi dan administrasi.</li>
+      <li>Klik <span class="btnx">📄 Generate MAK (PDF)</span>. Kalau ada yang kurang, muncul daftar merah yang bisa diklik untuk loncat ke kolomnya.</li>
+      <li>MAK terbuka di tab baru, pilih <b>Simpan sebagai PDF</b>. Kalau tab baru diblokir browser, klik <span class="btnx">📄 Buka MAK</span> di bawah tombol Generate.</li>
+      <li>MAK otomatis terkirim ke Pipeline dan tahap pindah ke Opini Manajemen Risiko. Kalau belum pindah, klik <span class="btnx">📤 Kirim MAK ke Pipeline</span> di bar kuning.</li>
+      <li><b>Pejabat Eksekutif Bisnis</b> mengisi memo usulan di tahap Analisa pada kartu Pipeline.</li>
+    </ol><p class="hasil">di Pipeline muncul tombol <span class="btnx">📄 Lihat MAK</span> dan <span class="btnx">⬇ Unduh MAK</span> untuk Manajemen Risiko dan komite. Isian kalkulator terkunci.</p>
+    <div class="note warn"><b>Salah angka setelah Generate?</b> Minta Admin membuka kunci (isi nama dan alasan), perbaiki, lalu Generate ulang. Revisi tercatat di MAK. Kalau hanya salah ketik kalimat, Admin bisa memperbaiki langsung di dokumen MAK tanpa membuka kunci.</div></div>
+  </div>
+
+  <div class="step" id="b-mr" data-peran="mr">
+    <div class="hd"><span class="no">F</span><div><b>Opini Manajemen Risiko & Kepatuhan</b><div class="chips"><span class="chip">Manajemen Risiko & Kepatuhan</span><span class="chip loc">Pipeline</span><span class="chip loc">batas 2 hari kerja</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Buka kartu pengajuan, klik <span class="btnx">📄 Lihat MAK</span>.</li>
+      <li>Pilih opini, isi tanggal dan catatan risiko & kepatuhan (Batas Maksimum Pemberian Kredit, APU-PPT, konsentrasi, catatan agunan).</li>
+      <li>Klik <span class="btnx">✓ Selesai → Komite kredit</span>.</li>
+    </ol></div>
+  </div>
+
+  <div class="step" id="b-komite" data-peran="ca komite">
+    <div class="hd"><span class="no">G</span><div><b>Komite kredit: suara dulu, baru kesimpulan</b><div class="chips"><span class="chip">Credit Analyst</span><span class="chip">Anggota komite / Direksi</span><span class="chip loc">Kalkulator → Komite Online</span><span class="chip loc">batas 1 hari kerja</span></div></div></div>
+    <div class="bd">
+    <h3 style="margin-top:4px">Lewat Komite Online (tanpa tatap muka)</h3>
+    <ol>
+      <li><b>Credit Analyst</b>: di kartu Pipeline klik <span class="btnx">📨 Ajukan ke Komite Online (dari kalkulator)</span>, lalu di kalkulator klik <span class="btnx">📨 Ajukan ke Komite Online</span>. Usulan syarat kredit dari analisa ikut terkirim.</li>
+      <li>Anggota komite ditentukan otomatis menurut batas plafon yang diatur Admin. Di Menu utama, ubin Komite Online menampilkan "menunggu suara Anda".</li>
+      <li><b>Tiap anggota</b> membuka <span class="btnx">⚖ Komite</span>, membaca MAK, lalu memberi suara <b>Setuju</b>, <b>Setuju dengan Syarat</b>, atau <b>Tolak</b>, dengan plafon, tenor, dan catatan. Suara tidak bisa diubah setelah dikirim.</li>
+      <li>Setelah semua suara masuk, keputusan keluar otomatis dan Pipeline pindah ke SPPK (kalau disetujui).</li>
+      <li><b>Salah satu anggota komite atau Admin memfinalkan Kesimpulan Komite Kredit</b> di kasus itu: isinya sudah terisi dari usulan analisa, plafon/tenor hasil suara, dan syarat anggota. Ubah bila perlu (bunga, provisi, administrasi, asuransi jiwa, hold, materai, tabungan, pengikatan), lalu <span class="btnx">💾 Simpan kesimpulan</span>.</li>
+      <li>Klik <span class="btnx">🖨 Cetak kesimpulan + lembar tanda tangan</span> dan tanda tangani.</li>
+    </ol>
+    <h3>Lewat rapat tatap muka</h3>
+    <ol>
+      <li>Di kalkulator, bagian <b>Keputusan Rapat Komite Kredit</b>: isi tanggal, nama, jabatan, keputusan, catatan, dan tanda tangan tiap anggota (gantian di satu perangkat).</li>
+      <li>Blok <b>Kesimpulan Komite Kredit</b> terisi otomatis dari analisa. Kolom yang diubah komite ditandai "diubah komite". Klik <span class="btnx">🖨 Cetak Kesimpulan Komite + lembar tanda tangan</span>.</li>
+      <li>Direksi / Pejabat Eksekutif Bisnis / Admin mengisi hasil rapat di kartu Pipeline (<b>Isi hasil rapat komite</b>), lalu Selesai.</li>
+    </ol></div>
+  </div>
+
+  <div class="step" id="b-akhir" data-peran="adm komite peo">
+    <div class="hd"><span class="no">H</span><div><b>SPPK, akad, dan pencairan</b><div class="chips"><span class="chip">Administrasi Kredit & Legal</span><span class="chip">Direksi</span><span class="chip">Pejabat Eksekutif Operasional</span><span class="chip loc">Pipeline</span></div></div></div>
+    <div class="bd"><ol>
+      <li><b>SPPK</b> (maks 2 hari kerja): nomor SPPK, tanggal dikirim, tanggal disetujui nasabah, dan centang jaminan asli sudah diterima dan diregister ke brankas.</li>
+      <li><b>Akad</b>: tanggal akad, nomor Perjanjian Kredit, jenis pengikatan (Pipeline menyarankan sesuai kebijakan, mis. APHT di atas Rp30 juta, Fidusia untuk BPKB), notaris, verifikasi dokumen asli dan pembacaan Perjanjian Kredit, foto/video penandatanganan.</li>
+      <li><b>Pencairan</b>: Pejabat Eksekutif Operasional memverifikasi berkas akad dan tanda terima jaminan, mengisi tanggal, nominal, dan nomor rekening, lalu <span class="btnx">✓ Tandai sudah cair</span>. Dana dibukukan dulu ke rekening tabungan debitur di BPR Karinamas.</li>
+    </ol><p class="hasil">pengajuan selesai dan tercatat di Dashboard Pengajuan sebagai Dicairkan.</p></div>
+  </div>
+</section>
+
+<!-- ================= 3. KREDIT KOLEKTIF KARYAWAN ================= -->
+<section class="blk" id="kkk">
+  <h2>3. Kredit Kolektif Karyawan A–Z <span class="tag">Siantar Top · RS Cikarang Medika</span></h2>
+  <p class="lead">Untuk karyawan tetap perusahaan mitra yang angsurannya dipotong dari gaji sesuai Perjanjian Kerja Sama. Pipeline-nya sama dengan kredit biasa, bedanya analisa memakai menu <b>Scoring Kredit Kolektif Karyawan</b>: kriteria penerimaan risiko (Risk Acceptance Criteria) dan skor 0–100.</p>
+  <div class="note warn">Kriteria dan bobot mengikuti <b>Draft RAC Kredit Kolektif Karyawan</b>. Angka bertanda usulan belum disahkan SOP, jadi hasil scoring adalah alat bantu analisa, bukan keputusan otomatis.</div>
+
+  <div class="step" data-peran="ao">
+    <div class="hd"><span class="no">1</span><div><b>Input pengajuan sebagai Karyawan</b><div class="chips"><span class="chip">Account Officer</span><span class="chip loc">Pipeline</span></div></div></div>
+    <div class="bd"><ul>
+      <li>Buat pengajuan baru seperti biasa, pilih jenis pemohon <b>Karyawan</b>, dan tulis nama perusahaan di "Nama usaha / perusahaan tempat kerja" (mis. Siantar Top, Cikarang Medika). Perusahaan terdeteksi otomatis di Scoring.</li>
+      <li>Kalau debiturnya menambah kredit yang masih berjalan, pilih jenis permohonan <b>Top-up</b> (lihat <a href="#topup">bagian 4</a>).</li>
+      <li>Dokumen: KTP, KK, buku nikah, NPWP, rekening 3 bulan, slip gaji, BPJS Ketenagakerjaan, SK pegawai tetap (Siantar Top: dilegalisir), surat rekomendasi koordinator, surat kuasa potong gaji.</li>
+    </ul></div>
+  </div>
+
+  <div class="step" data-peran="ca adm pe">
+    <div class="hd"><span class="no">2</span><div><b>SLIK dan rekening gaji</b><div class="chips"><span class="chip">Administrasi Kredit</span><span class="chip">Credit Analyst</span><span class="chip loc">Pipeline → Analisa Rekening & SLIK</span></div></div></div>
+    <div class="bd"><ul>
+      <li>Sama seperti langkah B kredit biasa. Total angsuran SLIK yang tersimpan nanti otomatis terisi ke kolom "Angsuran pinjaman lain" di Scoring.</li>
+      <li>Perhatikan pinjaman online aktif dan tanda judi online di mutasi rekening gaji.</li>
+    </ul></div>
+  </div>
+
+  <div class="step" data-peran="ca">
+    <div class="hd"><span class="no">3</span><div><b>Isi Scoring Kredit Kolektif Karyawan</b><div class="chips"><span class="chip">Credit Analyst</span><span class="chip loc">Pipeline → 🧾 Buat scoring</span></div></div></div>
+    <div class="bd"><ol>
+      <li>Di kartu pengajuan (tahap SLIK atau Analisa), klik <span class="btnx">🧾 Buat scoring Kredit Kolektif Karyawan</span>. Judul halaman menampilkan nomor pengajuan. Kalau tertulis "Mode lepas", Anda membukanya dari Menu utama dan hasilnya tidak tersimpan.</li>
+      <li><b>Perusahaan & permohonan</b>: perusahaan, jabatan (staf atau Kepala Bagian ke atas), plafon diminta, tenor. Bunga dan Perjanjian Kerja Sama tampil otomatis. Baki debet perusahaan diisi kalau ingin cek sisa plafon induk.</li>
+      <li><b>Top-up</b>: centang kalau ini top-up, lalu isi data kredit lama (lihat <a href="#topup">bagian 4</a>).</li>
+      <li><b>Karyawan & penghasilan</b>: usia, masa kerja tetap, gaji bersih di slip, gaji yang masuk rekening 3 bulan terakhir, angsuran pinjaman lain, potongan gaji lain (koperasi, kasbon).</li>
+      <li><b>SLIK & riwayat kredit</b>: kolektibilitas saat ini dan terburuk 12 bulan, riwayat di Karinamas, jumlah fasilitas lain, pinjaman online aktif.</li>
+      <li><b>Syarat & kelengkapan</b>: centang yang sudah terpenuhi.</li>
+      <li><b>Penilaian kualitatif</b> (wawancara di kantor perusahaan + telepon HR): Baik / Cukup / Kurang untuk lima aspek. Nilai Kurang di Karakter atau Pola keuangan berarti tolak atau survey rumah.</li>
+      <li><b>Red flag</b>: kalau ada yang dicentang, survey rumah wajib.</li>
+      <li>Baca <b>Hasil</b> di kanan (di HP: tombol hitam di bawah): grade A–D, keputusan, pemutus, plafon rekomendasi, angsuran, dana diterima, daftar kriteria yang gagal.</li>
+      <li>Klik <span class="btnx">Simpan ke pengajuan</span>, lalu <span class="btnx">⎙ Cetak</span> untuk lampiran berkas.</li>
+    </ol>
+    <table><thead><tr><th>Hasil</th><th>Artinya</th><th>Pemutus</th></tr></thead><tbody>
+      <tr><td><b>✕</b> (RAC gagal)</td><td>Tidak lolos kriteria mutlak. Tolak, atau ajukan pengecualian.</td><td>Direksi dengan opini Manajemen Risiko & Kepatuhan</td></tr>
+      <tr><td><b>A</b> (skor ≥ 80) / <b>B</b> (65–79)</td><td>Disetujui sampai plafon rekomendasi.</td><td>Pejabat Eksekutif Bisnis sampai Rp20 juta, di atasnya Direksi</td></tr>
+      <tr><td><b>C</b> (50–64)</td><td>Plafon maksimal 75% hasil hitungan, tenor maksimal 24 bulan.</td><td>Direksi</td></tr>
+      <tr><td><b>D</b> (&lt; 50)</td><td>Tolak, atau survey rumah lalu diputus Direksi.</td><td>Direksi</td></tr>
+      <tr><td>Plafon di atas Rp30 juta</td><td>Ikut alur kredit biasa sampai komite.</td><td>Komite</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="step" data-peran="ca pe">
+    <div class="hd"><span class="no">4</span><div><b>Survey / wawancara</b><div class="chips"><span class="chip">Tim survey</span><span class="chip loc">Pipeline</span></div></div></div>
+    <div class="bd"><ul>
+      <li>Wawancara di kantor perusahaan dan konfirmasi HR menjadi dasar penilaian kualitatif. Catat ringkasannya di tahap Survey dan unggah fotonya sebagai "Foto survey".</li>
+      <li>Survey rumah <b>wajib</b> kalau hasil scoring menyebutnya: plafon di atas 4 kali gaji bersih atau di atas Rp20 juta, 3 atau lebih pinjaman online, alamat tidak cocok, indikasi judi online, HR ragu, atau top-up kedua dan seterusnya.</li>
+    </ul></div>
+  </div>
+
+  <div class="step" data-peran="ca">
+    <div class="hd"><span class="no">5</span><div><b>Tahap Analisa sampai pencairan</b><div class="chips"><span class="chip">Credit Analyst</span><span class="chip loc">Pipeline</span></div></div></div>
+    <div class="bd"><ul>
+      <li>Kalau kebijakan meminta Memorandum Analisa Kredit, buat di kalkulator dengan produk <b>Multiguna / Konsumtif</b>, jenis pemohon karyawan, dengan plafon dan tenor sesuai rekomendasi scoring. Alurnya sama dengan langkah D–E kredit biasa.</li>
+      <li>Kalau cukup lembar scoring, di tahap Analisa buka <b>Selesaikan manual (MAK dibuat di luar sistem)</b>, isi plafon rekomendasi sesuai scoring, dan lampirkan cetakan scoring.</li>
+      <li>Selanjutnya opini Manajemen Risiko, komite (pemutus sesuai tabel di atas), SPPK, akad, dan pencairan sama dengan kredit biasa. Ingat aturan angsuran pertama di surat pernyataan (Siantar Top: cair di atas tanggal 15; Cikarang Medika: cair sebelum tanggal 10).</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ================= 4. TOP-UP ================= -->
+<section class="blk" id="topup">
+  <h2>4. Top-up <span class="tag">BK-002-21</span></h2>
+  <p class="lead">Top-up artinya debitur yang kreditnya masih berjalan di BPR Karinamas mengajukan plafon baru. Sisa pokok kredit lama <b>dilunasi dari pencairan</b> kredit baru, jadi debitur hanya punya satu kredit dengan satu angsuran.</p>
+  <div class="two">
+    <div class="box"><h4>Syarat (BK-002-21)</h4><ul>
+      <li>Sisa jangka waktu kredit lama <b>maksimal setengah tenor</b>. Contoh: tenor 24 bulan, top-up baru boleh setelah angsuran ke-12 dibayar.</li>
+      <li>Kredit lama <b>tanpa tunggakan</b>, kolektibilitas maksimal 2 (Dalam Perhatian Khusus).</li>
+      <li>Agunan dan cashflow masih cukup untuk plafon baru.</li>
+      <li>Top-up kedua dan seterusnya untuk Kredit Kolektif Karyawan wajib survey rumah.</li>
+    </ul></div>
+    <div class="box"><h4>Contoh hitungan</h4>
+      <p style="margin:0">Plafon baru Rp20.000.000, sisa pokok kredit lama Rp6.250.000, provisi 1% dan administrasi 1,5% dari plafon baru (Rp500.000).</p>
+      <p style="margin:6px 0 0"><b>Dana diterima debitur</b> = 20.000.000 − 6.250.000 − 500.000 = <b>Rp13.250.000</b> (sebelum asuransi jiwa).</p></div>
+  </div>
+  <h3>Top-up Kredit Kolektif Karyawan</h3>
+  <ol>
+    <li>Di Pipeline, pilih jenis permohonan <b>Top-up</b>. Saat Scoring dibuka, bagian Top-up langsung tercentang.</li>
+    <li>Isi plafon kredit lama, tenor lama, jumlah angsuran yang sudah dibayar, <b>sisa pokok per hari ini</b> (dari core banking), angsuran lama, kolektibilitas kredit lama, dan top-up ke berapa.</li>
+    <li>Isi <b>plafon diminta = plafon baru total</b> (termasuk untuk melunasi kredit lama).</li>
+    <li><b>Jangan</b> masukkan angsuran kredit lama di Karinamas ke "Angsuran pinjaman lain", karena kredit itu dilunasi.</li>
+    <li>Hasil scoring menampilkan tiga kriteria top-up (setengah tenor, kolektibilitas, plafon baru lebih besar dari sisa pokok), pelunasan kredit lama, dana bersih diterima, dan kenaikan angsuran.</li>
+  </ol>
+  <h3>Top-up kredit biasa (di kalkulator)</h3>
+  <ol>
+    <li>Di Pipeline pilih jenis permohonan <b>Top-up</b>; di Kartu M kalkulator pilih jenis pengajuan <b>Top Up</b>.</li>
+    <li>Isi plafon di Kartu 1 dengan <b>plafon baru total</b>.</li>
+    <li>Di Kartu 3 (kewajiban), kredit lama di Karinamas <b>jangan dihitung</b> sebagai angsuran berjalan, karena dilunasi dari pencairan. Kewajiban di bank lain tetap diisi.</li>
+    <li>Tulis rincian penggunaan dana di Kartu M: pelunasan sisa pokok kredit lama sekian, sisanya untuk tujuan baru.</li>
+    <li>Kalau sekaligus melunasi utang di tempat lain, pakai produk <b>Bedah Hutang</b>: centang utang yang dilunasi dan isi nilai pelunasannya.</li>
+  </ol>
+</section>
+
+<!-- ================= 5. MASALAH ================= -->
+<section class="blk" id="masalah">
+  <h2>5. Masalah yang sering muncul</h2>
+  <details class="faq"><summary>MAK sudah dibuat tapi tidak bisa dibuka di Pipeline</summary><div>Berkas kalkulatornya belum tersambung ke pengajuan. Buka kalkulator dari tombol di kartu Pipeline, atau kalau Anda membuka file .json lama, klik <b>Sambungkan berkas ini ke pengajuan</b> di bar peringatan. Setelah itu klik <span class="btnx">📤 Kirim MAK ke Pipeline</span>.</div></details>
+  <details class="faq"><summary>Komite Online kosong, tidak ada kasus</summary><div>Kasus baru muncul setelah Credit Analyst klik <span class="btnx">📨 Ajukan ke Komite Online</span> di kalkulator. Syaratnya: MAK sudah di-Generate dan pengajuan sudah melewati opini Manajemen Risiko (tahap Komite). Anggota komite juga harus sudah diatur Admin di menu Kelola user.</div></details>
+  <details class="faq"><summary>Tombol Ajukan ke Komite Online menolak</summary><div>Baca pesan merah di bawah tombol. Biasanya karena MAK belum di-Generate, pengajuan masih di tahap Analisa atau Opini Manajemen Risiko, atau pengajuan itu sudah pernah diputus.</div></details>
+  <details class="faq"><summary>Kalkulator terkunci, tidak bisa mengubah angka</summary><div>Itu normal setelah Generate MAK. Bagian Komite tetap bisa diisi. Untuk mengubah angka, minta Admin membuka kunci dengan password, isi nama dan alasan revisi, lalu Generate MAK ulang.</div></details>
+  <details class="faq"><summary>Isian kalkulator hilang setelah browser ditutup</summary><div>Isian hanya tersimpan setelah klik <span class="btnx">💾 Simpan berkas</span>. Kalau tersambung ke Pipeline, buka lagi lewat tombol <b>Lanjutkan analisa</b>. Kalau tidak tersambung, buka file .json terbaru lewat <span class="btnx">📂 Buka berkas</span>.</div></details>
+  <details class="faq"><summary>Tahap Analisa tidak pindah padahal MAK sudah dibuat</summary><div>Klik <span class="btnx">📤 Kirim MAK ke Pipeline</span> di bar kuning kalkulator. Kalau MAK dibuat di luar sistem, pakai <b>Selesaikan manual</b> di tahap Analisa.</div></details>
+  <details class="faq"><summary>Scoring Karyawan tertulis "Mode lepas"</summary><div>Halaman dibuka dari Menu utama, jadi hasilnya tidak tersimpan. Tutup, lalu buka dari tombol <span class="btnx">🧾 Buat scoring</span> di kartu pengajuan Pipeline.</div></details>
+  <details class="faq"><summary>Tab MAK atau lembar cetak tidak muncul</summary><div>Browser memblokir tab baru. Klik tombol cadangan yang muncul di bawah tombol (mis. <span class="btnx">📄 Buka MAK</span>), atau izinkan pop-up untuk alamat aplikasi ini.</div></details>
+  <details class="faq"><summary>Saya tidak melihat menu tertentu</summary><div>Menu diatur per jabatan. Account Officer hanya melihat Pipeline untuk pengajuan yang dia pegang. Kalau jabatan Anda seharusnya bisa, hubungi Admin.</div></details>
+</section>
+
+<!-- ================= 6. ISTILAH ================= -->
+<section class="blk" id="istilah">
+  <h2>6. Arti istilah</h2>
+  <dl class="ist">
+    <dt>Debt Service Ratio (DSR)</dt><dd>Total angsuran per bulan dibagi penghasilan. Dipakai untuk Multiguna dan Tanpa Jaminan.</dd>
+    <dt>Debt to Income Ratio (DIR)</dt><dd>Seperti DSR, tetapi biaya hidup rumah tangga ikut dihitung.</dd>
+    <dt>Debt Service Coverage Ratio (DSCR)</dt><dd>Laba atau arus kas bersih dibagi angsuran. Di atas 1 berarti usaha mampu membayar angsuran. Dipakai untuk Modal Kerja dan Korporat.</dd>
+    <dt>Loan to Value (LTV)</dt><dd>Plafon dibagi nilai pasar agunan.</dd>
+    <dt>Collateral coverage</dt><dd>Nilai likuidasi agunan dibagi plafon. Menunjukkan seberapa besar kredit tertutup agunan.</dd>
+    <dt>Risk Acceptance Criteria (RAC)</dt><dd>Kriteria mutlak penerimaan kredit. Satu saja gagal berarti tolak atau pengecualian.</dd>
+    <dt>SLIK / iDeb</dt><dd>Sistem Layanan Informasi Keuangan OJK. iDeb adalah laporan riwayat kredit debitur.</dd>
+    <dt>Kolektibilitas (kol)</dt><dd>1 Lancar, 2 Dalam Perhatian Khusus, 3 Kurang Lancar, 4 Diragukan, 5 Macet. Kol 3–5 disebut kredit bermasalah (Non Performing Loan).</dd>
+    <dt>Memorandum Analisa Kredit (MAK)</dt><dd>Dokumen analisa resmi dari kalkulator yang dibaca Manajemen Risiko dan komite.</dd>
+    <dt>SPPK</dt><dd>Surat Penegasan Persetujuan Kredit, dikirim ke nasabah setelah komite menyetujui.</dd>
+    <dt>Batas Maksimum Pemberian Kredit (BMPK)</dt><dd>Batas kredit untuk satu debitur atau kelompok dibanding modal bank.</dd>
+    <dt>APHT / SKMHT</dt><dd>Akta Pemberian Hak Tanggungan / Surat Kuasa Membebankan Hak Tanggungan, pengikatan untuk sertipikat tanah.</dd>
+    <dt>Fidusia</dt><dd>Pengikatan untuk kendaraan (BPKB) dan barang bergerak.</dd>
+    <dt>Hold</dt><dd>Dana yang ditahan di muka saat pencairan, mis. 1x angsuran atau 1x bunga.</dd>
+    <dt>Service Level Agreement (SLA)</dt><dd>Batas waktu tiap tahap sesuai SOP BK-002.</dd>
+  </dl>
+  <p class="lead" style="margin-top:10px">Ketentuan di panduan ini mengikuti SOP internal dan POJK yang berlaku saat aplikasi dibuat. Kalau ada SOP atau POJK baru, ketentuan terbaru yang berlaku.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  document.getElementById('bCetak').onclick=()=>window.print();
+  const sel=document.getElementById('peran');
+  const terap=()=>{ const v=sel.value; document.querySelectorAll('.step[data-peran]').forEach(s=>s.classList.toggle('redup', !!v && !s.dataset.peran.split(' ').includes(v))); try{ localStorage.setItem('panduan_peran', v); }catch(e){} };
+  sel.addEventListener('change',terap);
+  let awal=''; try{ awal=localStorage.getItem('panduan_peran')||''; }catch(e){}
+  const tebak={'AO':'ao','CA':'ca','PE Bisnis':'pe','Admin Kredit & Legal':'adm','MR & Kepatuhan':'mr','Direksi':'komite','PE Operasional':'peo'};
+  fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{
+    const u=d&&d.user; if(!u) return;
+    if(!awal && tebak[u.jab]) { sel.value=tebak[u.jab]; terap(); }
+    import('/lib/akses.js').then(A=>document.querySelectorAll('[data-menu]').forEach(e=>{ if(!A.bolehMenu(u,e.dataset.menu)) e.style.display='none'; })).catch(()=>{});
+  }).catch(()=>{});
+  if(awal){ sel.value=awal; terap(); }
+})();
+</script>
+</body>
+</html>

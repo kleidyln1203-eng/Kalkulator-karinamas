@@ -63,6 +63,15 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - **Cetak kesimpulan + lembar tanda tangan**: format seperti form kertas; baris yang diubah komite menampilkan "usulan analisa" sebagai pembanding.
 - Rapat tatap muka: di kalkulator, bagian Keputusan Rapat Komite punya blok **Kesimpulan Komite Kredit** yang terisi otomatis dari analisa. Kolom yang diubah komite ditandai "diubah komite" dan tidak tertimpa lagi. Tanda tangan yang dicoret di kotak komite ikut tercetak.
 
+## Panduan A–Z (`/panduan`)
+- Halaman panduan untuk semua staf: alur kredit biasa dari permohonan sampai pencairan, Kredit Kolektif Karyawan, top-up, masalah yang sering muncul, dan arti istilah. Bisa difilter per jabatan dan dicetak.
+- Tautannya ada di Menu utama, Pipeline, Analisa Rekening, Komite Online, Scoring Karyawan, dan panduan simpan berkas di kalkulator.
+
+## Top-up Kredit Kolektif Karyawan
+- Di Scoring Karyawan centang **Ini pengajuan top-up** (otomatis kalau jenis permohonan di Pipeline = Top-up). Isi data kredit lama: tenor, angsuran yang sudah dibayar, sisa pokok, angsuran lama, kolektibilitas, top-up ke berapa.
+- Kriteria tambahan BK-002-21: sisa jangka waktu maksimal setengah tenor, kredit lama maksimal kol 2, plafon baru lebih besar dari sisa pokok. Top-up kedua dan seterusnya wajib survey rumah.
+- Dana diterima = plafon baru − pelunasan sisa pokok lama − provisi − administrasi (provisi & administrasi dihitung dari plafon baru).
+
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
 - Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.

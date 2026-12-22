@@ -75,7 +75,7 @@
 <body>
 <header class="top"><div class="in">
   <div><p class="eb">PT BPR Karinamas Permai · Kredit Kolektif Karyawan</p><h1>Scoring Kredit Kolektif Karyawan</h1><div class="sub" id="sub">Mode lepas: hasil tidak tersimpan. Buka dari Pipeline Kredit supaya bisa disimpan ke pengajuan.</div></div>
-  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><button type="button" id="bCetak">⎙ Cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
+  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><a href="/panduan#kkk" target="_blank">📘 Panduan</a><button type="button" id="bCetak">⎙ Cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
 </div></header>
 <main>
 <div>
@@ -87,6 +87,19 @@
     <div class="row3"><label class="fl">Plafon diminta (Rp)<input name="plafon" class="money" inputmode="numeric"></label>
       <label class="fl">Tenor (bulan)<select name="tenor"></select></label>
       <label class="fl">Baki debet perusahaan saat ini (Rp)<input name="bakiPerusahaan" class="money" inputmode="numeric"><small>Opsional, untuk cek sisa plafon induk</small></label></div>
+  </section>
+  <section class="card"><h3>Top-up <span class="tag">debitur yang kreditnya masih berjalan</span></h3>
+    <div class="ck"><label><input type="checkbox" name="tuAktif"> <span>Ini pengajuan top-up<small>Kredit Kolektif Karyawan lama di BPR Karinamas dilunasi dari pencairan kredit baru (BK-002-21)</small></span></label></div>
+    <div id="tuBox" style="display:none;margin-top:8px">
+      <div class="row3"><label class="fl">Plafon kredit lama (Rp)<input name="tuPlafon" class="money" inputmode="numeric"></label>
+        <label class="fl">Tenor kredit lama (bulan)<input name="tuTenor" type="number" min="1" max="60" step="1"></label>
+        <label class="fl">Angsuran yang sudah dibayar (bulan)<input name="tuBayar" type="number" min="0" max="60" step="1"></label></div>
+      <div class="row3"><label class="fl">Sisa pokok kredit lama (Rp)<input name="tuSisa" class="money" inputmode="numeric"><small>Baki debet di core banking per hari ini</small></label>
+        <label class="fl">Angsuran kredit lama per bulan (Rp)<input name="tuAngs" class="money" inputmode="numeric"></label>
+        <label class="fl">Kolektibilitas kredit lama<select name="tuKol"><option value="1">1 - Lancar</option><option value="2">2 - Dalam Perhatian Khusus</option><option value="3">3 - Kurang Lancar</option><option value="4">4 - Diragukan</option><option value="5">5 - Macet</option></select></label></div>
+      <div class="row2"><label class="fl">Top-up ke berapa<select name="tuKe"><option value="1">Top-up pertama</option><option value="2">Top-up kedua</option><option value="3">Top-up ketiga atau lebih</option></select><small>Top-up kedua dan seterusnya wajib survey rumah</small></label><div></div></div>
+      <p class="hint" style="margin:4px 0 0"><b>Penting:</b> angsuran kredit lama di Karinamas <b>jangan</b> dimasukkan ke "Angsuran pinjaman lain" di bawah, karena kredit itu dilunasi dari pencairan. Isi plafon diminta dengan <b>plafon baru total</b> (termasuk untuk melunasi sisa pokok lama).</p>
+    </div>
   </section>
   <section class="card"><h3>Karyawan & penghasilan</h3>
     <div class="row3"><label class="fl">Usia (tahun)<input name="usia" type="number" min="18" max="70" step="1"></label>
@@ -161,8 +174,10 @@ function baca() {
     cek: Object.assign({}, ...CK.cek.map(k => ({ [k]: f[k].checked }))),
     flag: Object.assign({}, ...CK.flag.map(k => ({ [k]: f[k].checked }))),
     kual: Object.assign({}, kual),
+    topup: { aktif: f.tuAktif.checked, plafonLama: uang(g('tuPlafon')), tenorLama: Number(g('tuTenor')) || 0, sudahBayar: Number(g('tuBayar')) || 0, sisaPokok: uang(g('tuSisa')), angsLama: uang(g('tuAngs')), kolLama: Number(g('tuKol')) || 1, ke: Number(g('tuKe')) || 1 },
   };
 }
+function tuTampil() { $('tuBox').style.display = f.tuAktif.checked ? '' : 'none'; }
 function isi(d) {
   const set = (k, v) => { if (v != null && f[k]) f[k].value = v; };
   const setU = (k, v) => { if (f[k]) f[k].value = v ? Number(v).toLocaleString('id-ID') : ''; };
@@ -172,6 +187,7 @@ function isi(d) {
   const s = d.slik || {}; set('kolKini', s.kolKini || 1); set('kolTerburuk12', s.kolTerburuk12 || 1); set('fasilitasLain', s.fasilitasLain || 0); set('pinjol', s.pinjol || 0);
   CK.slik.forEach(k => f[k].checked = !!s[k]); CK.cek.forEach(k => f[k].checked = !!(d.cek || {})[k]); CK.flag.forEach(k => f[k].checked = !!(d.flag || {})[k]);
   kual = Object.assign({}, d.kual || {}); renderAspek();
+  const t = d.topup || {}; f.tuAktif.checked = !!t.aktif; setU('tuPlafon', t.plafonLama); set('tuTenor', t.tenorLama || ''); set('tuBayar', t.sudahBayar || ''); setU('tuSisa', t.sisaPokok); setU('tuAngs', t.angsLama); set('tuKol', t.kolLama || 1); set('tuKe', t.ke || 1); tuTampil();
 }
 function setTenor() {
   const pt = PERUSAHAAN[f.pt.value], cur = f.tenor.value;
@@ -195,7 +211,10 @@ function render() {
     <div class="grade ${h.kelas}"><div class="g">${h.racGagal.length ? '✕' : h.grade}</div><div><div class="sk">Skor <b>${h.skor}</b> / 100 · RAC ${h.racGagal.length ? '<b style="color:var(--bad)">' + h.racGagal.length + ' gagal</b>' : '<b style="color:var(--ok)">lolos semua</b>'}</div><p><b>${esc(h.keputusan)}</b></p><p class="hint">Pemutus: ${esc(h.pemutus)}</p></div></div>
     <div class="kv"><span>Plafon rekomendasi</span><b>${rp(h.plafonRek)}</b><span>Tenor</span><b>${h.tenorRek} bulan</b><span>Angsuran per bulan</span><b>${rp(h.angsRek)}</b>
       <span>Total angsuran ÷ gaji bersih</span><b>${pct(h.dsrRek)}</b><span>Plafon maksimal (kemampuan bayar & batas jabatan)</span><b>${rp(h.plafonMaks)}</b>
-      <span>Provisi ${h.pt.provisi}% + administrasi ${h.pt.admin}%</span><b>${rp(h.provisi + h.admin)}</b><span>Diterima debitur (sebelum asuransi jiwa)</span><b>${rp(h.netCair)}</b></div>
+      <span>Provisi ${h.pt.provisi}% + administrasi ${h.pt.admin}%</span><b>${rp(h.provisi + h.admin)}</b>
+      ${h.topup ? `<span>Pelunasan sisa pokok kredit lama</span><b>${rp(h.topup.pelunasan)}</b>` : ''}
+      <span>Diterima debitur (sebelum asuransi jiwa)</span><b>${rp(h.netCair)}</b></div>
+    ${h.topup ? `<div class="note" style="margin:10px 0 0"><b>Top-up ke-${h.topup.ke}.</b> Kredit lama: sudah bayar ${h.topup.sudahBayar} dari ${h.topup.tenorLama} bulan, sisa pokok ${rp(h.topup.sisaPokok)}. Angsuran naik dari ${rp(h.topup.angsLama)} jadi ${rp(h.angsRek)} per bulan (${h.topup.tambahAngs >= 0 ? '+' : '−'}${rp(Math.abs(h.topup.tambahAngs))}). Provisi & administrasi dihitung dari plafon baru.${h.netCair <= 0 ? ' <b>Dana bersih nol atau minus: plafon baru tidak cukup menutup pelunasan dan biaya.</b>' : ''}</div>` : ''}
     ${h.survey.length ? `<div class="note warn" style="margin:10px 0 0"><b>Survey rumah wajib:</b> ${h.survey.map(esc).join('; ')}.</div>` : ''}
   </section>
   <section class="card"><h3>Kriteria RAC debitur <span class="tag">${h.rac.length - h.racGagal.length}/${h.rac.length} terpenuhi</span></h3>
@@ -209,7 +228,7 @@ function mbar(h) { $('mbar').innerHTML = `<span>Grade <b>${h.racGagal.length ? '
 $('mbar').onclick = () => $('res').scrollIntoView({ behavior: 'smooth' });
 function ubah() { kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
 f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => fmtUang(el)));
-f.pt.addEventListener('change', setTenor);
+f.pt.addEventListener('change', setTenor); f.tuAktif.addEventListener('change', tuTampil);
 f.addEventListener('input', ubah); f.addEventListener('change', ubah);
 $('bCetak').onclick = () => window.print();
 window.addEventListener('beforeunload', e => { if (kotor) { e.preventDefault(); e.returnValue = ''; } });
@@ -240,6 +259,7 @@ $('bSimpan').onclick = async () => {
         const d = { tenor: k.tenor, plafon: k.plafon };
         if (p.tglLahir) d.usia = Math.floor((Date.now() - new Date(p.tglLahir).getTime()) / (365.25 * 86400e3));
         if (/siantar/i.test(p.usaha || '')) d.pt = 'stt'; else if (/medika|cikarang medika|haka/i.test(p.usaha || '')) d.pt = 'cm';
+        if (k.jenisPermohonan === 'Top-up') d.topup = { aktif: true };
         if (los.analisaRingkas && los.analisaRingkas.angs) { d.angsLain = los.analisaRingkas.angs; $('angsHint').textContent = 'Terisi dari Analisa Rekening & SLIK: total angsuran SLIK ' + rp(los.analisaRingkas.angs) + '. Cek lagi.'; }
         isi(d); kotor = true;
       }
