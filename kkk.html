@@ -93,14 +93,14 @@
       <label class="fl">Baki debet perusahaan saat ini (Rp)<input name="bakiPerusahaan" class="money" inputmode="numeric"><small>Opsional, untuk cek sisa plafon induk</small></label></div>
   </section>
   <section class="card"><h3>Top-up <span class="tag">debitur yang kreditnya masih berjalan</span></h3>
-    <div class="ck"><label><input type="checkbox" name="tuAktif"> <span>Ini pengajuan top-up<small>Kredit Kolektif Karyawan lama di BPR Karinamas dilunasi dari pencairan kredit baru (BK-002-21)</small></span></label></div>
+    <div class="ck"><label><input type="checkbox" name="tuAktif"> <span>Ini pengajuan top-up<small>Kredit Kolektif Karyawan lama di BPR Karinamas dilunasi dari pencairan kredit baru. Syarat: minimal 6x angsuran kredit lama sudah dibayar (tidak ikut syarat setengah tenor BK-002-21).</small></span></label></div>
     <div id="tuBox" style="display:none;margin-top:8px">
       <div class="row3"><label class="fl">Plafon kredit lama (Rp)<input name="tuPlafon" class="money" inputmode="numeric"></label>
         <label class="fl">Tenor kredit lama (bulan)<input name="tuTenor" type="number" min="1" max="60" step="1"></label>
         <label class="fl">Angsuran yang sudah dibayar (bulan)<input name="tuBayar" type="number" min="0" max="60" step="1"></label></div>
       <div class="row3"><label class="fl">Sisa pokok kredit lama (Rp)<input name="tuSisa" class="money" inputmode="numeric"><small>Baki debet di core banking per hari ini</small></label>
         <label class="fl">Angsuran kredit lama per bulan (Rp)<input name="tuAngs" class="money" inputmode="numeric"></label>
-        <label class="fl">Kolektibilitas kredit lama<select name="tuKol"><option value="1">1 - Lancar</option><option value="2">2 - Dalam Perhatian Khusus</option><option value="3">3 - Kurang Lancar</option><option value="4">4 - Diragukan</option><option value="5">5 - Macet</option></select></label></div>
+        <label class="fl">Kolektibilitas kredit lama<select name="tuKol"><option value="1">1 - Lancar</option><option value="2">2 - Dalam Perhatian Khusus</option><option value="3">3 - Kurang Lancar</option><option value="4">4 - Diragukan</option><option value="5">5 - Macet</option></select><small>Untuk catatan; kelancaran dinilai di kriteria SLIK</small></label></div>
       <div class="row2"><label class="fl">Top-up ke berapa<select name="tuKe"><option value="1">Top-up pertama</option><option value="2">Top-up kedua</option><option value="3">Top-up ketiga atau lebih</option></select><small>Top-up kedua dan seterusnya wajib survey rumah</small></label><div></div></div>
       <p class="hint" style="margin:4px 0 0"><b>Penting:</b> angsuran kredit lama di Karinamas <b>jangan</b> dimasukkan ke "Angsuran pinjaman lain" di bawah, karena kredit itu dilunasi dari pencairan. Isi plafon diminta dengan <b>plafon baru total</b> (termasuk untuk melunasi sisa pokok lama).</p>
     </div>

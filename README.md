@@ -73,7 +73,7 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 
 ## Top-up Kredit Kolektif Karyawan
 - Di Scoring Karyawan centang **Ini pengajuan top-up** (otomatis kalau jenis permohonan di Pipeline = Top-up). Isi data kredit lama: tenor, angsuran yang sudah dibayar, sisa pokok, angsuran lama, kolektibilitas, top-up ke berapa.
-- Kriteria tambahan BK-002-21: sisa jangka waktu maksimal setengah tenor, kredit lama maksimal kol 2, plafon baru lebih besar dari sisa pokok. Top-up kedua dan seterusnya wajib survey rumah.
+- Kredit Kolektif Karyawan tidak ikut syarat setengah tenor BK-002-21. Kriteria top-up: minimal 6x angsuran kredit lama sudah dibayar (ketentuan Direksi 22 Des 2026) dan plafon baru lebih besar dari sisa pokok. Top-up kedua dan seterusnya wajib survey rumah. Top-up kredit biasa tetap ikut BK-002-21.
 - Dana diterima = plafon baru − pelunasan sisa pokok lama − provisi − administrasi (provisi & administrasi dihitung dari plafon baru).
 
 ## Scoring Kredit Kolektif Karyawan (`/kkk`)
