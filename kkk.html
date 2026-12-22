@@ -67,6 +67,10 @@
   .note.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
   .hint{color:var(--soft);font-size:12px;line-height:1.5}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:60;max-width:90vw}
+  .slipbox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px;background:#FCFCFD}
+  .dk{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line2);padding:8px 0;flex-wrap:wrap}.dk:last-child{border-bottom:0}
+  .dk b{font-size:13px}.dk .st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}.dk .st.ada{background:#DCFCE7;color:#166534}.dk .st.fisik{background:#E0F2FE;color:#075985}.dk .st.kurang{background:#FEE2E2;color:#991B1B}.dk .st.na{background:#F3F4F6;color:#4B5563}
+  .dk small{display:block;color:var(--faint);font-size:11.5px}.dk small a{color:var(--soft)}.dk .ac{display:flex;gap:6px;flex-wrap:wrap}.dk button{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
   .mbar{display:none}
   @media (max-width:980px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--night);color:#fff;border-radius:12px;padding:10px 14px;gap:10px;align-items:center;justify-content:space-between;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:0;width:auto;text-align:left}.mbar b{color:var(--gold)}main{padding-bottom:80px}}
   @media print{.top,.nav,.noprint{display:none!important}body{background:#fff}main{display:block;padding:0}.card{break-inside:avoid;border-color:#ccc}.res{position:static}.seg button:not(.on){display:none}}
@@ -104,11 +108,24 @@
   <section class="card"><h3>Karyawan & penghasilan</h3>
     <div class="row3"><label class="fl">Usia (tahun)<input name="usia" type="number" min="18" max="70" step="1"></label>
       <label class="fl">Masa kerja sebagai pegawai tetap (tahun)<input name="masaKerja" type="number" min="0" max="45" step="0.5"></label>
-      <label class="fl">Gaji bersih (take home pay) di slip (Rp)<input name="thp" class="money" inputmode="numeric"></label></div>
+      <label class="fl">Gaji bersih di slip (Rp)<input name="thp" class="money" inputmode="numeric"><small id="thpHint">Sebelum potongan koperasi/kasbon. Terisi otomatis kalau rincian slip di bawah diisi.</small></label></div>
+    <div class="slipbox">
+      <p class="hint" style="margin:0 0 6px"><b>Rincian slip gaji bulan terakhir</b> (disarankan diisi supaya gaji bersih dan potongan terhitung otomatis):</p>
+      <div class="row3"><label class="fl">Gaji pokok (Rp)<input name="slPokok" class="money" inputmode="numeric"></label>
+        <label class="fl">Tunjangan tetap (Rp)<input name="slTetap" class="money" inputmode="numeric"><small>Jabatan, transport, makan yang tetap tiap bulan</small></label>
+        <label class="fl">Tunjangan tidak tetap (Rp)<input name="slTidakTetap" class="money" inputmode="numeric"><small>Lembur, insentif, bonus bulanan</small></label></div>
+      <div class="row3"><label class="fl">Potongan BPJS & PPh 21 (Rp)<input name="slWajib" class="money" inputmode="numeric"></label>
+        <label class="fl">Potongan koperasi / kasbon / lain (Rp)<input name="slKoperasi" class="money" inputmode="numeric"></label>
+        <div class="fl"><span class="hint">Hasil dari slip</span><div id="slipHasil" class="hint" style="margin-top:4px">-</div></div></div>
+    </div>
     <p class="hint" style="margin:0 0 6px">Gaji yang benar-benar masuk ke rekening, 3 bulan terakhir:</p>
     <div class="row3"><label class="fl">Bulan 1 (Rp)<input name="gaji0" class="money" inputmode="numeric"></label><label class="fl">Bulan 2 (Rp)<input name="gaji1" class="money" inputmode="numeric"></label><label class="fl">Bulan 3 (Rp)<input name="gaji2" class="money" inputmode="numeric"></label></div>
     <div class="row2"><label class="fl">Angsuran pinjaman lain per bulan (Rp)<input name="angsLain" class="money" inputmode="numeric"><small id="angsHint">Dari SLIK, termasuk leasing & pinjaman online</small></label>
-      <label class="fl">Potongan gaji lain per bulan (Rp)<input name="potLain" class="money" inputmode="numeric"><small>Koperasi, kasbon kantor, dan sejenisnya</small></label></div>
+      <label class="fl">Potongan gaji lain per bulan (Rp)<input name="potLain" class="money" inputmode="numeric"><small id="potHint">Koperasi, kasbon kantor, dan sejenisnya</small></label></div>
+  </section>
+  <section class="card" id="dokCard" style="display:none"><h3>Dokumen penghasilan <span class="tag">tersimpan di berkas pengajuan</span></h3>
+    <p class="hint" style="margin:0 0 8px">Unggah foto atau PDF langsung dari sini, atau tandai "ada fisik" kalau dokumen aslinya sudah dipegang. Statusnya sama dengan Checklist persyaratan di Pipeline.</p>
+    <div id="dokList"></div><input type="file" id="dokFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple style="display:none">
   </section>
   <section class="card"><h3>SLIK & riwayat kredit</h3>
     <div class="row3"><label class="fl">Kolektibilitas terburuk saat ini<select name="kolKini"><option value="1">1 - Lancar / tidak ada fasilitas</option><option value="2">2 - Dalam Perhatian Khusus</option><option value="3">3 - Kurang Lancar</option><option value="4">4 - Diragukan</option><option value="5">5 - Macet</option></select></label>
@@ -174,6 +191,8 @@ function baca() {
     cek: Object.assign({}, ...CK.cek.map(k => ({ [k]: f[k].checked }))),
     flag: Object.assign({}, ...CK.flag.map(k => ({ [k]: f[k].checked }))),
     kual: Object.assign({}, kual),
+    slip: { pokok: uang(g('slPokok')), tetap: uang(g('slTetap')), tidakTetap: uang(g('slTidakTetap')), wajib: uang(g('slWajib')), koperasi: uang(g('slKoperasi')) },
+    dok: dokStatus(),
     topup: { aktif: f.tuAktif.checked, plafonLama: uang(g('tuPlafon')), tenorLama: Number(g('tuTenor')) || 0, sudahBayar: Number(g('tuBayar')) || 0, sisaPokok: uang(g('tuSisa')), angsLama: uang(g('tuAngs')), kolLama: Number(g('tuKol')) || 1, ke: Number(g('tuKe')) || 1 },
   };
 }
@@ -187,6 +206,7 @@ function isi(d) {
   const s = d.slik || {}; set('kolKini', s.kolKini || 1); set('kolTerburuk12', s.kolTerburuk12 || 1); set('fasilitasLain', s.fasilitasLain || 0); set('pinjol', s.pinjol || 0);
   CK.slik.forEach(k => f[k].checked = !!s[k]); CK.cek.forEach(k => f[k].checked = !!(d.cek || {})[k]); CK.flag.forEach(k => f[k].checked = !!(d.flag || {})[k]);
   kual = Object.assign({}, d.kual || {}); renderAspek();
+  const sl = d.slip || {}; setU('slPokok', sl.pokok); setU('slTetap', sl.tetap); setU('slTidakTetap', sl.tidakTetap); setU('slWajib', sl.wajib); setU('slKoperasi', sl.koperasi);
   const t = d.topup || {}; f.tuAktif.checked = !!t.aktif; setU('tuPlafon', t.plafonLama); set('tuTenor', t.tenorLama || ''); set('tuBayar', t.sudahBayar || ''); setU('tuSisa', t.sisaPokok); setU('tuAngs', t.angsLama); set('tuKol', t.kolLama || 1); set('tuKe', t.ke || 1); tuTampil();
 }
 function setTenor() {
@@ -202,8 +222,16 @@ function renderAspek() {
     <div class="seg" data-a="${a.k}">${['baik', 'cukup', 'kurang'].map(v => `<button type="button" class="${v}${kual[a.k] === v ? ' on' : ''}" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>`).join('');
   $('aspek').querySelectorAll('.seg button').forEach(b => b.onclick = () => { kual[b.parentNode.dataset.a] = b.dataset.v; renderAspek(); ubah(); });
 }
+function slipSync(h) {
+  const pakai = h.pakaiSlip;
+  f.thp.readOnly = pakai; f.potLain.readOnly = pakai;
+  if (pakai) { f.thp.value = h.thp ? Math.round(h.thp).toLocaleString('id-ID') : ''; f.potLain.value = h.potLain ? Math.round(h.potLain).toLocaleString('id-ID') : ''; }
+  $('thpHint').textContent = pakai ? 'Dihitung dari rincian slip: pokok + tunjangan − BPJS & PPh 21.' : 'Sebelum potongan koperasi/kasbon. Terisi otomatis kalau rincian slip di bawah diisi.';
+  $('potHint').textContent = pakai ? 'Dari rincian slip (koperasi / kasbon / lain).' : 'Koperasi, kasbon kantor, dan sejenisnya';
+  $('slipHasil').innerHTML = pakai ? 'Gaji bersih <b>' + rp(h.thp) + '</b><br>Seharusnya masuk rekening <b>' + rp(h.masukRek) + '</b>' + (h.porsiTidakTetap > 0.3 ? '<br><span style="color:var(--bad)">Tunjangan tidak tetap ' + pct(h.porsiTidakTetap) + ' dari gaji bersih</span>' : '') : '-';
+}
 function render() {
-  const h = hasil = hitung(baca()); mbar(h);
+  const h = hasil = hitung(baca()); mbar(h); slipSync(h);
   const grp = [...new Set(h.sk.map(x => x.grup))];
   const maksGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.maks, 0), nilGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.nilai, 0);
   $('res').innerHTML = `
@@ -215,6 +243,7 @@ function render() {
       ${h.topup ? `<span>Pelunasan sisa pokok kredit lama</span><b>${rp(h.topup.pelunasan)}</b>` : ''}
       <span>Diterima debitur (sebelum asuransi jiwa)</span><b>${rp(h.netCair)}</b></div>
     ${h.topup ? `<div class="note" style="margin:10px 0 0"><b>Top-up ke-${h.topup.ke}.</b> Kredit lama: sudah bayar ${h.topup.sudahBayar} dari ${h.topup.tenorLama} bulan, sisa pokok ${rp(h.topup.sisaPokok)}. Angsuran naik dari ${rp(h.topup.angsLama)} jadi ${rp(h.angsRek)} per bulan (${h.topup.tambahAngs >= 0 ? '+' : '−'}${rp(Math.abs(h.topup.tambahAngs))}). Provisi & administrasi dihitung dari plafon baru.${h.netCair <= 0 ? ' <b>Dana bersih nol atau minus: plafon baru tidak cukup menutup pelunasan dan biaya.</b>' : ''}</div>` : ''}
+    ${h.porsiTidakTetap > 0.3 ? `<div class="note warn" style="margin:10px 0 0"><b>Tunjangan tidak tetap ${pct(h.porsiTidakTetap)} dari gaji bersih.</b> Lembur dan insentif bisa turun; pertimbangkan menghitung kemampuan bayar tanpa sebagian tunjangan tidak tetap.</div>` : ''}
     ${h.survey.length ? `<div class="note warn" style="margin:10px 0 0"><b>Survey rumah wajib:</b> ${h.survey.map(esc).join('; ')}.</div>` : ''}
   </section>
   <section class="card"><h3>Kriteria RAC debitur <span class="tag">${h.rac.length - h.racGagal.length}/${h.rac.length} terpenuhi</span></h3>
@@ -240,6 +269,43 @@ $('bSimpan').onclick = async () => {
   if (r.ok) { kotor = false; b.textContent = 'Tersimpan ✓'; toast('Scoring tersimpan di pengajuan ' + (los ? los.no : '') + '.'); }
   else { b.disabled = false; b.textContent = 'Simpan ke pengajuan'; toast('Gagal menyimpan: ' + (r.d.error || r.status)); }
 };
+// ---- dokumen penghasilan (unggah ke berkas pengajuan di Pipeline)
+let LC = null; const DOK_KKK = [['slip', 'slip'], ['rk3', 'rk3'], ['sk', 'skPegawai']];
+function dokStatus() {
+  if (!los || !LC) return null;
+  const sb = LC.statusBerkas(los), o = {};
+  DOK_KKK.forEach(([k, key]) => { const d = sb.find(x => x.k === key); o[k] = d ? d.st : null; });
+  return o;
+}
+function renderDok() {
+  if (!los || !LC) return;
+  $('dokCard').style.display = '';
+  const sb = LC.statusBerkas(los), L = { ada: 'terunggah', fisik: 'ada fisik', na: 'tidak berlaku', kurang: 'belum ada' };
+  $('dokList').innerHTML = DOK_KKK.map(([, key]) => { const d = sb.find(x => x.k === key) || { k: key, l: (LC.DOK[key] || {}).l || key, st: 'kurang' };
+    const files = (los.docs || []).filter(x => x.jenis === d.l);
+    return `<div class="dk"><div><b>${esc(d.l)}</b><span class="st ${d.st}">${L[d.st] || d.st}</span>${files.map(x => `<small><a href="/api/los/${esc(los.id)}/doc/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.nama || 'dokumen')}</a></small>`).join('')}</div>
+      <div class="ac"><button type="button" data-up="${esc(d.l)}">⬆ Unggah</button>${d.st === 'fisik' ? `<button type="button" data-tandai="${esc(key)}" data-v="">Batalkan "ada fisik"</button>` : d.st === 'kurang' ? `<button type="button" data-tandai="${esc(key)}" data-v="fisik">Tandai ada fisik</button>` : ''}</div></div>`; }).join('');
+  $('dokList').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { $('dokFile').dataset.jenis = b.dataset.up; $('dokFile').value = ''; $('dokFile').click(); });
+  $('dokList').querySelectorAll('[data-tandai]').forEach(b => b.onclick = async () => { b.disabled = true;
+    const r = await api('/api/los/' + losId + '/tahap', { method: 'POST', body: JSON.stringify({ aksi: 'tandai', k: b.dataset.tandai, v: b.dataset.v }) });
+    if (r.ok) { los = r.d.item || los; await muatLos(); toast('Checklist diperbarui.'); } else { b.disabled = false; toast('Gagal: ' + (r.d.error || r.status)); } });
+}
+async function kecilkan(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 350 * 1024) return file;
+  try { const bmp = await createImageBitmap(file); const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8)); return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file; } catch (e) { return file; }
+}
+$('dokFile').addEventListener('change', async e => {
+  const files = [...e.target.files], jenis = e.target.dataset.jenis; if (!files.length || !losId) return;
+  let n = 0, err = '';
+  for (const f0 of files) { toast('Mengunggah ' + (n + 1) + '/' + files.length + '…'); const fl = await kecilkan(f0);
+    if (fl.size > 8 * 1024 * 1024) { err = f0.name + ' lebih dari 8 MB.'; continue; }
+    const r = await fetch('/api/los/' + losId + '/doc', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': fl.type, 'x-nama': encodeURIComponent(fl.name), 'x-jenis': jenis }, body: fl });
+    if (r.ok) n++; else { try { err = (await r.json()).error; } catch (x) { err = 'Gagal (' + r.status + ')'; } } }
+  await muatLos(); toast(n + ' dokumen terunggah.' + (err ? ' ' + err : ''));
+});
+async function muatLos() { const r = await api('/api/los/' + losId); if (r.ok) { los = r.d.item; renderDok(); render(); } }
 (async () => {
   setTenor(); renderAspek();
   if (losId) {
@@ -248,6 +314,7 @@ $('bSimpan').onclick = async () => {
     if (!r1.ok) { $('sub').textContent = 'Pengajuan tidak ditemukan: ' + (r1.d.error || r1.status); $('bSimpan').style.display = 'none'; }
     else {
       los = r1.d.item; const p = los.pemohon || {}, k = los.kredit || {};
+      try { LC = await import('/lib/los-core.js'); renderDok(); } catch (e) {}
       $('sub').innerHTML = esc(los.no) + ' · ' + esc(p.nama || '') + ' · ' + jt(k.plafon) + ' / ' + (k.tenor || '-') + ' bulan · <a href="/los#' + esc(los.id) + '">buka di Pipeline</a>';
       document.title = 'Scoring ' + los.no + ' — BPR Karinamas Permai';
       if (r2.ok && r2.d && r2.d.app === 'kkk-scoring') {

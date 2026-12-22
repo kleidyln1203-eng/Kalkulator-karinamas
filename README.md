@@ -67,6 +67,10 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - Halaman panduan untuk semua staf: alur kredit biasa dari permohonan sampai pencairan, Kredit Kolektif Karyawan, top-up, masalah yang sering muncul, dan arti istilah. Bisa difilter per jabatan dan dicetak.
 - Tautannya ada di Menu utama, Pipeline, Analisa Rekening, Komite Online, Scoring Karyawan, dan panduan simpan berkas di kalkulator.
 
+## Slip gaji di Scoring Karyawan
+- Rincian slip gaji (pokok, tunjangan tetap, tunjangan tidak tetap, BPJS & PPh 21, koperasi/kasbon) menghitung gaji bersih dan potongan otomatis. Gaji yang masuk rekening dibandingkan dengan gaji bersih dikurangi potongan koperasi/kasbon.
+- Kartu **Dokumen penghasilan** (kalau dibuka dari Pipeline): unggah slip gaji, rekening koran 3 bulan, SK pegawai tetap, atau tandai ada fisik. Kriteria gaji sesuai slip dan dokumen lengkap ikut status checklist ini.
+
 ## Top-up Kredit Kolektif Karyawan
 - Di Scoring Karyawan centang **Ini pengajuan top-up** (otomatis kalau jenis permohonan di Pipeline = Top-up). Isi data kredit lama: tenor, angsuran yang sudah dibayar, sisa pokok, angsuran lama, kolektibilitas, top-up ke berapa.
 - Kriteria tambahan BK-002-21: sisa jangka waktu maksimal setengah tenor, kredit lama maksimal kol 2, plafon baru lebih besar dari sisa pokok. Top-up kedua dan seterusnya wajib survey rumah.
