@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisa Restrukturisasi — BPR Karinamas Permai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F5F7;--ink:#111827;--soft:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--line2:#F1F2F4;--gold:#D4A72C;--gold-d:#A87B12;--gold-bg:#FBF3DC;--night:#0F1115;
+    --ok:#15803D;--ok-bg:#DCFCE7;--bad:#DC2626;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#DBEAFE}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+  button,input,select{font:inherit}
+  .top{background:var(--night);color:#fff;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20}
+  .top .in{max-width:1300px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .eb{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .top h1{margin:2px 0 0;font-size:20px}.top .sub{color:#C9CDD4;font-size:12.5px;margin-top:2px}.top .sub a{color:var(--gold)}
+  .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav a,.nav button{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px;background:transparent;cursor:pointer}
+  .nav a:hover,.nav button:hover{border-color:var(--gold);color:var(--gold)}
+  .nav .new{background:var(--gold);color:#111;border-color:var(--gold)}.nav .new:disabled{opacity:.55;cursor:default}
+  main{max-width:1300px;margin:0 auto;padding:18px 24px 50px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:16px;align-items:start}
+  @media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;min-width:0}
+  .card h3{margin:0 0 12px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .card h3 .tag{font-size:11.5px;font-weight:500;color:var(--soft)}
+  .fl{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:10px}
+  .fl input,.fl select{display:block;margin-top:4px;font-size:13.5px;font-weight:400;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+  .fl input:focus,.fl select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .fl small{display:block;font-weight:400;color:var(--faint);margin-top:3px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:640px){.row3{grid-template-columns:1fr 1fr}main{padding:14px 12px 40px}.top .in{padding:10px 12px}}
+  .ck{display:grid;gap:7px}
+  .ck label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;cursor:pointer}
+  .ck input{margin-top:2px;accent-color:var(--night);width:16px;height:16px;flex:none}
+  .ck small{display:block;color:var(--faint);font-size:11.5px}
+  .asp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .asp:last-child{border-bottom:0}.asp b{font-size:13px}.asp small{display:block;color:var(--faint);font-size:11.5px;line-height:1.4}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer;border-left:1px solid var(--line)}
+  .seg button:first-child{border-left:0}
+  .seg button.on.baik{background:var(--ok-bg);color:var(--ok)}.seg button.on.cukup{background:var(--warn-bg);color:var(--warn)}.seg button.on.kurang{background:var(--bad-bg);color:var(--bad)}
+  .res{position:sticky;top:84px}
+  @media (max-width:980px){.res{position:static}}
+  .grade{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;margin-bottom:12px;background:#F8FAFC;border:1px solid var(--line)}
+  .grade .g{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:var(--night);color:var(--gold);flex:none}
+  .grade.ok{background:#F0FDF4;border-color:#BBF7D0}.grade.ok .g{background:var(--ok);color:#fff}
+  .grade.warn{background:#FFFBEB;border-color:#FDE68A}.grade.warn .g{background:var(--warn);color:#fff}
+  .grade.bad{background:#FFF5F5;border-color:#FECACA}.grade.bad .g{background:var(--bad);color:#fff}
+  .grade p{margin:0;font-size:13px;line-height:1.45}.grade .sk{font-size:12px;color:var(--soft);margin-bottom:3px}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px;margin-bottom:6px}
+  .kv span{color:var(--soft)}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.4}
+  .list li:last-child{border-bottom:0}.list li i{font-style:normal;font-weight:700;text-align:center}
+  .list li.ok i{color:var(--ok)}.list li.bad i{color:var(--bad)}.list li.bad{background:#FFF8F8}.list small{display:block;color:var(--faint);font-size:11.5px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:7px 6px;border-bottom:1px solid var(--line)}
+  td{padding:6px;border-bottom:1px solid var(--line2);vertical-align:top}
+  td small{display:block;color:var(--faint);font-size:11px}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.grp td{background:#FAFAFB;font-weight:700;font-size:11.5px;color:var(--soft);padding:5px 6px}
+  tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+  .bar{height:6px;border-radius:3px;background:var(--line2);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+  .note{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--soft);line-height:1.5;margin-bottom:12px}
+  .note.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+  .hint{color:var(--soft);font-size:12px;line-height:1.5}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:60;max-width:90vw}
+  .slipbox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 10px;background:#FCFCFD}
+  .dk{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line2);padding:8px 0;flex-wrap:wrap}.dk:last-child{border-bottom:0}
+  .dk b{font-size:13px}.dk .st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}.dk .st.ada{background:#DCFCE7;color:#166534}.dk .st.fisik{background:#E0F2FE;color:#075985}.dk .st.kurang{background:#FEE2E2;color:#991B1B}.dk .st.na{background:#F3F4F6;color:#4B5563}
+  .dk small{display:block;color:var(--faint);font-size:11.5px}.dk small a{color:var(--soft)}.dk .ac{display:flex;gap:6px;flex-wrap:wrap}.dk button{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .mbar{display:none}
+  @media (max-width:980px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--night);color:#fff;border-radius:12px;padding:10px 14px;gap:10px;align-items:center;justify-content:space-between;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:0;width:auto;text-align:left}.mbar b{color:var(--gold)}main{padding-bottom:80px}}
+  @media print{.top,.nav,.noprint{display:none!important}body{background:#fff}main{display:block;padding:0}.card{break-inside:avoid;border-color:#ccc}.res{position:static}.seg button:not(.on){display:none}}
+  .ag{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 84px auto;gap:8px;align-items:end;border-bottom:1px solid var(--line2);padding:4px 0}
+  .ag .fl{margin-bottom:6px}.ag button,.btn2{font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}.ag button{margin-bottom:8px}.btn2:hover{border-color:var(--gold)}
+  @media (max-width:640px){.ag{grid-template-columns:1fr 1fr}.ag label:first-child{grid-column:1/-1}}
+  .skw{overflow-x:auto;margin:0 -4px;padding:0 4px}.sk{min-width:680px;table-layout:fixed}.sk th:first-child{width:150px}.sk td,.sk th{vertical-align:middle}
+  .sk input,.sk select{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;background:#fff}.sk .hsl td{text-align:right;font-variant-numeric:tabular-nums}
+  .sk .on{background:var(--gold-bg)}.sk tr.b td{font-weight:700}.sk thead label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink);cursor:pointer;margin-bottom:5px}.sk thead input[type=radio]{width:auto;accent-color:var(--night)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.cukup{background:var(--warn-bg);color:var(--warn)}.pill.gagal{background:var(--bad-bg);color:var(--bad)}.pill.saran{background:var(--night);color:var(--gold)}
+  .list li.cukup i{color:var(--warn)}.list li.belum i{color:var(--faint)}.list li.gagal i{color:var(--bad)}.list li.gagal{background:#FFF8F8}
+  textarea{font:inherit;font-size:13.5px;font-weight:400;color:var(--ink);width:100%;min-height:62px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-top:4px}
+  @media (min-width:981px){.res{max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin}}
+  .syr{margin:0 0 0 18px;padding:0;font-size:12.5px;line-height:1.5}.syr li{margin:3px 0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn2.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn2:disabled{opacity:.5;cursor:default}
+  @media print{.res{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><p class="eb">PT BPR Karinamas Permai · Penyelamatan kredit</p><h1>Analisa Restrukturisasi</h1><div class="sub" id="sub">Mode lepas: hasil tidak tersimpan. Buka dari Pipeline Kredit supaya bisa disimpan ke pengajuan.</div></div>
+  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><a href="/panduan#restru" target="_blank">📘 Panduan</a><button type="button" id="bMemo">📄 Memo & cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
+</div></header>
+<main>
+<div>
+  <div class="note"><b>Untuk debitur Karinamas yang kesulitan membayar kredit berjalan.</b> Ukurannya sama dengan Kalkulator Analisa Kredit, tetapi batasnya lebih longgar. Setiap kelonggaran dicatat di memo supaya Komite tahu apa yang disetujui. Dasar: BK-001-3, BK-002-29, dan POJK 1 Tahun 2024. Angka bertanda usulan belum disahkan SOP.</div>
+  <form id="f" autocomplete="off" onsubmit="return false">
+  <section class="card"><h3>1. Kredit yang berjalan <span class="tag">dari core banking per hari ini</span></h3>
+    <div class="row3"><label class="fl">Plafon awal (Rp)<input name="plafonAwal" class="money" inputmode="numeric"></label>
+      <label class="fl">Tenor awal (bulan)<input name="tenorAwal" type="number" min="1" max="360" step="1"></label>
+      <label class="fl">Angsuran yang sudah dibayar (kali)<input name="sudahBayar" type="number" min="0" max="360" step="1"></label></div>
+    <div class="row3"><label class="fl">Cara angsuran<select name="metode"></select></label>
+      <label class="fl">Bunga (% per bulan)<input name="bunga" class="pct" inputmode="decimal" placeholder="mis. 1,6"></label>
+      <label class="fl">Angsuran per bulan (Rp)<input name="angsuran" class="money" inputmode="numeric"><small id="angsHint">Terisi otomatis dari plafon, tenor, bunga</small></label></div>
+    <div class="row3"><label class="fl">Sisa pokok / baki debet (Rp)<input name="sisaPokok" class="money" inputmode="numeric"><small>Sudah termasuk tunggakan pokok</small></label>
+      <label class="fl">Tunggakan pokok (Rp)<input name="tunggPokok" class="money" inputmode="numeric"><small>Informasi saja, tidak dijumlahkan lagi</small></label>
+      <label class="fl">Tunggakan bunga (Rp)<input name="tunggBunga" class="money" inputmode="numeric"></label></div>
+    <div class="row3"><label class="fl">Denda belum dibayar (Rp)<input name="denda" class="money" inputmode="numeric"></label>
+      <label class="fl">Hari tunggakan<input name="hari" type="number" min="0" max="9999" step="1"></label>
+      <label class="fl">Hari lewat jatuh tempo kredit<input name="hariJT" type="number" min="0" max="9999" step="1"><small>Isi kalau kreditnya sudah habis masa</small></label></div>
+    <div class="row3"><label class="fl">Kolektibilitas sekarang<select name="kol"></select><small id="kolHint"></small></label>
+      <label class="fl">Sudah berapa bulan macet<input name="macetBulan" type="number" min="0" max="240" step="1"><small>Khusus kolektibilitas 5</small></label>
+      <label class="fl">Pernah direstrukturisasi<select name="ke"><option value="0">Belum pernah</option><option value="1">1 kali</option><option value="2">2 kali</option><option value="3">3 kali atau lebih</option></select></label></div>
+  </section>
+  <section class="card"><h3>2. Penyebab dan prospek</h3>
+    <div class="row3"><label class="fl">Penyebab kesulitan bayar<select name="sebab"></select></label>
+      <label class="fl">Prospek usaha / pekerjaan<select name="prospek"><option value="">— pilih —</option><option value="baik">Baik: usaha jalan, bisa pulih</option><option value="cukup">Cukup: bisa pulih, perlu dipantau</option><option value="kurang">Kurang: usaha sudah tidak jalan</option></select></label>
+      <label class="fl">Itikad baik<select name="itikad"><option value="">— pilih —</option><option value="baik">Baik: kooperatif, tetap menyetor</option><option value="cukup">Cukup: bisa dihubungi, setoran tidak rutin</option><option value="kurang">Kurang: menghindar / ingkar janji</option></select></label></div>
+    <label class="fl">Penjelasan singkat<textarea name="sebabKet" maxlength="600" placeholder="mis. toko direnovasi 3 bulan, omzet turun separuh, bulan depan buka lagi. Jangan tulis NIK atau nomor telepon."></textarea></label>
+  </section>
+  <section class="card"><h3>3. Kemampuan bayar sekarang <span class="tag" id="phTag">susunan sama dengan kalkulator</span></h3>
+    <div class="row3"><label class="fl">Sumber penghasilan<select name="tipe"><option value="Pengusaha">Pengusaha</option><option value="Karyawan">Karyawan</option></select></label>
+      <label class="fl peng">Omzet per bulan (Rp)<input name="omzet" class="money" inputmode="numeric"></label>
+      <label class="fl peng">Biaya usaha per bulan (Rp)<input name="biayaUsaha" class="money" inputmode="numeric"><small>Belanja barang, gaji, sewa, listrik</small></label>
+      <label class="fl kary">Gaji bersih per bulan (Rp)<input name="gaji" class="money" inputmode="numeric"></label></div>
+    <div class="row3"><label class="fl">Penghasilan tambahan (Rp)<input name="tambahan" class="money" inputmode="numeric"></label>
+      <label class="fl">Biaya hidup keluarga (Rp)<input name="biayaHidup" class="money" inputmode="numeric"></label>
+      <label class="fl">Angsuran di tempat lain (Rp)<input name="angsLain" class="money" inputmode="numeric"><small id="lainHint">Jangan masukkan angsuran kredit yang direstrukturisasi ini</small></label></div>
+    <div class="row3"><label class="fl"><span id="pulihL">Perkiraan laba usaha setelah pulih (Rp)</span><input name="pulih" class="money" inputmode="numeric"><small>Opsional, hanya dipakai setelah masa tenggang</small></label>
+      <label class="fl">Usia debitur (tahun)<input name="usia" type="number" min="18" max="90" step="1"></label>
+      <label class="fl peng">Batas DSCR restrukturisasi<input name="dscrMin" class="pct" inputmode="decimal"><small id="dscrHint"></small></label></div>
+  </section>
+  <section class="card"><h3>4. Agunan <span class="tag">untuk coverage, PPKA, dan pembanding eksekusi</span></h3>
+    <div id="ag"></div><button type="button" class="btn2 noprint" id="agAdd" style="margin-top:8px">＋ Tambah agunan</button>
+    <div class="row2" style="margin-top:10px"><label class="fl">Biaya eksekusi (%)<input name="eksBiaya" type="number" min="0" max="60" step="1"><small>Usulan 10%: lelang, notaris, penagihan</small></label>
+      <label class="fl">Perkiraan lama eksekusi (bulan)<input name="eksBulan" type="number" min="0" max="120" step="1"><small>Usulan 12 bulan</small></label></div>
+  </section>
+  <section class="card"><h3>5. Pilih skema <span class="tag" id="skTag"></span></h3>
+    <div class="skw"><table class="sk" id="sk"></table></div>
+    <div class="acts"><button type="button" class="btn2 noprint" id="skAuto">↻ Hitung ulang skema otomatis</button></div>
+    <p class="hint" style="margin:8px 0 0">Skema terisi otomatis: tenor atau bunga dicari sampai debitur mampu bayar. Semua angka bisa diubah. Tunggakan bunga boleh dijadikan pokok baru; denda tidak. Keringanan = selisih bunga dibanding bunga lama + tunggakan yang dihapus.</p>
+  </section>
+  <section class="card"><h3>6. Kelengkapan dan pernyataan</h3><div class="ck" id="cek"></div>
+    <label class="fl" style="margin-top:12px">Catatan analis untuk Komite<textarea name="catatan" maxlength="1500"></textarea></label></section>
+  </form>
+</div>
+<aside class="res" id="res"></aside>
+</main>
+<button type="button" class="mbar noprint" id="mbar"></button>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as R from '/lib/restru-core.js';
+import { memoHtml } from '/lib/restru-memo.js';
+const { rp, des, KOL } = R;
+const $ = id => document.getElementById(id), f = $('f');
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 4200); }
+async function api(p, o) {
+  const r = await fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) location.href = '/';
+  return { ok: r.ok, status: r.status, d };
+}
+const losId = (v => /^[a-z0-9-]{8,64}$/.test(v) ? v : '')(new URLSearchParams(location.search).get('los') || '');
+const uang = v => Number(String(v || '').replace(/\D/g, '')) || 0, angka = v => parseFloat(String(v || '').replace(',', '.')) || 0;
+const fmtUang = el => { const v = el.value.replace(/\D/g, ''); el.value = v ? Number(v).toLocaleString('id-ID') : ''; };
+const U = v => v ? Math.round(v).toLocaleString('id-ID') : '', T = v => v ? String(v).replace('.', ',') : '';
+let los = null, me = null, h = null, kotor = false, komite = null;
+let agunan = [], skema = [], pilih = null, otomatis = true, angsManual = false;
+
+const opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+f.metode.innerHTML = opt(R.METODE); f.kol.innerHTML = Object.entries(KOL).map(([k, l]) => `<option value="${k}">${k} - ${l}</option>`).join('');
+f.sebab.innerHTML = '<option value="">— pilih —</option>' + R.SEBAB.map(s => `<option>${esc(s)}</option>`).join('');
+f.dscrMin.placeholder = T(R.LONGGAR.dscr); $('dscrHint').textContent = `Usulan ${T(R.LONGGAR.dscr)}; kredit baru di kalkulator ${T(R.STANDAR.dscr)}. Tidak bisa di bawah 1`;
+$('cek').innerHTML = R.CEK.map(c => `<label><input type="checkbox" name="cek_${c.k}"> <span>${esc(c.l)}<small>${esc(c.ref)}</small></span></label>`).join('');
+
+const UANG = { lama: ['plafonAwal', 'angsuran', 'sisaPokok', 'tunggPokok', 'tunggBunga', 'denda'], usaha: ['omzet', 'biayaUsaha', 'gaji', 'tambahan', 'pulih', 'biayaHidup', 'angsLain'] };
+const NUM = { lama: ['tenorAwal', 'sudahBayar', 'hari', 'hariJT', 'kol', 'macetBulan', 'ke'], usaha: ['usia'] };
+const TXT = { lama: ['metode'], usaha: ['sebab', 'sebabKet', 'prospek', 'itikad', 'tipe'] };
+function baca() {
+  const o = { lama: {}, usaha: {} };
+  for (const g of ['lama', 'usaha']) { UANG[g].forEach(k => o[g][k] = uang(f[k].value)); NUM[g].forEach(k => o[g][k] = Number(f[k].value) || 0); TXT[g].forEach(k => o[g][k] = f[k].value); }
+  o.lama.bunga = angka(f.bunga.value); o.usaha.dscrMin = f.dscrMin.value ? Math.max(1, angka(f.dscrMin.value)) : 0;
+  o.eks = { biaya: f.eksBiaya.value === '' ? R.EKSEKUSI.biaya : Number(f.eksBiaya.value), bulan: f.eksBulan.value === '' ? R.EKSEKUSI.bulan : Number(f.eksBulan.value) };
+  o.agunan = agunan.filter(a => a.nilai); o.skema = skema; if (pilih != null) o.pilih = pilih;
+  o.cek = Object.fromEntries(R.CEK.map(c => [c.k, f['cek_' + c.k].checked])); o.catatan = f.catatan.value;
+  o.otomatis = otomatis; o.angsManual = angsManual;
+  return o;
+}
+function isi(d) {
+  for (const g of ['lama', 'usaha']) { const s = d[g] || {}; UANG[g].forEach(k => { if (k in s) f[k].value = U(s[k]); }); NUM[g].forEach(k => { if (k in s) f[k].value = s[k] || (k === 'ke' ? '0' : ''); }); TXT[g].forEach(k => { if (s[k]) f[k].value = s[k]; }); }
+  if (d.lama && d.lama.bunga) f.bunga.value = T(d.lama.bunga); if (d.usaha && d.usaha.dscrMin) f.dscrMin.value = T(d.usaha.dscrMin);
+  if (d.eks) { f.eksBiaya.value = d.eks.biaya; f.eksBulan.value = d.eks.bulan; }
+  if (d.agunan) agunan = d.agunan.map(a => ({ ...a })); if (d.skema) skema = d.skema.map(s => ({ ...s })); if (Number.isInteger(d.pilih)) pilih = d.pilih;
+  if (d.cek) R.CEK.forEach(c => f['cek_' + c.k].checked = !!d.cek[c.k]); if (d.catatan) f.catatan.value = d.catatan;
+  if ('otomatis' in d) otomatis = !!d.otomatis; if ('angsManual' in d) angsManual = !!d.angsManual;
+}
+
+/* ---- agunan ---- */
+function renderAg() {
+  $('ag').innerHTML = agunan.map((a, i) => { const D = R.AGUNAN[a.jenis] || R.AGUNAN.lain; return `<div class="ag" data-i="${i}">
+    <label class="fl">Jenis agunan<select data-k="jenis">${opt(Object.fromEntries(Object.entries(R.AGUNAN).map(([k, v]) => [k, v.l])), a.jenis)}</select></label>
+    <label class="fl">Nilai pasar (Rp)<input data-k="nilai" class="money" inputmode="numeric" value="${U(a.nilai)}"></label>
+    <label class="fl" title="Kosongkan kalau sama dengan nilai pasar">${esc(D.dasar === '-' ? 'Dasar PPKA' : D.dasar)} (Rp)<input data-k="dasar" class="money" inputmode="numeric" value="${U(a.dasar)}" placeholder="= nilai pasar" ${D.bobot ? '' : 'disabled'}></label>
+    <label class="fl">Likuidasi %<input data-k="lik" type="number" min="1" max="100" value="${a.lik || ''}" placeholder="${D.lik}"></label>
+    <button type="button" class="noprint" aria-label="Hapus agunan">✕</button></div>`; }).join('') || '<p class="hint" style="margin:0">Belum ada agunan. Kredit tanpa agunan perlu persetujuan khusus Direksi (BK-001-3 huruf c).</p>';
+  $('ag').querySelectorAll('.ag').forEach(row => { const a = agunan[row.dataset.i];
+    row.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { const k = el.dataset.k; if (el.classList.contains('money')) { fmtUang(el); a[k] = uang(el.value); } else a[k] = k === 'jenis' ? el.value : Number(el.value) || 0; if (k === 'jenis') renderAg(); }));
+    row.querySelector('button').onclick = () => { agunan.splice(row.dataset.i, 1); renderAg(); ubah(); }; });
+}
+$('agAdd').onclick = () => { if (agunan.length >= 6) return toast('Maksimal 6 agunan.'); agunan.push({ jenis: 'ht', nilai: 0 }); renderAg(); };
+
+/* ---- skema ---- */
+const PB = R.PERLAKUAN, PD = { bayar: PB.bayar, cicil: PB.cicil, hapus: PB.hapus };
+function renderSk() {
+  if (!skema.length) { $('sk').innerHTML = '<tbody><tr><td>Isi data kredit dan penghasilan dulu. Skema dihitung otomatis setelah itu.</td></tr></tbody>'; return; }
+  const row = (l, k, g) => `<tr><th>${l}</th>${skema.map((s, i) => `<td data-c="${i}">${g(s, k, i)}</td>`).join('')}</tr>`;
+  const inp = (a = '') => (s, k, i) => `<input data-i="${i}" data-k="${k}" ${a} value="${T(s[k])}">`, sel = o => (s, k, i) => `<select data-i="${i}" data-k="${k}">${opt(o, s[k])}</select>`;
+  $('sk').innerHTML = `<thead><tr><th></th>${skema.map((s, i) => `<th data-c="${i}"><label><input type="radio" name="skPilih" value="${i}"> <span data-saran="${i}"></span>Pakai ini</label><input data-i="${i}" data-k="nama" value="${esc(s.nama)}" maxlength="40" aria-label="Nama skema"></th>`).join('')}</tr></thead><tbody>
+    ${row('Jangka waktu baru (bulan)', 'tenor', inp('type="number" min="1" max="360"'))}${row('Bunga (% per bulan)', 'bunga', inp('inputmode="decimal"'))}${row('Cara angsuran', 'metode', sel(R.METODE))}${row('Masa tenggang pokok (bulan)', 'grace', inp('type="number" min="0" max="60" placeholder="0"'))}${row('Tunggakan bunga', 'tgBunga', sel(PB))}${row('Denda', 'denda', sel(PD))}</tbody><tbody class="hsl" id="hsl"></tbody>`;
+  $('sk').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { const s = skema[el.dataset.i], k = el.dataset.k; s[k] = ['nama', 'metode', 'tgBunga', 'denda'].includes(k) ? el.value : angka(el.value); otomatis = false; }));
+  $('sk').querySelectorAll('[name=skPilih]').forEach(el => el.addEventListener('change', () => { pilih = Number(el.value); }));
+}
+function renderHasilSk() {
+  const b = $('hsl'); if (!b) return;
+  const r = (l, g, c = '') => `<tr class="${c}"><th>${l}</th>${h.skema.map((x, i) => `<td class="${i === h.pilih ? 'on' : ''}">${x ? g(x) : '-'}</td>`).join('')}</tr>`;
+  const M = { ok: 'Mampu', cukup: 'Tipis', gagal: 'Tidak mampu' };
+  b.innerHTML = r('Bentuk', x => esc(x.bentuk)) + r('Pokok baru', x => rp(x.pokok)) + (h.skema.some(x => x && x.muka) ? r('Dibayar di muka', x => rp(x.muka)) : '') + (h.skema.some(x => x && x.grace) ? r('Angsuran masa tenggang', x => x.grace ? rp(x.angsGrace) : '-') : '') + r('Angsuran per bulan', x => rp(x.angs), 'b')
+    + r('Dibanding angsuran lama', x => x.turun >= 0 ? 'turun ' + rp(x.turun) : 'naik ' + rp(-x.turun)) + (h.ph.usaha ? r('DSCR', x => des(x.q.dscr) + '×', 'b') : r('Sisa penghasilan', x => rp(x.q.sisa), 'b') + r('DSR', x => des(x.q.dsr * 100, 0) + '%')) + r('Kemampuan bayar', x => h.ph.ada ? `<span class="pill ${x.mampu}">${M[x.mampu]}</span>` : '-') + r('Keringanan dari bank', x => rp(x.keringanan)) + r('Nilai kini penerimaan bank', x => rp(x.pv));
+  $('sk').querySelectorAll('[data-c]').forEach(c => c.classList.toggle('on', Number(c.dataset.c) === h.pilih));
+  $('sk').querySelectorAll('[name=skPilih]').forEach(el => el.checked = Number(el.value) === h.pilih);
+  $('sk').querySelectorAll('[data-saran]').forEach(e => e.innerHTML = Number(e.dataset.saran) === h.saran ? '<span class="pill saran">Saran</span> ' : '');
+  $('skTag').textContent = pilih == null ? 'mengikuti saran sistem' : 'dipilih analis';
+}
+$('skAuto').onclick = () => { otomatis = true; pilih = null; ubah(); toast('Skema dihitung ulang dari data di atas.'); };
+
+/* ---- hasil ---- */
+const IK = { ok: '✓', cukup: '△', gagal: '✕', belum: '…' }, KL = { layak: 'ok', syarat: 'warn', tidak: 'bad', belum: '' }, IG = { layak: '✓', syarat: '△', tidak: '✕', belum: '…' };
+const kol = k => k + ' - ' + KOL[k];
+function render() {
+  const usaha = f.tipe.value !== 'Karyawan';
+  document.querySelectorAll('.peng').forEach(e => e.style.display = usaha ? '' : 'none'); document.querySelectorAll('.kary').forEach(e => e.style.display = usaha ? 'none' : '');
+  $('pulihL').textContent = usaha ? 'Perkiraan laba usaha setelah pulih (Rp)' : 'Perkiraan gaji setelah pulih (Rp)';
+  let d = baca();
+  if (!angsManual) { const j = R.jadwal({ pokok: d.lama.plafonAwal, tenor: d.lama.tenorAwal, bunga: d.lama.bunga, metode: d.lama.metode }); f.angsuran.value = d.lama.plafonAwal && d.lama.bunga && j.length ? U(j[0].total) : ''; d = baca(); }
+  $('angsHint').textContent = angsManual ? 'Diisi manual. Kosongkan untuk hitung otomatis' : 'Terisi otomatis dari plafon, tenor, bunga';
+  if (otomatis) { const siap = d.lama.sisaPokok && d.lama.tenorAwal && d.lama.bunga && R.penghasilan(d.usaha).ada; const baru = siap ? R.skemaOtomatis(d.lama, d.usaha) : []; if (JSON.stringify(baru) !== JSON.stringify(skema)) { skema = baru; if (!$('sk').contains(document.activeElement)) renderSk(); } d = baca(); }
+  h = R.hitung(d); renderHasilSk();
+  $('kolHint').textContent = h.kolH > 1 || d.lama.hari ? 'Menurut hari tunggakan: ' + kol(h.kolH) : '';
+  const P = h.P, q = h.kualitas, e = h.eks;
+  $('res').innerHTML = `
+  <section class="card"><h3>Hasil <span class="tag">${P ? 'skema ' + esc(P.s.nama) : ''}</span></h3>
+    <div class="grade ${KL[h.kode]}"><div class="g">${IG[h.kode]}</div><div><p><b>${esc(h.label)}</b></p><p class="hint">${esc(h.ket)}</p><p class="hint">Pemutus: ${esc(h.pemutus)}</p></div></div>
+    ${P ? `<div class="kv"><span>Pokok baru</span><b>${rp(P.pokok)}</b><span>Jangka waktu · bunga</span><b>${P.s.tenor} bulan · ${des(P.s.bunga)}%</b>${P.grace ? `<span>Angsuran masa tenggang (${P.grace} bulan)</span><b>${rp(P.angsGrace)}</b>` : ''}<span>Angsuran baru</span><b>${rp(P.angs)}</b><span>Angsuran lama</span><b>${rp(h.L.angsuran)}</b>
+      ${h.ph.ada ? (h.ph.usaha ? `<span>DSCR lama → baru</span><b>${des(h.qLama.dscr)}× → ${des(P.q.dscr)}×</b>` : `<span>Sisa penghasilan lama → baru</span><b>${rp(h.qLama.sisa)} → ${rp(P.q.sisa)}</b>`) : ''}<span>Coverage agunan</span><b>${des(h.cc * 100, 0)}%</b></div>` : ''}
+    ${losId ? `<div class="acts noprint"><button type="button" class="btn2 pri" id="bKirim">📤 Kirim memo ke Pipeline</button>${los && los.tahap === 'komite' && los.status === 'proses' && (!komite || komite.status === 'ditarik' || komite.status === 'rapat') ? '<button type="button" class="btn2" id="bKomite">📨 Ajukan ke Komite Online</button>' : ''}</div>` : ''}
+  </section>
+  <section class="card"><h3>Kelayakan</h3><ul class="list">${h.layak.map(x => `<li class="${x.s}"><i>${IK[x.s]}</i><span>${esc(x.l)}<small>${esc(x.ket)}</small><small>${esc(x.ref)}</small></span></li>`).join('')}</ul></section>
+  ${P ? `<section class="card"><h3>Kelonggaran yang dipakai <span class="tag">dibanding standar kredit baru</span></h3>${h.longgar.length ? `<table><thead><tr><th>Hal</th><th>Kredit baru</th><th>Usulan ini</th></tr></thead><tbody>${h.longgar.map(x => `<tr><td>${esc(x.l)}</td><td>${esc(x.std)}</td><td><b>${esc(x.kini)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="hint" style="margin:0">Tidak ada. Semua ukuran memenuhi standar kredit baru.</p>'}</section>` : ''}
+  ${h.syarat.length || h.ingat.length || (P && h.cekKurang.length) ? `<section class="card"><h3>Syarat dan catatan</h3>${h.syarat.length ? `<ul class="syr">${h.syarat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${h.ingat.map(x => `<div class="note warn" style="margin:10px 0 0">${esc(x)}</div>`).join('')}${P && h.cekKurang.length ? `<p class="hint" style="margin:10px 0 0"><b>Belum dicentang:</b> ${h.cekKurang.map(c => esc(c.l)).join('; ')}.</p>` : ''}</section>` : ''}
+  ${q ? `<section class="card"><h3>Kolektibilitas dan PPKA <span class="tag">POJK 1/2024</span></h3><table><thead><tr><th>Waktu</th><th>Kolektibilitas</th><th class="num">PPKA minimal</th></tr></thead><tbody>
+    <tr><td>Sekarang</td><td>${kol(q.sebelum)}</td><td class="num">${rp(q.ppkaKini)}</td></tr>${q.tenggang ? `<tr><td>Selama masa tenggang</td><td>${kol(q.tenggang)}</td><td class="num">${rp(q.ppkaTenggang)}</td></tr>` : ''}<tr><td>Setelah restrukturisasi</td><td>${q.sebelum > 3 ? 'paling tinggi ' : ''}${kol(q.sesudah)}</td><td class="num">${rp(q.ppkaSesudah)}</td></tr>
+    <tr><td>Lancar 3 kali berturut-turut<small>paling cepat bulan ke-${q.lancarBulan}</small></td><td>bisa ${kol(1)}</td><td class="num">${rp(q.ppkaLancar)}</td></tr><tr><td>Menunggak lagi dalam 3 kali itu</td><td>kembali ${kol(q.sebelum)}</td><td class="num">${rp(q.ppkaGagal)}</td></tr></tbody></table></section>
+  <section class="card"><h3>Restrukturisasi atau eksekusi agunan?</h3><div class="kv"><span>Nilai kini bila direstrukturisasi dan dibayar lancar</span><b>${rp(P.pv)}</b><span>Nilai kini bila agunan dieksekusi (${des(e.bulan)} bulan)</span><b>${rp(e.pv)}</b><span>Perkiraan hasil bersih eksekusi</span><b>${rp(e.hasil)}</b><span>Kewajiban yang tidak tertutup eksekusi</span><b>${rp(e.kurang)}</b></div><p class="hint" style="margin:6px 0 0">Memakai bunga efektif kredit lama, ${des(h.i * 100)}% per bulan.</p></section>` : ''}`;
+  $('mbar').innerHTML = `<span><b>${esc(h.label)}</b>${P ? ' · ' + rp(P.angs) + '/bulan' : ''}</span><span>Lihat hasil ↓</span>`;
+  if ($('bKirim')) $('bKirim').onclick = kirim; if ($('bKomite')) $('bKomite').onclick = ajukan;
+}
+$('mbar').onclick = () => $('res').scrollIntoView({ behavior: 'smooth' });
+function ubah() { kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
+f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => fmtUang(el)));
+f.angsuran.addEventListener('input', () => { angsManual = !!f.angsuran.value; });
+f.addEventListener('input', ubah); f.addEventListener('change', ubah);
+$('sk').addEventListener('focusout', () => setTimeout(() => { if (!$('sk').contains(document.activeElement) && otomatis) { renderSk(); renderHasilSk(); } }, 0));
+window.addEventListener('beforeunload', e => { if (kotor) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---- simpan, memo, komite ---- */
+async function simpan(diam) {
+  const P = h.P, b = $('bSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
+  const body = { app: 'restru-analisa', v: 1, input: Object.assign(baca(), P && pilih == null ? { saranSaja: true } : {}), ringkas: { kode: h.kode, label: h.label, skema: P ? P.s.nama : '', bentuk: P ? P.bentuk : '', pokok: P ? P.pokok : 0, tenor: P ? P.s.tenor : 0, angs: P ? P.angs : 0, angsLama: h.L.angsuran, mampu: P && h.ph.ada ? R.teksMampu(P.q, h.U) : '', kol: h.kol, kolBaru: h.kualitas ? h.kualitas.sesudah : h.kol } };
+  const r = await api('/api/los/' + losId + '/restru', { method: 'PUT', body: JSON.stringify(body) });
+  if (r.ok) { kotor = false; b.textContent = 'Tersimpan ✓'; if (!diam) toast('Analisa tersimpan di pengajuan ' + (los ? los.no : '') + '.'); return true; }
+  b.disabled = false; b.textContent = 'Simpan ke pengajuan'; toast('Gagal menyimpan: ' + (r.d.error || r.status)); return false;
+}
+$('bSimpan').onclick = () => simpan();
+let LOGO = null;
+async function logo() { if (LOGO === null) try { const b = await (await fetch('/logo.png')).blob(); LOGO = await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result); x.readAsDataURL(b); }); } catch (e) { LOGO = ''; } return LOGO; }
+async function memo() { const p = los ? los.pemohon || {} : {}; return memoHtml({ h, inp: baca(), nama: p.nama || 'Simulasi', usaha: p.usaha, no: los && los.no, ao: los && los.ao && los.ao.nama, ca: (los && los.ca && los.ca.nama) || (me && me.nama), logo: await logo() }); }
+$('bMemo').onclick = async () => {
+  if (!h.P) return toast('Lengkapi data dulu: ' + h.kosong.join(', ') + '.');
+  const w = window.open('', '_blank'), html = (await memo()).replace('<body>', '<body><style>@media print{.tb{display:none}}</style><div class="tb"><button onclick="window.print()" style="padding:8px 14px;margin-bottom:8px">🖨 Cetak / Simpan PDF</button></div>');
+  if (w) { w.document.write(html); w.document.close(); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'Memo_Restrukturisasi.html'; document.body.appendChild(a); a.click(); a.remove();
+};
+const siap = () => { if (h.kode !== 'belum') return true; toast('Belum lengkap. ' + h.ket); return false; };
+async function kirim() {
+  if (!siap() || (h.kode === 'tidak' && !confirm('Hasilnya "' + h.label + '". Tetap kirim memo ke Pipeline?'))) return;
+  $('bKirim').disabled = true; if (!await simpan(true)) { $('bKirim').disabled = false; return; }
+  const r = await api('/api/los/' + losId + '/mak', { method: 'PUT', body: JSON.stringify({ html: await memo(), rk: Math.round(h.P.pokok), jenis: 'restru' }) });
+  if (r.ok) { await muat(); toast(r.d.maju ? 'Memo terkirim. Pengajuan lanjut ke Opini Manajemen Risiko & Kepatuhan.' : 'Memo tersimpan di Pipeline.'); } else toast('Gagal mengirim memo: ' + (r.d.error || r.status));
+  render();
+}
+async function ajukan() {
+  if (!siap() || !confirm('Ajukan restrukturisasi ini ke Komite Online? Memo dikirim untuk dibaca anggota komite.')) return;
+  $('bKomite').disabled = true; if (!await simpan(true)) { $('bKomite').disabled = false; return; }
+  const p = los.pemohon || {}, P = h.P;
+  const r = await api('/api/komite', { method: 'POST', body: JSON.stringify({ id: losId, n: p.nama, u: p.usaha || p.nama, p: 'Restrukturisasi', pl: Math.round(P.pokok), rk: Math.round(P.pokok), tenor: P.s.tenor, angsuran: Math.round(P.angs), ca: (los.ca && los.ca.nama) || (me && me.nama), ao: los.ao && los.ao.nama, no: los.no, verdict: h.label + ' (' + P.s.nama + ')', syarat: R.keSyarat(h), mak: await memo() }) });
+  if (r.ok) { await muat(); toast('Terkirim ke komite: ' + r.d.item.need.map(x => x.nama).join(', ') + '.'); } else toast('Gagal mengajukan: ' + (r.d.error || r.status));
+  render();
+}
+async function muat() { const r = await api('/api/los/' + losId); if (r.ok) { los = r.d.item; komite = r.d.komite; } return r; }
+(async () => {
+  renderAg(); renderSk();
+  api('/api/me').then(r => { me = r.d.user; });
+  if (losId) {
+    $('bSimpan').style.display = '';
+    const [r1, r2] = await Promise.all([muat(), api('/api/los/' + losId + '/restru')]);
+    if (!r1.ok) { $('sub').textContent = 'Pengajuan tidak ditemukan: ' + (r1.d.error || r1.status); $('bSimpan').style.display = 'none'; }
+    else {
+      const p = los.pemohon || {}, k = los.kredit || {};
+      $('sub').innerHTML = esc(los.no) + ' · ' + esc(p.nama || '') + ' · <a href="/los#' + esc(los.id) + '">buka di Pipeline</a>'; document.title = 'Restrukturisasi ' + los.no + ' — BPR Karinamas Permai';
+      if (r2.ok && r2.d.app === 'restru-analisa') {
+        isi(r2.d.input || {}); $('sub').innerHTML += ' · tersimpan ' + new Date(r2.d.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (r2.d.byN ? ' oleh ' + esc(r2.d.byN) : '');
+        $('bSimpan').disabled = true; $('bSimpan').textContent = 'Tersimpan ✓';
+      } else {
+        // isian awal dari Pipeline, kalkulator, dan Analisa Rekening & SLIK
+        const ja = k.jenisAgunan || '', jenis = /Sertipikat/.test(ja) ? 'ht' : /BPKB/.test(ja) ? 'kendaraan' : /Emas/.test(ja) ? 'emas' : /Deposito/.test(ja) ? 'tunai' : /Lainnya/.test(ja) ? 'lain' : '';
+        const u = { tipe: p.tipe === 'Karyawan' ? 'Karyawan' : 'Pengusaha' }; if (p.tglLahir) u.usia = Math.floor((Date.now() - new Date(p.tglLahir).getTime()) / (365.25 * 86400e3));
+        const a = los.analisaRingkas; if (a) { if (a.omzet && u.tipe === 'Pengusaha') u.omzet = a.omzet; if (a.angs) { u.angsLain = a.angs; $('lainHint').textContent = 'Terisi dari Analisa Rekening & SLIK (' + rp(a.angs) + '). Kurangi angsuran kredit yang direstrukturisasi ini'; } }
+        if (r1.d.adaBerkas) { const b = await api('/api/los/' + losId + '/berkas'); const o = b.ok && R.dariBerkas(b.d); if (o) { Object.assign(u, o); $('phTag').textContent = 'terisi dari kalkulator pengajuan ini, cek lagi'; } }
+        isi({ lama: { sisaPokok: k.plafon }, usaha: u, agunan: jenis ? [{ jenis, nilai: k.taksiran || 0 }] : [] }); kotor = true;
+      }
+      renderAg(); renderSk();
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

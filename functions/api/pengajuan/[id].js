@@ -1,6 +1,6 @@
 import { log, isAdmin } from '../../../lib/auth.js';
 const ID_RE = /^[a-z0-9-]{8,64}$/;
-const STATUS_MANUAL = ['', 'Dicairkan', 'Ditolak', 'Batal / Mundur'];
+const STATUS_MANUAL = ['', 'Dicairkan', 'Restrukturisasi berlaku', 'Ditolak', 'Batal / Mundur'];
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 // Ubah status akhir (manual) dari dashboard

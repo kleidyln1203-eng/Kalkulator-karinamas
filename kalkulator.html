@@ -5160,7 +5160,7 @@ function makRevisiTxt(){
    dan dokumen TIDAK pernah dikirim — tetap di file .json lokal.
    ===================================================================== */
 const DASH_ONLINE = /^https?:$/.test(location.protocol);
-const DASH_SM = ['', 'Dicairkan', 'Ditolak', 'Batal / Mundur'];
+const DASH_SM = ['', 'Dicairkan', 'Restrukturisasi berlaku', 'Ditolak', 'Batal / Mundur'];
 function dashNewId(){ return (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12))).toLowerCase(); }
 function dashStatusAuto(){
   const kes = ($id('komiteKesimpulan')||{}).value || '';
@@ -5272,7 +5272,7 @@ function dashAoHtml(){
     const k = x.ao || DASH_UNK_AO;
     const o = by[k] || (by[k] = {ao:k, n:0, proses:0, cair:0, tolak:0, pl:0, plCair:0, up:''});
     o.n++; o.pl += x.pl||0; if(String(x.up)>o.up) o.up=x.up;
-    if(!x.sm) o.proses++; else if(x.sm==='Dicairkan'){ o.cair++; o.plCair += x.rk||x.pl||0; } else o.tolak++;
+    if(!x.sm) o.proses++; else if(x.sm==='Dicairkan'){ o.cair++; o.plCair += x.rk||x.pl||0; } else if(x.sm!=='Restrukturisasi berlaku') o.tolak++;
   });
   const rows = Object.values(by).sort((a,b)=>b.pl-a.pl);
   if(!rows.length) return '<p class="hint">Belum ada data di filter ini.</p>';
@@ -5432,7 +5432,7 @@ function dashRender(){
   $id('dashCa').innerHTML = '<option value="">Semua CA</option>'+cas.map(c=>'<option'+(c===fca?' selected':'')+'>'+esc(c)+'</option>').join('');
   $id('dashAo').innerHTML = '<option value="">Semua AO</option>'+aos.map(c=>'<option'+(c===fao?' selected':'')+'>'+esc(c)+'</option>').join('');
   $id('dashCount').textContent = list.length+' dari '+dashItems.length+' pengajuan';
-  const pill = x => { const s=dashStOf(x); const c = s==='Dicairkan'?'ok':(s==='Ditolak'?'bad':(s==='Batal / Mundur'?'off':'proc')); return '<span class="dash-pill '+c+'">'+esc(x.sm||x.st)+'</span>'; };
+  const pill = x => { const s=dashStOf(x); const c = (s==='Dicairkan'||s==='Restrukturisasi berlaku')?'ok':(s==='Ditolak'?'bad':(s==='Batal / Mundur'?'off':'proc')); return '<span class="dash-pill '+c+'">'+esc(x.sm||x.st)+'</span>'; };
   tb.innerHTML = list.length ? list.map(x=>`<tr>
       <td>${esc(dashTgl(x.up))}<br><span class="hint">${esc(dashRel(x.up))}</span></td>
       <td><strong>${esc(x.n||x.u)}</strong>${x.n&&x.u?'<br><span class="hint">'+esc(x.u)+'</span>':''}${x.no?'<br><span class="hint">No. '+esc(x.no)+'</span>':''}</td>
@@ -5489,7 +5489,7 @@ function dashClose(){ if(location.hash==='#dashboard') history.replaceState(null
       <div id="dashRingkasan"></div>
       <div id="dashDaftar" style="display:none"><section class="dash-card">
         <div class="dash-filter"><input type="search" id="dashQ" placeholder="Cari nama / no. registrasi / AO / CA"><select id="dashAo"><option value="">Semua AO</option></select><select id="dashCa"><option value="">Semua CA</option></select>
-          <select id="dashSt"><option value="">Semua status</option><option>Draft</option><option>MAK dibuat</option><option>Komite</option><option>Dicairkan</option><option>Ditolak</option><option>Batal / Mundur</option></select><span class="hint" id="dashCount"></span><button type="button" id="dashCsvBtn" class="dash-ghost">⬇ Export CSV</button></div>
+          <select id="dashSt"><option value="">Semua status</option><option>Draft</option><option>MAK dibuat</option><option>Komite</option><option>Dicairkan</option><option>Restrukturisasi berlaku</option><option>Ditolak</option><option>Batal / Mundur</option></select><span class="hint" id="dashCount"></span><button type="button" id="dashCsvBtn" class="dash-ghost">⬇ Export CSV</button></div>
         <div class="dash-tablewrap"><table class="dash-table"><thead><tr><th>Update</th><th>Pemohon</th><th>Produk</th><th>Plafon diajukan</th><th>Rekomendasi CA</th><th>AO</th><th>CA</th><th>Umur</th><th>Status</th><th>Status akhir</th><th></th></tr></thead><tbody id="dashBody"></tbody></table></div>
         <p class="hint dash-note">Status terisi otomatis dari kalkulator (Simpan berkas / Generate MAK / hasil komite). Status akhir diisi manual oleh Admin. Untuk melanjutkan analisa, buka file <strong>.json</strong> pengajuannya lewat 📂 Buka berkas.</p></section></div>
       <p class="hint dash-note">Data yang tersimpan di server hanya ringkasan. NIK, telepon, alamat, foto dan dokumen tidak dikirim. Diperbarui otomatis tiap 1 menit selama halaman ini terbuka.</p>

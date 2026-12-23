@@ -81,12 +81,12 @@
 <body>
 <header class="top"><div class="in">
   <div><span class="eb">PT BPR Karinamas Permai</span><b>Panduan Analisa Kredit A–Z</b></div>
-  <nav><a href="/">⌂ Menu utama</a><a href="/los">▦ Pipeline</a><a href="/kalkulator" data-menu="kalkulator">🧮 Kalkulator</a><a href="/kkk" data-menu="kkk">🧾 Scoring Karyawan</a><button type="button" id="bCetak">⎙ Cetak</button></nav>
+  <nav><a href="/">⌂ Menu utama</a><a href="/los">▦ Pipeline</a><a href="/kalkulator" data-menu="kalkulator">🧮 Kalkulator</a><a href="/kkk" data-menu="kkk">🧾 Scoring Karyawan</a><a href="/restrukturisasi" data-menu="restru">🔄 Restrukturisasi</a><button type="button" id="bCetak">⎙ Cetak</button></nav>
 </div></header>
 
 <div class="hero">
   <h1>Panduan Analisa Kredit dari A sampai Z</h1>
-  <p>Langkah demi langkah, dari permohonan masuk sampai dana cair. Ada dua jalur: <b>kredit biasa</b> (Modal Kerja, Multiguna, Bedah Hutang, Tanpa Jaminan, Korporat) dan <b>Kredit Kolektif Karyawan</b> (karyawan perusahaan mitra yang gajinya dipotong). Top-up dibahas tersendiri.</p>
+  <p>Langkah demi langkah, dari permohonan masuk sampai dana cair. Ada dua jalur: <b>kredit biasa</b> (Modal Kerja, Multiguna, Bedah Hutang, Tanpa Jaminan, Korporat) dan <b>Kredit Kolektif Karyawan</b> (karyawan perusahaan mitra yang gajinya dipotong). Top-up dan restrukturisasi dibahas tersendiri.</p>
 </div>
 
 <div class="wrap">
@@ -104,8 +104,9 @@
   <a class="sub" href="#b-akhir">SPPK, akad, pencairan</a>
   <a href="#kkk">3. Kredit Kolektif Karyawan</a>
   <a href="#topup">4. Top-up</a>
-  <a href="#masalah">5. Masalah yang sering muncul</a>
-  <a href="#istilah">6. Arti istilah</a>
+  <a href="#restru">5. Restrukturisasi</a>
+  <a href="#masalah">6. Masalah yang sering muncul</a>
+  <a href="#istilah">7. Arti istilah</a>
   <div class="role"><p>Tampilkan langkah untuk</p>
     <select id="peran"><option value="">Semua jabatan</option><option value="ao">Account Officer</option><option value="ca">Credit Analyst</option><option value="pe">Pejabat Eksekutif Bisnis</option><option value="adm">Administrasi Kredit & Legal</option><option value="mr">Manajemen Risiko & Kepatuhan</option><option value="komite">Anggota komite / Direksi</option><option value="peo">Pejabat Eksekutif Operasional</option></select>
     <small>Langkah milik jabatan lain diredupkan, tidak disembunyikan.</small></div>
@@ -342,9 +343,43 @@
   </ol>
 </section>
 
-<!-- ================= 5. MASALAH ================= -->
+<!-- ================= 5. RESTRUKTURISASI ================= -->
+<section class="blk" id="restru">
+  <h2>5. Restrukturisasi</h2>
+  <p class="lead">Untuk debitur Karinamas yang <b>kesulitan membayar</b> tetapi usahanya masih punya prospek. Syarat kreditnya diubah supaya sanggup dibayar lagi. Ini bukan Bedah Hutang (melunasi utang di tempat lain) dan bukan top-up (menambah dana).</p>
+  <div class="two">
+    <div class="box"><h4>Boleh direstrukturisasi kalau (BK-001-3, BK-002-29)</h4><ul>
+      <li>Debitur kesulitan membayar pokok dan/atau bunga.</li><li>Prospek usahanya masih baik dan ia diperkirakan mampu membayar angsuran baru.</li><li>Agunan masih bernilai dan bisa diambil alih.</li><li>Disetujui Direksi dan Komite Kredit. Kantor cabang juga perlu persetujuan Kantor Pusat.</li></ul></div>
+    <div class="box"><h4>Tidak boleh (POJK 1 Tahun 2024 Pasal 30)</h4><p style="margin:0">Restrukturisasi yang tujuannya hanya menghindari penurunan kolektibilitas, kenaikan penyisihan (PPKA), atau penghentian pengakuan bunga.</p></div>
+  </div>
+  <h3>Ukuran analisa: sama dengan kalkulator, batasnya lebih longgar</h3>
+  <table><thead><tr><th>Ukuran</th><th>Kredit baru</th><th>Restrukturisasi</th></tr></thead><tbody>
+    <tr><td>Pengusaha: Debt Service Coverage Ratio (DSCR)</td><td>1,25× ke atas</td><td>1,10× ke atas; 1,00–1,10× layak dengan syarat; di bawah 1,00× tidak layak</td></tr>
+    <tr><td>Karyawan: sisa penghasilan setelah angsuran</td><td>Rp0 ke atas</td><td>Rp0 ke atas; minus sampai Rp500.000 layak dengan syarat</td></tr>
+    <tr><td>Coverage agunan (nilai likuidasi dibanding pokok)</td><td>100%</td><td>70%; di bawah itu diminta tambahan agunan atau penjamin</td></tr>
+    <tr><td>Jangka waktu</td><td>Maksimal 60 bulan</td><td>Mengikuti keputusan Komite (BK-002-18)</td></tr></tbody></table>
+  <p class="lead">Batas restrukturisasi adalah usulan, belum disahkan SOP. Setiap kelonggaran yang dipakai otomatis tercatat di memo.</p>
+  <h3>Langkah</h3>
+  <ol>
+    <li><b>Account Officer</b>: di Pipeline buat pengajuan baru, jenis permohonan <b>Restrukturisasi</b>. Isi plafon dengan <b>sisa pokok sekarang</b>. Unggah surat permohonan restrukturisasi dan data terbaru debitur.</li>
+    <li><b>Tahap SLIK dan Survey</b>: sama dengan kredit biasa. Survey baru wajib, termasuk cek fisik agunan.</li>
+    <li><b>Credit Analyst</b>: di kartu pengajuan klik <span class="btnx">🔄 Buat analisa restrukturisasi</span>. Isi kredit yang berjalan dari core banking, penyebab, dan penghasilan sekarang. Sisa pokok <b>sudah termasuk</b> tunggakan pokok, jangan dijumlahkan lagi.</li>
+    <li>Sistem mengisi <b>empat skema</b>: perpanjang tenor, turun bunga, masa tenggang pokok, dan gabungan. Angkanya bisa diubah. Pilih satu dengan <b>Pakai ini</b>. Skema berlabel <b>Saran</b> adalah yang mampu dibayar dengan keringanan paling kecil dari bank.</li>
+    <li>Baca hasilnya, lengkapi centang di bagian 6, lalu klik <span class="btnx">📤 Kirim memo ke Pipeline</span>. Pengajuan lanjut ke Opini Manajemen Risiko & Kepatuhan.</li>
+    <li>Di tahap Komite, buka lagi Analisa Restrukturisasi dan klik <span class="btnx">📨 Ajukan ke Komite Online</span>.</li>
+    <li>Setelah disetujui: surat persetujuan, surat pernyataan kesanggupan, addendum perjanjian kredit, ubah jadwal di core banking, lalu laporkan di SLIK.</li>
+  </ol>
+  <h3>Kolektibilitas setelah restrukturisasi (POJK 1 Tahun 2024 Pasal 31 dan 33)</h3>
+  <ul>
+    <li>Sebelumnya Diragukan atau Macet: paling tinggi menjadi <b>Kurang Lancar</b>. Sebelumnya Lancar, Dalam Perhatian Khusus, atau Kurang Lancar: <b>tidak berubah</b>.</li>
+    <li>Bisa menjadi Lancar setelah <b>3 kali periode pembayaran berturut-turut</b> tanpa tunggakan. Kalau gagal, kembali ke kolektibilitas sebelum restrukturisasi.</li>
+    <li>Selama masa tenggang, kolektibilitas mengikuti kondisi sebelum restrukturisasi.</li>
+  </ul>
+</section>
+
+<!-- ================= 6. MASALAH ================= -->
 <section class="blk" id="masalah">
-  <h2>5. Masalah yang sering muncul</h2>
+  <h2>6. Masalah yang sering muncul</h2>
   <details class="faq"><summary>MAK sudah dibuat tapi tidak bisa dibuka di Pipeline</summary><div>Berkas kalkulatornya belum tersambung ke pengajuan. Buka kalkulator dari tombol di kartu Pipeline, atau kalau Anda membuka file .json lama, klik <b>Sambungkan berkas ini ke pengajuan</b> di bar peringatan. Setelah itu klik <span class="btnx">📤 Kirim MAK ke Pipeline</span>.</div></details>
   <details class="faq"><summary>Komite Online kosong, tidak ada kasus</summary><div>Kasus baru muncul setelah Credit Analyst klik <span class="btnx">📨 Ajukan ke Komite Online</span> di kalkulator. Syaratnya: MAK sudah di-Generate dan pengajuan sudah melewati opini Manajemen Risiko (tahap Komite). Anggota komite juga harus sudah diatur Admin di menu Kelola user.</div></details>
   <details class="faq"><summary>Tombol Ajukan ke Komite Online menolak</summary><div>Baca pesan merah di bawah tombol. Biasanya karena MAK belum di-Generate, pengajuan masih di tahap Analisa atau Opini Manajemen Risiko, atau pengajuan itu sudah pernah diputus.</div></details>
@@ -358,7 +393,7 @@
 
 <!-- ================= 6. ISTILAH ================= -->
 <section class="blk" id="istilah">
-  <h2>6. Arti istilah</h2>
+  <h2>7. Arti istilah</h2>
   <dl class="ist">
     <dt>Debt Service Ratio (DSR)</dt><dd>Total angsuran per bulan dibagi penghasilan. Dipakai untuk Multiguna dan Tanpa Jaminan.</dd>
     <dt>Debt to Income Ratio (DIR)</dt><dd>Seperti DSR, tetapi biaya hidup rumah tangga ikut dihitung.</dd>

@@ -2,7 +2,7 @@
 import { dariKalkulator } from '../../lib/los.js';
 // Disimpan di Workers KV (binding: PENGAJUAN). Akses sudah dijaga login di _middleware.js.
 const ID_RE = /^[a-z0-9-]{8,64}$/;
-const STATUS_MANUAL = ['', 'Dicairkan', 'Ditolak', 'Batal / Mundur'];
+const STATUS_MANUAL = ['', 'Dicairkan', 'Restrukturisasi berlaku', 'Ditolak', 'Batal / Mundur'];
 const LIM = { n: 80, u: 80, p: 40, ca: 60, ao: 60, st: 60, no: 30 };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const str = (v, k) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, LIM[k] || 60);

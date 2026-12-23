@@ -1,6 +1,6 @@
 // LOS: aksi tahapan — simpan isian, selesai (maju), tolak, batal, catat, mundur/buka kembali (Admin)
 import { json, log, isAdmin } from '../../../../lib/auth.js';
-import { getLos, putLos, event, maju, akhiri, syncDashboard, ID_RE, TAHAP_KEYS, KOL, OPINI_MR, PENGIKATAN, str, num, tglOk, tahapLabel, boleh, dokWajibSlik, statusBerkas, DOK } from '../../../../lib/los.js';
+import { getLos, putLos, event, maju, akhiri, syncDashboard, ID_RE, TAHAP_KEYS, KOL, OPINI_MR, PENGIKATAN, str, num, tglOk, tahapLabel, boleh, dokWajibSlik, statusBerkas, DOK, restru } from '../../../../lib/los.js';
 import { getKasus } from '../../../../lib/komite.js';
 import { bisaAksi } from '../../../../lib/akses.js';
 
@@ -151,7 +151,7 @@ export async function onRequestPost({ request, env, params, data }) {
         if (t === 'cair') x.fin = x.isi.cair.nominal;
         maju(x, user, ringkas(t, x.isi[t]));
         st = ['analisa', 'komite'].includes(x.tahap) ? null : 'Tahap: ' + tahapLabel(x.tahap);
-        if (x.status === 'cair') st = 'Dicairkan';
+        if (x.status === 'cair') st = restru(x) ? 'Restrukturisasi berlaku' : 'Dicairkan';
       } else if (aksi === 'tolak' || aksi === 'batal') {
         if (aksi === 'tolak' && !boleh(user, 'tolak') && !(t === 'komite' && boleh(user, 'komite'))) return json({ error: 'Penolakan diputuskan PE Bisnis / Direksi. Kalau nasabah mundur, pakai "Batal / mundur".' }, 403);
         const c = str(b.catatan, 300); if (c.length < 5) return json({ error: aksi === 'tolak' ? 'Tulis alasan penolakan.' : 'Tulis alasan batal / mundur.' }, 400);

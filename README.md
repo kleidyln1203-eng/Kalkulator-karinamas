@@ -63,6 +63,13 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 - **Cetak kesimpulan + lembar tanda tangan**: format seperti form kertas; baris yang diubah komite menampilkan "usulan analisa" sebagai pembanding.
 - Rapat tatap muka: di kalkulator, bagian Keputusan Rapat Komite punya blok **Kesimpulan Komite Kredit** yang terisi otomatis dari analisa. Kolom yang diubah komite ditandai "diubah komite" dan tidak tertimpa lagi. Tanda tangan yang dicoret di kotak komite ikut tercetak.
 
+## Analisa Restrukturisasi (`/restrukturisasi`)
+- Untuk debitur Karinamas yang kesulitan membayar. Dasar: BK-001-3, BK-002-29, POJK 1 Tahun 2024 Pasal 13, 19, 20, 29–34. Hitungan di `lib/restru-core.js`, memo di `lib/restru-memo.js`.
+- Ukuran sama dengan kalkulator (DSCR pengusaha, sisa penghasilan karyawan, coverage agunan), batasnya dilonggarkan (arahan Direksi 23 Des 2026): `STANDAR` = kredit baru, `LONGGAR` = restrukturisasi. Angka di `LONGGAR`, `EKSEKUSI`, dan `BUNGA_LANTAI` adalah usulan. Kelonggaran yang dipakai dicatat di memo.
+- Alur: di Pipeline pilih jenis permohonan **Restrukturisasi** (plafon = sisa pokok) → Analisa Restrukturisasi → Kirim memo ke Pipeline (tahap Analisa selesai) → Opini MR → Ajukan ke Komite Online. Tersimpan di `rs:<id>`, tanpa NIK / telepon.
+- Sisa pokok sudah termasuk tunggakan pokok. Yang bisa dijadikan pokok baru hanya tunggakan bunga, bukan denda.
+- Restrukturisasi yang selesai berstatus **Restrukturisasi berlaku** dan tidak ikut angka Dicairkan.
+
 ## Panduan A–Z (`/panduan`)
 - Halaman panduan untuk semua staf: alur kredit biasa dari permohonan sampai pencairan, Kredit Kolektif Karyawan, top-up, masalah yang sering muncul, dan arti istilah. Bisa difilter per jabatan dan dicetak.
 - Tautannya ada di Menu utama, Pipeline, Analisa Rekening, Komite Online, Scoring Karyawan, dan panduan simpan berkas di kalkulator.

@@ -229,7 +229,7 @@
 
 <script type="module">
 import { hak, bisaAksi, bisaUbahData, bolehMenu } from '/lib/akses.js';
-import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, daftarBerkas, statusBerkas, STATUS_NIKAH, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
+import { TAHAP, TAHAP_KEYS, STATUS, PRODUK, KOL, JENIS_DOK, JENIS_PERMOHONAN, restru, JENIS_AGUNAN, OPINI_MR, PENGIKATAN, SOP_TARGET, boleh, cekSop, dokWajibSlik, daftarBerkas, statusBerkas, STATUS_NIKAH, pelaksanaSurvey, saranPengikatan, tahapLabel, hariKerja, slaInfo, fmtHari } from '/lib/los-core.js';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => n ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-';
@@ -286,7 +286,7 @@ function renderKpi() {
   const aktif = items.filter(x => x.status === 'proses');
   const lewat = aktif.filter(x => slaOf(x).lewat);
   const saya = me ? aktif.filter(x => x.ao === me.u || x.ca === me.u) : [];
-  const cair = items.filter(x => x.status === 'cair' && x.sel && mk(x.sel) === nowM);
+  const cair = items.filter(x => x.status === 'cair' && x.jp !== 'Restrukturisasi' && x.sel && mk(x.sel) === nowM);
   const tutup = items.filter(x => ['tolak', 'batal'].includes(x.status) && x.sel && mk(x.sel) === nowM);
   // SOP BK-002-1: survey s/d SPPK maks 11 hari kerja
   const iS = TAHAP_KEYS.indexOf('slik'), iP = TAHAP_KEYS.indexOf(SOP_TARGET.sampai), tz = v => new Date(v + (v.length === 16 ? ':00Z' : '')).getTime();
@@ -308,8 +308,10 @@ function renderKpi() {
   });
 }
 function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); }
+// x = ringkasan papan (jp) atau pengajuan lengkap. Restrukturisasi tidak mencairkan dana baru.
+const statusL = x => x.status === 'cair' && (x.jp === 'Restrukturisasi' || restru(x)) ? 'Restrukturisasi berlaku' : STATUS[x.status];
 function slaChip(x) {
-  if (x.status !== 'proses') return `<span class="pill ${x.status}">${esc(STATUS[x.status])}</span>`;
+  if (x.status !== 'proses') return `<span class="pill ${x.status}">${esc(statusL(x))}</span>`;
   const s = slaOf(x); return `<span class="sla ${s.kode}" title="Sudah ${fmtHari(s.hari)} di tahap ini, SLA ${s.sla} hari kerja">${fmtHari(s.hari)}/${s.sla}</span>`;
 }
 function render() {
@@ -356,7 +358,7 @@ function card(x) {
 function csv() {
   const xs = filtered(); const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const head = ['No LOS', 'Pemohon', 'Usaha', 'Produk', 'Plafon diajukan', 'Plafon setuju/cair', 'Tenor', 'AO', 'CA', 'Tahap', 'Status', 'Hari kerja di tahap', 'SLA', 'Dibuat', 'Selesai', 'Alasan'];
-  const rows = xs.map(x => { const s = slaOf(x); return [x.no, x.n, x.us, PRODUK[x.p] || x.p, x.pl, x.fin || '', x.tn, x.aoN, x.caN, tahapLabel(x.tahap), STATUS[x.status], x.status === 'proses' ? s.hari.toFixed(1).replace('.', ',') : '', s.sla, (x.dibuat || '').slice(0, 10), (x.sel || '').slice(0, 10), x.al]; });
+  const rows = xs.map(x => { const s = slaOf(x); return [x.no, x.n, x.us, PRODUK[x.p] || x.p, x.pl, x.fin || '', x.tn, x.aoN, x.caN, tahapLabel(x.tahap), statusL(x), x.status === 'proses' ? s.hari.toFixed(1).replace('.', ',') : '', s.sla, (x.dibuat || '').slice(0, 10), (x.sel || '').slice(0, 10), x.al]; });
   const blob = new Blob(['﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Pipeline_LOS_' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -388,6 +390,7 @@ function openForm(x) {
     <div class="row3"><label class="fl">Jenis permohonan<select name="jenisPermohonan">${JENIS_PERMOHONAN.map(j => `<option ${(k.jenisPermohonan || 'Baru') === j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
       <label class="fl">Produk <span class="req">*</span><select name="produk" required><option value="">— pilih —</option>${Object.entries(PRODUK).map(([v, l]) => `<option value="${v}" ${k.produk === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="fl">Tujuan penggunaan<input name="tujuan" value="${esc(k.tujuan)}" maxlength="200"></label></div>
+    <p class="hint" style="margin:0 0 8px">Untuk <b>Restrukturisasi</b>, isi plafon dengan sisa pokok (baki debet) sekarang dan tenor dengan jangka waktu yang diminta debitur.</p>
     <div class="row2"><label class="fl">Plafon diajukan (Rp) <span class="req">*</span><input name="plafon" class="money" value="${k.plafon ? Number(k.plafon).toLocaleString('id-ID') : ''}" inputmode="numeric" required></label>
       <label class="fl">Tenor (bulan) <span class="req">*</span><input name="tenor" type="number" min="1" max="360" value="${esc(k.tenor || '')}" required></label></div>
     <div class="row3"><label class="fl">Jenis agunan <span class="req">*</span><select name="jenisAgunan"><option value="">— pilih —</option>${JENIS_AGUNAN.map(j => `<option ${k.jenisAgunan === j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
@@ -460,12 +463,17 @@ const F = {
 };
 // Tombol Scoring Kredit Kolektif Karyawan: untuk pemohon karyawan, hanya jabatan yang punya menu ini
 function makBtn(x) {
-  return x && x.makAt ? `<a class="btn" href="/api/los/${encodeURIComponent(x.id)}/mak" target="_blank" rel="noopener">📄 Lihat MAK</a><a class="btn sm" href="/api/los/${encodeURIComponent(x.id)}/mak?download=1">⬇ Unduh MAK</a>` : '';
+  return x && x.makAt ? `<a class="btn" href="/api/los/${encodeURIComponent(x.id)}/mak" target="_blank" rel="noopener">📄 ${x.makJenis === 'restru' ? 'Lihat memo restrukturisasi' : 'Lihat MAK'}</a><a class="btn sm" href="/api/los/${encodeURIComponent(x.id)}/mak?download=1">⬇ Unduh</a>` : '';
 }
 function kkkBtn(x) {
   if (!bolehMenu(me, 'kkk') || ((x.pemohon || {}).tipe !== 'Karyawan' && !x.kkkAt)) return '';
   const r = x.kkkRingkas;
   return `<a class="btn" href="/kkk?los=${esc(x.id)}">🧾 ${x.kkkAt ? 'Buka' : 'Buat'} scoring Kredit Kolektif Karyawan</a>` + (r ? `<span class="hint">Skor ${r.skor} · grade ${esc(r.grade)}${r.racGagal ? ' · RAC gagal ' + r.racGagal : ''} · ${rp(r.plafon)}</span>` : '');
+}
+function rsBtn(x, utama) {
+  if (!bolehMenu(me, 'restru') || (!restru(x) && !x.restruAt)) return '';
+  const r = x.restruRingkas;
+  return `<a class="btn${utama ? ' pri' : ''}" href="/restrukturisasi?los=${esc(x.id)}">🔄 ${x.restruAt ? 'Buka' : 'Buat'} analisa restrukturisasi</a>` + (r ? `<span class="hint">${esc(r.label)}${r.skema ? ' · ' + esc(r.skema) + ' · angsuran ' + rp(r.angs) : ''}</span>` : '');
 }
 function actionCard(d) {
   const x = d.item, t = x.tahap, o = x.isi[t] || {}, next = TAHAP_KEYS[TAHAP_KEYS.indexOf(t) + 1];
@@ -482,7 +490,7 @@ function actionCard(d) {
     selesaiBtn = `<button class="btn gold" data-aksi="selesai">Kirim ke Adm Kredit untuk SLIK →</button>`; simpan = false;
   } else if (t === 'slik') {
     body = `<div class="info">Adm Kredit ajukan ke IT/SLIK lewat Buku Register, hasil maks <b>1 hari kerja</b>. Cukup catat hasilnya di sini: file iDeb <b>tidak</b> diunggah (POJK 18/POJK.03/2017, BK-004-2). PE Bisnis yang memutuskan terima/tolak dan menentukan survey.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/analisa?los=${esc(x.id)}">📊 ${x.analisaAt ? 'Buka' : 'Buat'} analisa SLIK & rekening koran</a>${kkkBtn(x)}${x.analisaRingkas ? '<span class="hint">Angsuran SLIK ' + rp(x.analisaRingkas.angs) + '/bln · omzet ' + rp(x.analisaRingkas.omzet) + '/bln' + (x.analisaRingkas.dscr != null ? ' · DSCR rekening koran ' + String(x.analisaRingkas.dscr).replace('.', ',') + '×' : '') + '</span>' : ''}</div>
+      <div class="acts" style="margin-bottom:12px"><a class="btn" href="/analisa?los=${esc(x.id)}">📊 ${x.analisaAt ? 'Buka' : 'Buat'} analisa SLIK & rekening koran</a>${kkkBtn(x)}${rsBtn(x)}${x.analisaRingkas ? '<span class="hint">Angsuran SLIK ' + rp(x.analisaRingkas.angs) + '/bln · omzet ' + rp(x.analisaRingkas.omzet) + '/bln' + (x.analisaRingkas.dscr != null ? ' · DSCR rekening koran ' + String(x.analisaRingkas.dscr).replace('.', ',') + '×' : '') + '</span>' : ''}</div>
       <div class="row2">${F.d('tgl', 'Tanggal cek SLIK', o.tgl || today(), 1)}${F.s('kol', 'Kolektibilitas terburuk', KOL, o.kol, 1)}</div>
       <div class="row2">${F.n('fasilitas', 'Jumlah fasilitas aktif', o.fasilitas)}${F.m('baki', 'Total baki debet (Rp)', o.baki)}</div>
       ${F.a('catatan', 'Catatan SLIK', o.catatan, 'mis. 2 fasilitas di bank umum lancar, 1 kartu kredit kol 2 tahun lalu')}
@@ -500,7 +508,7 @@ function actionCard(d) {
   } else if (t === 'analisa') {
     if (x.makAt && !o.rk && x.makRk) o.rk = x.makRk;
     body = `${x.makAt ? `<div class="info">✓ MAK sudah dibuat di kalkulator ${tgl(x.makAt)}${x.makByN ? ' oleh ' + esc(x.makByN) : ''}${x.makRk ? ', rekomendasi ' + rp(x.makRk) : ''}. Kalau tahap ini belum pindah, buka kalkulator lalu klik <b>📤 Kirim MAK ke Pipeline</b>, atau centang verifikasi telepon lalu klik Selesai.</div>` : ''}<div class="info">CA membuat analisa (laporan maks <b>3 hari kerja</b> dari tanggal survey) dan verifikasi hasil survey lewat telepon; PE Bisnis membuat appraisal agunan & memo usulan. Tahap ini <b>selesai otomatis</b> waktu MAK di-generate di kalkulator.</div>
-      <div class="acts" style="margin-bottom:12px"><a class="btn pri" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a><a class="btn" href="/analisa?los=${esc(x.id)}">📊 Analisa rekening & SLIK</a>${makBtn(x)}${kkkBtn(x)}${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
+      ${restru(x) ? '<div class="info"><b>Restrukturisasi:</b> isi Analisa Restrukturisasi, lalu klik <b>📤 Kirim memo ke Pipeline</b>. Tahap ini selesai otomatis. Kalkulator opsional, untuk rincian penghasilan.</div>' : ''}<div class="acts" style="margin-bottom:12px">${rsBtn(x, true)}<a class="btn${restru(x) ? '' : ' pri'}" href="/kalkulator?los=${esc(x.id)}">🧮 ${d.adaBerkas ? 'Lanjutkan analisa di kalkulator' : 'Mulai analisa di kalkulator'}</a><a class="btn" href="/analisa?los=${esc(x.id)}">📊 Analisa rekening & SLIK</a>${makBtn(x)}${kkkBtn(x)}${d.adaBerkas ? '<span class="hint">Berkas terakhir disimpan ' + tgl(x.berkasAt) + '</span>' : ''}</div>
       <div class="ck">${cb('verifTelp', 'Hasil survey sudah diverifikasi lewat telepon (OTS bila perlu)', o.verifTelp)}</div>
       ${F.a('usulan', 'Memo usulan PE Bisnis (resume & perkiraan kemampuan nasabah)', o.usulan)}
       <details><summary class="hint" style="cursor:pointer">Selesaikan manual (MAK dibuat di luar sistem)</summary><div style="margin-top:10px">${F.m('rk', 'Plafon rekomendasi CA (Rp)', o.rk, 1)}${F.a('catatan', 'Catatan', o.catatan)}</div></details>`;
@@ -515,7 +523,7 @@ function actionCard(d) {
     const k = d.komite;
     const bisa = boleh(me, 'komite');
     body = `<div class="info">Komite maks <b>1 hari kerja</b> dari opini MR. ${k ? `Komite Online: <b>${esc({ menunggu: 'menunggu suara (' + k.voted + '/' + k.need + ')', rapat: 'perlu rapat lanjutan', ditarik: 'ditarik', setuju: 'disetujui', syarat: 'disetujui dengan syarat', tolak: 'ditolak' }[k.status] || k.status)}</b>. ` : 'Belum diajukan ke Komite Online. '}Hasil Komite Online masuk otomatis; kalau diputus lewat rapat tatap muka, isi hasilnya di bawah.</div>
-      <div class="acts" style="margin-bottom:12px">${makBtn(x)}<a class="btn" href="/komite#${esc(x.id)}">⚖ Buka di Komite Online</a>${!k || k.status === 'ditarik' ? `<a class="btn pri" href="/kalkulator?los=${esc(x.id)}">📨 Ajukan ke Komite Online (dari kalkulator)</a>` : ''}</div>
+      <div class="acts" style="margin-bottom:12px">${makBtn(x)}<a class="btn" href="/komite#${esc(x.id)}">⚖ Buka di Komite Online</a>${!k || k.status === 'ditarik' ? (restru(x) ? `<a class="btn pri" href="/restrukturisasi?los=${esc(x.id)}">📨 Ajukan ke Komite Online (dari Analisa Restrukturisasi)</a>` : `<a class="btn pri" href="/kalkulator?los=${esc(x.id)}">📨 Ajukan ke Komite Online (dari kalkulator)</a>`) : ''}</div>
       ${bisa && !(k && k.status === 'menunggu') ? `<details ${k && k.status === 'rapat' ? 'open' : ''}><summary class="hint" style="cursor:pointer">Isi hasil rapat komite (Direksi / PE Bisnis / Admin)</summary><div style="margin-top:10px">
         <div class="row2">${F.s('keputusan', 'Keputusan', ['Disetujui', 'Disetujui dengan syarat'], o.keputusan, 1)}${F.d('tgl', 'Tanggal rapat', o.tgl || today(), 1)}</div>
         <div class="row2">${F.m('plafon', 'Plafon disetujui (Rp)', o.plafon || (x.isi.analisa && x.isi.analisa.rk) || x.kredit.plafon, 1)}${F.n('tenor', 'Tenor disetujui (bulan)', o.tenor || x.kredit.tenor, 1)}</div>
@@ -534,10 +542,12 @@ function actionCard(d) {
       <div class="ck">${cb('verifDok', 'Direksi/PIC sudah verifikasi KTP, KK, surat nikah asli & membacakan PK (hak, kewajiban, sanksi/denda)', o.verifDok)}${cb('dokumentasi', 'Foto / video penandatanganan sudah diambil & disimpan', o.dokumentasi)}</div>
       ${F.a('catatan', 'Catatan (cover note, asuransi, dll)', o.catatan)}`;
   } else if (t === 'cair') {
-    body = `<div class="info">Adm Kredit serahkan berkas akad lengkap + tanda terima jaminan ke PE Operasional; PE Operasional verifikasi & tanda tangan perintah bayar ke Teller (BK-002-7). Dana dibukukan dulu ke rekening tabungan debitur di BPR Karinamas (BK-002-1).</div>
+    body = restru(x) ? `<div class="info"><b>Restrukturisasi tidak mencairkan dana baru.</b> PE Operasional memastikan addendum lengkap, jadwal angsuran baru sudah masuk core banking, dan status restrukturisasi dilaporkan di SLIK. Isi tanggal berlaku dan pokok setelah restrukturisasi.</div>
+      <div class="row3">${F.d('tgl', 'Tanggal berlaku', o.tgl || today(), 1)}${F.m('nominal', 'Pokok setelah restrukturisasi (Rp)', o.nominal || x.fin, 1)}${F.t('noRek', 'No. rekening pinjaman', o.noRek)}</div>
+      <div class="ck">${cb('verifPEO', 'Addendum dan jadwal baru di core banking sudah diverifikasi PE Operasional', o.verifPEO)}</div>${F.a('catatan', 'Catatan', o.catatan)}` : `<div class="info">Adm Kredit serahkan berkas akad lengkap + tanda terima jaminan ke PE Operasional; PE Operasional verifikasi & tanda tangan perintah bayar ke Teller (BK-002-7). Dana dibukukan dulu ke rekening tabungan debitur di BPR Karinamas (BK-002-1).</div>
       <div class="row3">${F.d('tgl', 'Tanggal cair', o.tgl || today(), 1)}${F.m('nominal', 'Nominal dicairkan (Rp)', o.nominal || x.fin, 1)}${F.t('noRek', 'No. rekening pinjaman / tabungan', o.noRek)}</div>
       <div class="ck">${cb('verifPEO', 'Berkas akad & tanda terima jaminan sudah diverifikasi PE Operasional', o.verifPEO)}</div>${F.a('catatan', 'Catatan', o.catatan)}`;
-    selesaiBtn = boleh(me, 'cair') ? '<button class="btn gold" data-aksi="selesai">✓ Tandai sudah cair</button>' : '';
+    selesaiBtn = boleh(me, 'cair') ? `<button class="btn gold" data-aksi="selesai">✓ ${restru(x) ? 'Restrukturisasi sudah berlaku' : 'Tandai sudah cair'}</button>` : '';
     if (!boleh(me, 'cair')) kunci = 'Konfirmasi pencairan oleh PE Operasional / Direksi. Anda bisa simpan isian.';
   }
   const tolakBtn = (boleh(me, 'tolak') || (t === 'komite' && boleh(me, 'komite'))) && bisaAksi(me, x, 'tolak') ? '<button class="btn bad sm" data-aksi="tolak">✕ Tolak</button>' : '';
@@ -596,7 +606,7 @@ function renderDetail() {
   const bisaUbah = x.status === 'proses' && (isAdmin() || TAHAP_KEYS.indexOf(x.tahap) < TAHAP_KEYS.indexOf('komite')) && bisaUbahData(me, x);
   const bisaAssign = x.status === 'proses' && hak(me).penugasan;
   const nikM = p.nik ? p.nik.slice(0, 6) + '••••••' + p.nik.slice(-4) : '-';
-  $('drawer').innerHTML = `<div class="dh"><div class="dh-r"><div><p class="eb">${esc(x.no)} · <span class="pill ${x.status}" style="vertical-align:1px">${esc(x.status === 'proses' ? tahapLabel(x.tahap) : STATUS[x.status])}</span></p>
+  $('drawer').innerHTML = `<div class="dh"><div class="dh-r"><div><p class="eb">${esc(x.no)} · <span class="pill ${x.status}" style="vertical-align:1px">${esc(x.status === 'proses' ? tahapLabel(x.tahap) : statusL(x))}</span></p>
     <h2>${esc(p.nama)}</h2><div class="sub">${esc([p.usaha, PRODUK[k.produk]].filter(Boolean).join(' · '))} · ${rp(k.plafon)} / ${k.tenor} bln${x.fin ? ' · <b style="color:var(--gold)">' + (x.status === 'cair' ? 'cair ' : 'disetujui ') + rp(x.fin) + '</b>' : ''}</div></div><button class="x" id="dX" title="Tutup">×</button></div>
     <div class="assign"><span>AO: ${bisaAssign ? `<select id="asAo">${stafOpts(x.ao && x.ao.u, 'AO')}</select>` : '<b>' + esc(x.ao ? x.ao.nama : '-') + '</b>'}</span>
       <span>CA: ${bisaAssign ? `<select id="asCa">${stafOpts(x.ca && x.ca.u, 'CA', '— belum ditentukan —')}</select>` : '<b>' + esc(x.ca ? x.ca.nama : '-') + '</b>'}</span>
