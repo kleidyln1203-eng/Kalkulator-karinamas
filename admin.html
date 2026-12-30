@@ -43,6 +43,7 @@
   .tier{display:grid;grid-template-columns:1.2fr 1fr 2.4fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
   @media (max-width:900px){.tier{grid-template-columns:1fr}}
   .chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{flex-direction:row;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:500;font-size:12.5px;color:var(--ink);cursor:pointer}.chk input{width:auto}
+  [hidden]{display:none !important}
   .denied{max-width:480px;margin:60px auto;text-align:center}
 </style>
 </head>
@@ -67,6 +68,13 @@
     <h2>Daftar user</h2><p class="sub" id="cnt"></p>
     <div class="wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Jabatan</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
     <p class="msg" id="mList"></p>
+  </section>
+  <section class="card" id="kunci">
+    <h2>Password sekali pakai</h2><p class="sub">Untuk staf yang perlu merevisi berkas kalkulator yang sudah terkunci. Hangus setelah dipakai sekali, atau setelah 24 jam.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="pri" id="otBuat">Buat password sekali pakai</button>
+      <span id="otHasil" hidden style="display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap"><code id="otKode" style="font:600 22px/1 'IBM Plex Mono',monospace;letter-spacing:.08em;background:var(--gold-bg);border:1px solid #F3DF9F;border-radius:8px;padding:9px 14px;user-select:all"></code><button type="button" id="otSalin">Salin</button></span></div>
+    <p class="msg" id="mOt"></p>
+    <p class="hint">Password hanya tampil di layar ini dan tidak bisa dilihat lagi setelah halaman ditutup. Staf memasukkannya di kalkulator lewat <b>🔓 Buka kunci</b>, bersama nama dan alasan revisi. Pemakaiannya tercatat di Log aktivitas. Untuk menyalin teks saja, kunci tidak perlu dibuka.</p>
   </section>
   <section class="card">
     <h2>Pengaturan Komite Online (BWMK)</h2><p class="sub">Tentukan siapa yang wajib memberi suara untuk tiap batas plafon (pakai plafon rekomendasi CA). Sesuaikan dengan Kebijakan Perkreditan bank. Pengaju tidak ikut memberi suara untuk pengajuannya sendiri.</p>
@@ -165,6 +173,16 @@ $('fAdd').addEventListener('submit',async e=>{
   setMsg('mAdd', r.ok?'User '+b.u+' dibuat. Kasih username & password awalnya langsung ke yang bersangkutan.':(r.d.error||'Gagal menambah user.'), r.ok);
   if(r.ok){ e.target.reset(); load(); loadLog(); }
 });
+/* ---------- Password sekali pakai ---------- */
+if($('otBuat')){
+  $('otBuat').onclick=async()=>{
+    const btn=$('otBuat'); btn.disabled=true; const r=await api('/api/kunci',{method:'POST'}); btn.disabled=false;
+    if(!r.ok){ setMsg('mOt', r.d.error||'Gagal membuat password.'); return; }
+    $('otKode').textContent=r.d.kode; $('otHasil').hidden=false; btn.textContent='Buat password baru lagi';
+    setMsg('mOt','Berlaku satu kali, paling lambat '+tgl(r.d.sampai)+'. Kirim langsung ke staf yang membutuhkan.',true); loadLog();
+  };
+  $('otSalin').onclick=async()=>{ try{ await navigator.clipboard.writeText($('otKode').textContent); $('otSalin').textContent='Tersalin ✓'; }catch(e){ $('otSalin').textContent='Blok lalu salin'; } setTimeout(()=>$('otSalin').textContent='Salin',1800); };
+}
 /* ---------- SLA LOS ---------- */
 const TAHAP_LOS=[['masuk','Permohonan & berkas',3],['slik','SLIK & screening',1],['survey','Survey',3],['analisa','Analisa & usulan',3],['mr','Opini MR & Kepatuhan',2],['komite','Komite kredit',1],['sppk','SPPK',2],['akad','Akad',5],['cair','Pencairan',1]];
 async function loadSla(){ if(!$('slaBox')) return; const r=await api('/api/los-config'); const sla=(r.d&&r.d.sla)||{}; renderSla(sla); }

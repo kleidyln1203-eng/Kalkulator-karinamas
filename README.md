@@ -8,6 +8,7 @@ Login per user (username + password), dikelola Admin di `/admin` (tambah user, r
 - **Hak akses per jabatan** diatur di `lib/akses.js` dan dicek di server (`_middleware.js` + API), bukan cuma disembunyikan di layar. **AO**: hanya menu Pipeline Kredit, hanya melihat pengajuan yang AO-nya dia sendiri, bisa input pengajuan baru, unggah berkas, centang checklist, catatan, dan kirim berkas ke SLIK. Tidak bisa membuka kalkulator, dashboard, komite, analisa rekening & SLIK, atau mengubah penugasan. Jabatan lain belum dibatasi.
 - Password user disimpan sebagai hash PBKDF2 di Workers KV (binding `PENGAJUAN`), bukan teks asli.
 - **Kunci darurat**: username `admin` + password `KALK_PASS` (Cloudflare Pages → Settings → Variables and secrets, tipe Secret). Mengganti `KALK_PASS` membuat semua sesi keluar.
+- **Password sekali pakai** (`/admin`): membuka kunci berkas kalkulator satu kali, berlaku 24 jam (`functions/api/kunci.js`, prefix KV `ot:`, tidak ikut backup). Password edit MAK yang lama tetap berlaku.
 - Sesi berlaku 12 jam. Reset password / nonaktifkan user langsung mengeluarkan sesinya.
 
 ## Komite Online

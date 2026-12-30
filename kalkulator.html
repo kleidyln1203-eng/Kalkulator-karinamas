@@ -5136,20 +5136,35 @@ function lockRender(){
     b.innerHTML='<span>🔒 <strong>Berkas terkunci</strong> — MAK sudah dibuat '+esc(fmtWaktu(k.waktu))+(rev.length?' (revisi ke-'+rev.length+')':'')+'. Isian tidak bisa diubah, tapi teksnya bisa diblok dan disalin. Bagian Komite tetap bisa diisi.'+
       (berkasTampered?' <strong class="lk-bad">⚠ File berkas ini diubah di luar kalkulator setelah dikunci — cek isinya!</strong>':'')+'</span>'+
       '<span class="lk-act"><button type="button" id="lkOpen">🔓 Buka kunci (password)</button>'+
-      '<span id="lkForm" style="display:none"><input type="password" id="lkPw" placeholder="Password" autocomplete="off"> <input type="text" id="lkNm" placeholder="Nama"> <input type="text" id="lkAl" placeholder="Alasan revisi (wajib)" style="width:200px"> <button type="button" id="lkOk">Buka</button> <button type="button" id="lkX">Batal</button></span> <span id="lkMsg"></span></span>';
+      '<span id="lkForm" style="display:none"><input type="password" id="lkPw" placeholder="Password dari Admin" autocomplete="off"> <input type="text" id="lkNm" placeholder="Nama"> <input type="text" id="lkAl" placeholder="Alasan revisi (wajib)" style="width:200px"> <button type="button" id="lkOk">Buka</button> <button type="button" id="lkX">Batal</button></span> <span id="lkMsg"></span></span>';
     let tries=0;
     $id('lkOpen').onclick=()=>{ $id('lkOpen').style.display='none'; $id('lkForm').style.display=''; $id('lkPw').focus(); };
     $id('lkX').onclick=()=>{ $id('lkForm').style.display='none'; $id('lkOpen').style.display=''; $id('lkPw').value=''; $id('lkMsg').textContent=''; };
-    $id('lkOk').onclick=()=>{
-      const m=$id('lkMsg'); if(tries>=5){ m.textContent='Terlalu banyak percobaan. Muat ulang halaman.'; return; }
-      const nm=$id('lkNm').value.trim(), al=$id('lkAl').value.trim();
-      if(__shaImpl($id('lkPw').value)!==MAK_EDIT_PW_HASH){ tries++; $id('lkPw').value=''; m.textContent='Password salah.'; return; }
+    $id('lkOk').onclick=async()=>{
+      const m=$id('lkMsg'), ok=$id('lkOk'); if(tries>=5){ m.textContent='Terlalu banyak percobaan. Muat ulang halaman.'; return; }
+      const pw=$id('lkPw').value, nm=$id('lkNm').value.trim(), al=$id('lkAl').value.trim();
+      if(!pw){ m.textContent='Isi password.'; return; }
+      // nama & alasan dicek dulu supaya password sekali pakai tidak hangus percuma
       if(!nm){ m.textContent='Isi nama.'; return; } if(al.length<10){ m.textContent='Tulis alasan revisi (min. 10 huruf).'; return; }
-      k.revisi=rev.concat([{nama:nm, alasan:al, waktu:new Date().toISOString()}]); k.terbuka=true; berkasTampered=false; berkasDirty=true; lockRender();
+      let sekali='';
+      if(__shaImpl(pw)!==MAK_EDIT_PW_HASH){
+        let salah='Password salah.', hitung=true;
+        if(DASH_ONLINE && /^[a-z0-9]{4}[\s-]?[a-z0-9]{4}$/i.test(pw.trim())){
+          ok.disabled=true; m.textContent='Memeriksa…';
+          try{ const r=await fetch('/api/kunci/pakai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kode:pw,ref:makV('mak_noMak')||makV('noUrutRegistrasi')||state.refCode}),credentials:'same-origin'});
+            const d=await r.json().catch(()=>({}));
+            if(r.ok) sekali=d.dari||'Admin'; else salah=r.status===401?'Sesi login habis. Login ulang di tab lain, lalu coba lagi.':(d.error||salah);
+          }catch(e){ salah='Tidak bisa memeriksa password. Cek koneksi internet, lalu coba lagi.'; hitung=false; }
+          ok.disabled=false;
+        }
+        if(!sekali){ if(hitung) tries++; $id('lkPw').value=''; m.textContent=salah; return; }
+      }
+      if(state.mak.kunci!==k) return;
+      k.revisi=rev.concat([Object.assign({nama:nm, alasan:al, waktu:new Date().toISOString()}, sekali?{izin:sekali}:{})]); k.terbuka=true; berkasTampered=false; berkasDirty=true; lockRender();
     };
   } else {
     b.className='lk open';
-    b.innerHTML='<span>🔓 <strong>Kunci dibuka</strong> oleh '+esc(last?last.nama:'-')+' — '+esc(last?last.alasan:'')+'. Klik <strong>Generate MAK</strong> lagi untuk mengunci dan menyimpan berkas revisinya.</span>';
+    b.innerHTML='<span>🔓 <strong>Kunci dibuka</strong> oleh '+esc(last?last.nama:'-')+' — '+esc(last?last.alasan:'')+(last&&last.izin?' (izin '+esc(last.izin)+')':'')+'. Klik <strong>Generate MAK</strong> lagi untuk mengunci dan menyimpan berkas revisinya. Selesaikan sekarang: kalau halaman ditutup sebelum disimpan, berkas terkunci lagi.</span>';
   }
 }
 function lockAfterGenerate(){
