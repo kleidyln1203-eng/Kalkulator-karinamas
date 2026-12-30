@@ -332,6 +332,7 @@
   #lockBanner input{padding:6px 8px;border-radius:5px;border:0}
   #lockBanner .lk-bad{color:#FFB4AB}
   body.berkas-locked .layout input:not(#komiteSection *),body.berkas-locked .layout textarea:not(#komiteSection *),body.berkas-locked .layout select:not(#komiteSection *){background:#EEEDE6 !important;cursor:not-allowed}
+  body.berkas-locked .layout textarea,body.berkas-locked .layout input[type=text],body.berkas-locked .layout input[type=number]{cursor:text}
   .dash-btn{background:var(--ink,#1F2A22);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;font-family:var(--font-sans)}
   .dash-btn[disabled]{opacity:.45;cursor:not-allowed}
   #guideOverlay{position:fixed;inset:0;z-index:65;background:rgba(15,17,21,.55);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;font-family:var(--font-sans)}
@@ -5100,13 +5101,22 @@ function berkasCek(data){
 let berkasTampered=false;
 const LOCK_ALLOW='#losBar, #dashOverlay, #dashBtn, .komite-online-box, #guideOverlay, #saveNag, .dash-nav, #komiteSection, #makFoot, #lockBanner, summary, .info-icon, #makErrors, #printBtn, #exportImageBtn, #exportExcelBtn, #infoPopover';
 function isLocked(){ const k=state.mak&&state.mak.kunci; return !!(k && !k.terbuka); }
+function lockTeks(t){ return t.matches('textarea,input[type="text"],input[type="number"],input[type="tel"],input:not([type])'); }
+// selama kursor ada di isian yang terkunci, isian itu hanya bisa dibaca; dikembalikan begitu kursor keluar
+document.addEventListener('focusin',e=>{ const t=e.target;
+  if(isLocked() && t instanceof Element && lockTeks(t) && !t.closest(LOCK_ALLOW) && !t.readOnly){ t.readOnly=true; t.dataset.lkRo='1'; } });
+document.addEventListener('focusout',e=>{ const t=e.target; if(t instanceof Element && t.dataset.lkRo){ t.readOnly=false; delete t.dataset.lkRo; } });
 function lockBlock(e){
   if(!isLocked()) return;
   const t=e.target; if(!(t instanceof Element)) return;
   if(t.closest(LOCK_ALLOW)) return;
   const ctl=t.closest('input,select,textarea,button,label,canvas,[contenteditable="true"],.toggle-btn');
   if(!ctl) return;
-  if(e.type==='keydown' && (e.key==='Tab' || ((e.ctrlKey||e.metaKey) && /^[ac]$/i.test(e.key)))) return;
+  if(e.type==='keydown' && (e.key==='Tab' || ((e.ctrlKey||e.metaKey) && /^([ac]|insert)$/i.test(e.key)))) return;
+  if(lockTeks(t)){ // teks terkunci tetap boleh diblok dan disalin
+    if(/^(mousedown|pointerdown|touchstart|click)$/.test(e.type)) return;
+    if(e.type==='keydown' && /^(Arrow|Home|End|Page|Shift|Control|Meta|Alt|Escape|ContextMenu)/.test(e.key)) return;
+  }
   e.preventDefault(); e.stopPropagation();
   if(e.type==='mousedown'||e.type==='keydown'||e.type==='touchstart') lockFlash();
 }
@@ -5123,7 +5133,7 @@ function lockRender(){
   document.body.classList.toggle('berkas-locked', !k.terbuka);
   if(!k.terbuka){
     b.className='lk';
-    b.innerHTML='<span>🔒 <strong>Berkas terkunci</strong> — MAK sudah dibuat '+esc(fmtWaktu(k.waktu))+(rev.length?' (revisi ke-'+rev.length+')':'')+'. Isian tidak bisa diubah. Bagian Komite tetap bisa diisi.'+
+    b.innerHTML='<span>🔒 <strong>Berkas terkunci</strong> — MAK sudah dibuat '+esc(fmtWaktu(k.waktu))+(rev.length?' (revisi ke-'+rev.length+')':'')+'. Isian tidak bisa diubah, tapi teksnya bisa diblok dan disalin. Bagian Komite tetap bisa diisi.'+
       (berkasTampered?' <strong class="lk-bad">⚠ File berkas ini diubah di luar kalkulator setelah dikunci — cek isinya!</strong>':'')+'</span>'+
       '<span class="lk-act"><button type="button" id="lkOpen">🔓 Buka kunci (password)</button>'+
       '<span id="lkForm" style="display:none"><input type="password" id="lkPw" placeholder="Password" autocomplete="off"> <input type="text" id="lkNm" placeholder="Nama"> <input type="text" id="lkAl" placeholder="Alasan revisi (wajib)" style="width:200px"> <button type="button" id="lkOk">Buka</button> <button type="button" id="lkX">Batal</button></span> <span id="lkMsg"></span></span>';
