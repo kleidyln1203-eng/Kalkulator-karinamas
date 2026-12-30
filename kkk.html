@@ -71,6 +71,9 @@
   .dk{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line2);padding:8px 0;flex-wrap:wrap}.dk:last-child{border-bottom:0}
   .dk b{font-size:13px}.dk .st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}.dk .st.ada{background:#DCFCE7;color:#166534}.dk .st.fisik{background:#E0F2FE;color:#075985}.dk .st.kurang{background:#FEE2E2;color:#991B1B}.dk .st.na{background:#F3F4F6;color:#4B5563}
   .dk small{display:block;color:var(--faint);font-size:11.5px}.dk small a{color:var(--soft)}.dk .ac{display:flex;gap:6px;flex-wrap:wrap}.dk button{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn2{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;color:var(--ink);cursor:pointer}.btn2.pri{background:var(--night);color:#fff;border-color:var(--night)}.btn2:disabled{opacity:.55;cursor:default}h3 .btn2{padding:4px 10px;font-size:11.5px}
+  textarea{font:inherit;font-size:13.5px;font-weight:400;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;resize:vertical}
+  .rk{font-size:13px;line-height:1.55;margin:0 0 8px}ul.rk{padding-left:18px}
   .mbar{display:none}
   @media (max-width:980px){.mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--night);color:#fff;border-radius:12px;padding:10px 14px;gap:10px;align-items:center;justify-content:space-between;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);border:0;width:auto;text-align:left}.mbar b{color:var(--gold)}main{padding-bottom:80px}}
   @media print{.top,.nav,.noprint{display:none!important}body{background:#fff}main{display:block;padding:0}.card{break-inside:avoid;border-color:#ccc}.res{position:static}.seg button:not(.on){display:none}}
@@ -79,7 +82,7 @@
 <body>
 <header class="top"><div class="in">
   <div><p class="eb">PT BPR Karinamas Permai · Kredit Kolektif Karyawan</p><h1>Scoring Kredit Kolektif Karyawan</h1><div class="sub" id="sub">Mode lepas: hasil tidak tersimpan. Buka dari Pipeline Kredit supaya bisa disimpan ke pengajuan.</div></div>
-  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><a href="/panduan#kkk" target="_blank">📘 Panduan</a><button type="button" id="bCetak">⎙ Cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
+  <nav class="nav"><a href="/">Menu</a><a href="/los">▦ Pipeline</a><a href="/panduan#kkk" target="_blank">📘 Panduan</a><button type="button" id="bMak">📄 MAK & cetak</button><button class="new" id="bSimpan" type="button" style="display:none">Simpan ke pengajuan</button></nav>
 </div></header>
 <main>
 <div>
@@ -155,6 +158,10 @@
       <label><input type="checkbox" name="hrRagu"> <span>HR ragu memberi rekomendasi</span></label>
       <label><input type="checkbox" name="topup2"> <span>Top-up kedua atau seterusnya</span></label></div>
   </section>
+  <section class="card"><h3>Rekomendasi Credit Analyst <span class="tag">masuk ke MAK</span></h3>
+    <label class="fl">Rekomendasi<select name="rekCA"><option value="">— pilih —</option></select></label>
+    <label class="fl" style="margin-top:8px">Catatan / alasan<textarea name="catatanCA" rows="3" maxlength="2000" placeholder="mis. alasan pengecualian, hasil wawancara, atau syarat tambahan. Jangan tulis NIK atau nomor telepon."></textarea></label>
+  </section>
   </form>
 </div>
 <aside class="res" id="res"></aside>
@@ -163,6 +170,7 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { PERUSAHAAN, ASPEK, hitung, jt, pct } from '/lib/kkk-core.js';
+import { REKOMENDASI, ringkasan, ringkasanTeks, keSyarat, memoHtml } from '/lib/kkk-memo.js';
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
@@ -176,7 +184,7 @@ async function api(p, o) {
 const f = $('f');
 const qs = new URLSearchParams(location.search);
 const losId = /^[a-z0-9-]{8,64}$/.test(qs.get('los') || '') ? qs.get('los') : '';
-let los = null, kual = {}, kotor = false, hasil = null;
+let los = null, komite = null, me = null, kual = {}, kotor = false, hasil = null;
 const uang = v => Number(String(v || '').replace(/\D/g, '')) || 0;
 const fmtUang = el => { const v = el.value.replace(/\D/g, ''); el.value = v ? Number(v).toLocaleString('id-ID') : ''; };
 const CK = { slik: ['telat', 'hapusBuku', 'dilunasi'], cek: ['tetap', 'rekomendasi', 'bersih', 'kuasa', 'pernyataan', 'dokumen', 'tanpaKkkLain'], flag: ['alamat', 'judi', 'hrRagu', 'topup2'] };
@@ -192,7 +200,7 @@ function baca() {
     flag: Object.assign({}, ...CK.flag.map(k => ({ [k]: f[k].checked }))),
     kual: Object.assign({}, kual),
     slip: { pokok: uang(g('slPokok')), tetap: uang(g('slTetap')), tidakTetap: uang(g('slTidakTetap')), wajib: uang(g('slWajib')), koperasi: uang(g('slKoperasi')) },
-    dok: dokStatus(),
+    dok: dokStatus(), rekCA: g('rekCA'), catatanCA: g('catatanCA').trim(),
     topup: { aktif: f.tuAktif.checked, plafonLama: uang(g('tuPlafon')), tenorLama: Number(g('tuTenor')) || 0, sudahBayar: Number(g('tuBayar')) || 0, sisaPokok: uang(g('tuSisa')), angsLama: uang(g('tuAngs')), kolLama: Number(g('tuKol')) || 1, ke: Number(g('tuKe')) || 1 },
   };
 }
@@ -206,6 +214,7 @@ function isi(d) {
   const s = d.slik || {}; set('kolKini', s.kolKini || 1); set('kolTerburuk12', s.kolTerburuk12 || 1); set('fasilitasLain', s.fasilitasLain || 0); set('pinjol', s.pinjol || 0);
   CK.slik.forEach(k => f[k].checked = !!s[k]); CK.cek.forEach(k => f[k].checked = !!(d.cek || {})[k]); CK.flag.forEach(k => f[k].checked = !!(d.flag || {})[k]);
   kual = Object.assign({}, d.kual || {}); renderAspek();
+  set('rekCA', d.rekCA || ''); set('catatanCA', d.catatanCA || '');
   const sl = d.slip || {}; setU('slPokok', sl.pokok); setU('slTetap', sl.tetap); setU('slTidakTetap', sl.tidakTetap); setU('slWajib', sl.wajib); setU('slKoperasi', sl.koperasi);
   const t = d.topup || {}; f.tuAktif.checked = !!t.aktif; setU('tuPlafon', t.plafonLama); set('tuTenor', t.tenorLama || ''); set('tuBayar', t.sudahBayar || ''); setU('tuSisa', t.sisaPokok); setU('tuAngs', t.angsLama); set('tuKol', t.kolLama || 1); set('tuKe', t.ke || 1); tuTampil();
 }
@@ -232,6 +241,7 @@ function slipSync(h) {
 }
 function render() {
   const h = hasil = hitung(baca()); mbar(h); slipSync(h);
+  const rk = ringkasan(dataMak());
   const grp = [...new Set(h.sk.map(x => x.grup))];
   const maksGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.maks, 0), nilGrp = g => h.sk.filter(x => x.grup === g).reduce((t, x) => t + x.nilai, 0);
   $('res').innerHTML = `
@@ -245,30 +255,69 @@ function render() {
     ${h.topup ? `<div class="note" style="margin:10px 0 0"><b>Top-up ke-${h.topup.ke}.</b> Kredit lama: sudah bayar ${h.topup.sudahBayar} dari ${h.topup.tenorLama} bulan, sisa pokok ${rp(h.topup.sisaPokok)}. Angsuran naik dari ${rp(h.topup.angsLama)} jadi ${rp(h.angsRek)} per bulan (${h.topup.tambahAngs >= 0 ? '+' : '−'}${rp(Math.abs(h.topup.tambahAngs))}). Provisi & administrasi dihitung dari plafon baru.${h.netCair <= 0 ? ' <b>Dana bersih nol atau minus: plafon baru tidak cukup menutup pelunasan dan biaya.</b>' : ''}</div>` : ''}
     ${h.porsiTidakTetap > 0.3 ? `<div class="note warn" style="margin:10px 0 0"><b>Tunjangan tidak tetap ${pct(h.porsiTidakTetap)} dari gaji bersih.</b> Lembur dan insentif bisa turun; pertimbangkan menghitung kemampuan bayar tanpa sebagian tunjangan tidak tetap.</div>` : ''}
     ${h.survey.length ? `<div class="note warn" style="margin:10px 0 0"><b>Survey rumah wajib:</b> ${h.survey.map(esc).join('; ')}.</div>` : ''}
+    ${losId && los ? `<div class="acts noprint"><button type="button" class="btn2 pri" id="bKirim">📤 Kirim MAK ke Pipeline</button>${los.tahap === 'komite' && los.status === 'proses' && (!komite || komite.status === 'ditarik' || komite.status === 'rapat') ? '<button type="button" class="btn2" id="bKomite">📨 Ajukan ke Komite Online</button>' : ''}</div>` : ''}
   </section>
+  <section class="card"><h3>Ringkasan <button type="button" class="btn2 noprint" id="bSalin">Salin</button></h3><p class="rk">${esc(rk.kalimat.join(' '))}</p>
+    ${rk.kuat.length ? '<p class="rk"><b>Hal yang mendukung</b></p><ul class="rk">' + rk.kuat.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''}${rk.perhatian.length ? '<p class="rk"><b>Perlu diperhatikan</b></p><ul class="rk">' + rk.perhatian.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''}</section>
   <section class="card"><h3>Kriteria RAC debitur <span class="tag">${h.rac.length - h.racGagal.length}/${h.rac.length} terpenuhi</span></h3>
     <ul class="list">${h.rac.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✕'}</i><span>${esc(r.l)}${r.ket ? '<small>' + esc(r.ket) + '</small>' : ''}</span></li>`).join('')}</ul></section>
   <section class="card"><h3>Rincian skor <span class="tag">A ≥80 · B 65–79 · C 50–64 · D &lt;50</span></h3>
     <table><thead><tr><th>Faktor</th><th class="num">Poin</th></tr></thead><tbody>
     ${grp.map(g => `<tr class="grp"><td>${esc(g)}</td><td class="num">${nilGrp(g)} / ${maksGrp(g)}</td></tr>` + h.sk.filter(x => x.grup === g).map(x => `<tr><td>${esc(x.l)}<small>${esc(x.ket)}</small><div class="bar"><i style="width:${x.maks ? x.nilai / x.maks * 100 : 0}%"></i></div></td><td class="num">${x.nilai} / ${x.maks}</td></tr>`).join('')).join('')}
     <tr class="tot"><td>Total · grade ${h.grade}</td><td class="num">${h.skor} / 100</td></tr></tbody></table></section>`;
+  terakhir = JSON.stringify(baca());
 }
+$('res').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ({ bKirim: kirim, bKomite: ajukan, bSalin: salin }[b.id] || (() => {}))(b); });
 function mbar(h) { $('mbar').innerHTML = `<span>Grade <b>${h.racGagal.length ? '✕' : h.grade}</b> · skor ${h.skor} · ${h.racGagal.length ? h.racGagal.length + ' kriteria RAC gagal' : 'RAC lolos'}</span><span>Lihat hasil ↓</span>`; }
 $('mbar').onclick = () => $('res').scrollIntoView({ behavior: 'smooth' });
-function ubah() { kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
+// 'change' menyusul 'input' waktu kursor keluar dari isian; kalau isinya sama jangan render ulang, supaya klik tombol di panel hasil tidak hilang
+let terakhir = '';
+function ubah() { if (JSON.stringify(baca()) === terakhir) return; kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
 f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => fmtUang(el)));
 f.pt.addEventListener('change', setTenor); f.tuAktif.addEventListener('change', tuTampil);
 f.addEventListener('input', ubah); f.addEventListener('change', ubah);
-$('bCetak').onclick = () => window.print();
 window.addEventListener('beforeunload', e => { if (kotor) { e.preventDefault(); e.returnValue = ''; } });
-$('bSimpan').onclick = async () => {
+async function simpan(diam) {
   const b = $('bSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
   const h = hasil;
   const body = { app: 'kkk-scoring', v: 1, input: baca(), ringkas: { pt: h.pt.singkat, skor: h.skor, grade: h.grade, racGagal: h.racGagal.length, plafon: h.plafonRek, tenor: h.tenorRek, angs: Math.round(h.angsRek), keputusan: h.keputusan, pemutus: h.pemutus } };
   const r = await api('/api/los/' + losId + '/kkk', { method: 'PUT', body: JSON.stringify(body) });
-  if (r.ok) { kotor = false; b.textContent = 'Tersimpan ✓'; toast('Scoring tersimpan di pengajuan ' + (los ? los.no : '') + '.'); }
+  if (r.ok) { kotor = false; b.textContent = 'Tersimpan ✓'; if (!diam) toast('Scoring tersimpan di pengajuan ' + (los ? los.no : '') + '.'); }
   else { b.disabled = false; b.textContent = 'Simpan ke pengajuan'; toast('Gagal menyimpan: ' + (r.d.error || r.status)); }
+  return r.ok;
+}
+$('bSimpan').onclick = () => simpan();
+// ---- MAK ringkas, kirim ke Pipeline, komite
+f.rekCA.insertAdjacentHTML('beforeend', REKOMENDASI.map(x => `<option>${esc(x)}</option>`).join(''));
+let LOGO = null;
+async function logo() { if (LOGO === null) try { const b = await (await fetch('/logo.png')).blob(); LOGO = await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result); x.readAsDataURL(b); }); } catch (e) { LOGO = ''; } return LOGO; }
+function dataMak() { const p = los ? los.pemohon || {} : {}; return { h: hasil, inp: baca(), nama: p.nama, tujuan: los && (los.kredit || {}).tujuan, no: los && los.no, ao: los && los.ao && los.ao.nama, ca: (los && los.ca && los.ca.nama) || (me && me.nama) }; }
+async function mak() { return memoHtml(Object.assign(dataMak(), { logo: await logo() })); }
+async function salin(b) { try { await navigator.clipboard.writeText(ringkasanTeks(dataMak())); b.textContent = 'Tersalin ✓'; } catch (e) { b.textContent = 'Blok lalu salin'; } setTimeout(() => { b.textContent = 'Salin'; }, 1800); }
+$('bMak').onclick = async () => {
+  const w = window.open('', '_blank'), html = (await mak()).replace('<body>', '<body><style>@media print{.tb{display:none}}</style><div class="tb"><button onclick="window.print()" style="padding:8px 14px;margin-bottom:8px">🖨 Cetak / Simpan PDF</button></div>');
+  if (w) { w.document.write(html); w.document.close(); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'MAK_Kredit_Karyawan.html'; document.body.appendChild(a); a.click(); a.remove();
 };
+function siap() {
+  const kurang = [!hasil.thp && 'gaji bersih', !hasil.kualLengkap && 'penilaian kualitatif', !f.rekCA.value && 'rekomendasi Credit Analyst', hasil.racGagal.length && f.catatanCA.value.trim().length < 10 && 'catatan alasan, karena ada kriteria RAC yang gagal'].filter(Boolean);
+  if (kurang.length) toast('Lengkapi dulu: ' + kurang.join(', ') + '.'); return !kurang.length;
+}
+async function kirim(b) {
+  if (!siap()) return;
+  if (los.makAt && los.makJenis !== 'kkk' && !confirm('Pengajuan ini sudah punya MAK lain dari ' + (los.makJenis === 'restru' ? 'Analisa Restrukturisasi' : 'kalkulator') + '. Ganti dengan MAK dari Scoring Karyawan?')) return;
+  b.disabled = true; if (!await simpan(true)) { b.disabled = false; return; }
+  const r = await api('/api/los/' + losId + '/mak', { method: 'PUT', body: JSON.stringify({ html: await mak(), rk: Math.round(hasil.plafonRek), jenis: 'kkk' }) });
+  if (r.ok) { await muatLos(); toast(r.d.maju ? 'MAK terkirim. Pengajuan lanjut ke Opini Manajemen Risiko & Kepatuhan.' : ['masuk', 'slik', 'survey'].includes(r.d.tahap) ? 'MAK tersimpan. Kirim sekali lagi waktu pengajuan sudah di tahap Analisa.' : 'MAK di Pipeline diperbarui.'); }
+  else { b.disabled = false; toast('Gagal mengirim MAK: ' + (r.d.error || r.status)); }
+}
+async function ajukan(b) {
+  if (!siap() || !confirm('Ajukan kredit ini ke Komite Online? MAK dikirim untuk dibaca anggota komite.')) return;
+  b.disabled = true; if (!await simpan(true)) { b.disabled = false; return; }
+  const p = los.pemohon || {}, h = hasil, d = dataMak();
+  const r = await api('/api/komite', { method: 'POST', body: JSON.stringify({ id: losId, n: p.nama, u: p.usaha || p.nama, p: 'Kredit Kolektif Karyawan', pl: d.inp.plafon, rk: Math.round(h.plafonRek), tenor: h.tenorRek, angsuran: Math.round(h.angsRek), ca: d.ca, ao: d.ao, no: los.no, verdict: f.rekCA.value, catatanCA: d.inp.catatanCA, syarat: keSyarat(d), mak: await mak() }) });
+  if (r.ok) { await muatLos(); toast('Terkirim ke komite: ' + r.d.item.need.map(x => x.nama).join(', ') + '.'); } else { b.disabled = false; toast('Gagal mengajukan: ' + (r.d.error || r.status)); }
+}
 // ---- dokumen penghasilan (unggah ke berkas pengajuan di Pipeline)
 let LC = null; const DOK_KKK = [['slip', 'slip'], ['rk3', 'rk3'], ['sk', 'skPegawai']];
 function dokStatus() {
@@ -305,15 +354,16 @@ $('dokFile').addEventListener('change', async e => {
     if (r.ok) n++; else { try { err = (await r.json()).error; } catch (x) { err = 'Gagal (' + r.status + ')'; } } }
   await muatLos(); toast(n + ' dokumen terunggah.' + (err ? ' ' + err : ''));
 });
-async function muatLos() { const r = await api('/api/los/' + losId); if (r.ok) { los = r.d.item; renderDok(); render(); } }
+async function muatLos() { const r = await api('/api/los/' + losId); if (r.ok) { los = r.d.item; komite = r.d.komite; renderDok(); render(); } }
 (async () => {
   setTenor(); renderAspek();
+  api('/api/me').then(r => { me = r.d.user; });
   if (losId) {
     $('bSimpan').style.display = '';
     const [r1, r2] = await Promise.all([api('/api/los/' + losId), api('/api/los/' + losId + '/kkk')]);
     if (!r1.ok) { $('sub').textContent = 'Pengajuan tidak ditemukan: ' + (r1.d.error || r1.status); $('bSimpan').style.display = 'none'; }
     else {
-      los = r1.d.item; const p = los.pemohon || {}, k = los.kredit || {};
+      los = r1.d.item; komite = r1.d.komite; const p = los.pemohon || {}, k = los.kredit || {};
       try { LC = await import('/lib/los-core.js'); renderDok(); } catch (e) {}
       $('sub').innerHTML = esc(los.no) + ' · ' + esc(p.nama || '') + ' · ' + jt(k.plafon) + ' / ' + (k.tenor || '-') + ' bulan · <a href="/los#' + esc(los.id) + '">buka di Pipeline</a>';
       document.title = 'Scoring ' + los.no + ' — BPR Karinamas Permai';

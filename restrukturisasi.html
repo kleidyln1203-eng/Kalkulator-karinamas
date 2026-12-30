@@ -266,12 +266,15 @@ function render() {
   <section class="card"><h3>Restrukturisasi atau eksekusi agunan?</h3><div class="kv"><span>Nilai kini bila direstrukturisasi dan dibayar lancar</span><b>${rp(P.pv)}</b><span>Nilai kini bila agunan dieksekusi (${des(e.bulan)} bulan)</span><b>${rp(e.pv)}</b><span>Perkiraan hasil bersih eksekusi</span><b>${rp(e.hasil)}</b><span>Kewajiban yang tidak tertutup eksekusi</span><b>${rp(e.kurang)}</b></div><p class="hint" style="margin:6px 0 0">Memakai bunga efektif kredit lama, ${des(h.i * 100)}% per bulan.</p></section>` : ''}`;
   $('mbar').innerHTML = `<span><b>${esc(h.label)}</b>${P ? ' · ' + rp(P.angs) + '/bulan' : ''}</span><span>Lihat hasil ↓</span>`;
   if ($('bKirim')) $('bKirim').onclick = kirim; if ($('bKomite')) $('bKomite').onclick = ajukan;
+  terakhir = JSON.stringify(baca());
 }
 $('mbar').onclick = () => $('res').scrollIntoView({ behavior: 'smooth' });
 function ubah() { kotor = !!losId; if (losId) { $('bSimpan').disabled = false; $('bSimpan').textContent = 'Simpan ke pengajuan'; } render(); }
 f.querySelectorAll('.money').forEach(el => el.addEventListener('input', () => fmtUang(el)));
 f.angsuran.addEventListener('input', () => { angsManual = !!f.angsuran.value; });
-f.addEventListener('input', ubah); f.addEventListener('change', ubah);
+// 'change' menyusul 'input' waktu kursor keluar dari isian; kalau isinya sama jangan render ulang, supaya klik tombol di panel hasil tidak hilang
+let terakhir = '';
+f.addEventListener('input', ubah); f.addEventListener('change', () => { if (JSON.stringify(baca()) !== terakhir) ubah(); });
 $('sk').addEventListener('focusout', () => setTimeout(() => { if (!$('sk').contains(document.activeElement) && otomatis) { renderSk(); renderHasilSk(); } }, 0));
 window.addEventListener('beforeunload', e => { if (kotor) { e.preventDefault(); e.returnValue = ''; } });
 

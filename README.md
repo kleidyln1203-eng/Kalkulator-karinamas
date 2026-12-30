@@ -88,4 +88,5 @@ Setiap push ke `main` otomatis di-deploy Cloudflare Pages dalam 1–2 menit.
 Menu terpisah dari Kalkulator Analisa Kredit, untuk kredit payroll karyawan perusahaan mitra (PT Siantar Top Tbk Cabang Bekasi, RS Cikarang Medika).
 - Parameter tiap perusahaan (bunga, provisi, plafon staf / Kepala Bagian, tenor, masa kerja minimal, usia maksimal, plafon induk) ada di `lib/kkk-core.js` → `PERUSAHAAN`, mengikuti PKS dan term sheet. Term sheet Siantar Top masih draft.
 - Alur: kriteria RAC (syarat mutlak) → skor 0–100 (kapasitas bayar 35, stabilitas kerja 25, riwayat kredit 25, kualitatif 15) → grade A/B/C/D → plafon rekomendasi, pemutus, dan apakah survey rumah tetap wajib. Bobot dan batas masih usulan (dokumen "Draft RAC Kredit Kolektif Karyawan").
+- MAK versi ringkas dan ringkasan otomatis: `lib/kkk-memo.js`. Dikirim ke Pipeline dengan `PUT /api/los/<id>/mak` (`jenis: 'kkk'`), tidak lewat kalkulator.
 - Dibuka dari Pipeline Kredit (tahap SLIK / analisa, pemohon tipe Karyawan) supaya hasilnya tersimpan di pengajuan (`kkk:<id>`, ringkasan + timeline). Isinya hanya angka & centang, tanpa NIK / telepon. AO tidak punya akses menu ini.
